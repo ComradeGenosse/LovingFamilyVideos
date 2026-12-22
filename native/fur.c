@@ -127,8 +127,8 @@ API int grow(const f32 *P, const f32 *N, const u32 *T, int nt, const f32 *F, con
     V3 o1 = sub(L1.c, p), o2 = sub(L2.c, p); f32 k1 = f[F_CLUMP] * (fly ? 0.f : 1.f) * mix(0.45f, 1.f, ss(0.0035f, 0.0085f, base)), k2 = k1 * 0.75f;
     S.cs = dot(o1, sd) * k1 * 0.74f + dot(o2, sd) * k2 * 0.5f; S.ct = dot(o1, d) * k1 * 0.50f;
     f32 edge = sat(L1.d * 1.15f); { f32 tilt = mix(1.f, 0.60f, ss(0.020f, 0.010f, base)); S.ns = -dot(o1, sd) / s1 * 0.95f * k1 * tilt; S.nt = -dot(o1, d) / s1 * 0.45f * k1 * tilt; }
-    if (fly) { len *= 1.12f + 0.42f * rnd(); }
-    S.len = len; S.lift = f[F_LIFT] * (0.74f + 0.40f * rnd()) * (0.80f + 0.42f * u01(hs(L1.id + 3))) * (fly ? 1.45f : 1.f) + (fly ? 0.10f : 0.f);
+    if (fly) { len *= mix(1.10f + 0.36f * rnd(), 0.92f + 0.22f * rnd(), ss(0.012f, 0.030f, base)); } // single hairs outside the coat; on long fur they stay about as long as the rest
+    S.len = len; S.lift = f[F_LIFT] * (0.74f + 0.40f * rnd()) * (0.80f + 0.42f * u01(hs(L1.id + 3))) * (fly ? 1.24f : 1.f) + (fly ? 0.06f : 0.f);
     S.wid = width * mix(1.f, 0.46f, fine) * (0.72f + 0.56f * rnd()) * (fly ? 0.62f : 1.f);
     S.wa = f[F_CURL] * len * (0.5f + 0.7f * lr); S.wp = 6.283f * (lq + 0.12f * rnd());
     // colour: every hair is either tan or white near a marking, some fall in between; darker guard hairs and pale undercoat are mixed through
@@ -140,7 +140,7 @@ API int grow(const f32 *P, const f32 *N, const u32 *T, int nt, const f32 *F, con
     for (int k = 0; k < 3; k++) { S.root[k] = enc(cr[k]); S.tip[k] = enc(ct[k]); }
     S.root[3] = (u8)(255.f * (fly ? 0.62f : 0.94f)); S.tip[3] = (u8)(255.f * sat(f[F_GLOSS] * (0.7f + 0.6f * rnd())));
     S.seg = base < 0.0062f ? 2 : base < 0.019f ? 3 : 5; S.occ = (u8)(255.f * (fly ? 0.f : sat(f[F_OCC] * (0.80f + 0.42f * edge)))); S.reg = (u8)(f[F_REG] + 0.5f); { u32 v = r0 > r1 && r0 > r2 ? a : r1 > r2 ? b : c; S.reg = (u8)(F[v * F_N + F_REG] + 0.5f); }
-    S.lag = (u8)(15.99f * sat(0.62f * lr + 0.38f * rnd())); S.grav = 3.1f * len * len * (1 - fine) * (0.7f + 0.6f * lr); S.flex = f[F_FLEX] * (0.6f + 0.8f * lr) * (fly ? 1.5f : 1.f);
+    S.lag = (u8)(15.99f * sat(0.62f * lr + 0.38f * rnd())); S.grav = 3.1f * len * len * (1 - fine) * (0.7f + 0.6f * lr) * (fly ? 2.1f : 1.f); S.flex = f[F_FLEX] * (0.6f + 0.8f * lr) * (fly ? 1.12f : 1.f);
     out[o++] = S;
   }
   return o;

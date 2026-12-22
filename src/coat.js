@@ -98,11 +98,11 @@ export function coat(x, y, z, n) {
     }
     if (hy < -0.44 && hz > -0.72) {
       const m = H.mouthField(ax, hy, hz), form = H.headForm(ax, hy, hz), inside = m < 0.014 && form < -0.020;
-      if (inside) { bare = 1; wet = 1; const back = sstep(0.05, -0.45, hz), deep = sstep(-0.028, -0.075, form + 0.012 * n2); skin = lerp3([0.0130, 0.0095, 0.0100], lerp3([0.100, 0.026, 0.037], [0.030, 0.014, 0.019], sstep(0.10, 0.55, n1 + 0.4 * n2)), deep).map((v) => v * mix(1, 0.20, back)); } // black at the lips, mauve-pink further in, dark at the back
+      if (inside) { bare = 1; wet = 1; const back = sstep(0.05, -0.45, hz), deep = sstep(-0.028, -0.075, form + 0.012 * n2); skin = lerp3([0.0300, 0.0160, 0.0185], lerp3([0.100, 0.026, 0.037], [0.030, 0.014, 0.019], sstep(0.10, 0.55, n1 + 0.4 * n2)), deep).map((v) => v * mix(1, 0.20, back)); } // black at the lips, mauve-pink further in, dark at the back
       else if (hz > H.CORNER[2] - 0.05) { // pigmented lips: a thin dark edge above, a broader one below, with short dark hairs mixed into the fur beside it
         const up = s > -0.01, fr = sstep(0.36, 0.58, hz) * sstep(0.26, 0.14, ax), near = sstep(0.10, 0.0, Math.abs(hz - H.CORNER[2])), side = sstep(0.13, 0.24, ax) * (1 - near), wd = (up ? 0.0085 + 0.008 * near : mix(0.012, 0.028, fr)) * (1 - 0.45 * side), g = m + 0.0045 * n2 + 0.0030 * n1, lp = sstep(wd + 0.004, wd - 0.004, g), haze = sstep(wd + (up ? mix(0.026, 0.060, fr) : 0.026), wd, g + 0.012 * n2);
         for (let i = 0; i < 3; i++) { T[i] = mix(T[i], C.lip[i] + 0.012, 0.34 * haze * head); Wc[i] = mix(Wc[i], C.smoke[i] * 0.55, (up ? 0.42 * fr + 0.16 : 0.24) * haze * head); }
-        dens *= 1 - 0.55 * haze * (1 - 0.6 * side); shade = Math.max(shade, 0.5 * haze * fr); if (haze > 0.05) skin = lerp3(skin || lerp3(T, Wc, W), lerp3(C.lip, C.smoke, 0.10 + 0.08 * n2), haze); if (lp > 0.5) { bare = 1; wet = 1; skin = lerp3([0.0125, 0.0092, 0.0098], [0.050, 0.030, 0.031], clamp(0.30 + 0.45 * n2 + 0.25 * n1)); } }
+        dens *= 1 - 0.55 * haze * (1 - 0.6 * side); shade = Math.max(shade, 0.5 * haze * fr); if (haze > 0.05) skin = lerp3(skin || lerp3(T, Wc, W), lerp3(C.lip, C.smoke, 0.10 + 0.08 * n2), haze); if (lp > 0.5) { bare = 1; wet = 1; skin = lerp3([0.0150, 0.0100, 0.0110], [0.064, 0.032, 0.035], clamp(0.30 + 0.45 * n2 + 0.25 * n1)); } }
     }
     if (hz > 0.45 && hy > -0.70) { const e = H.noseFull(ax, hy, hz), pk = (cx, w, up) => sstep(up + 0.034, up - 0.050, e + 0.018 * n2 + 0.010 * n1 + (Math.abs(hx - cx) / w) * up) * sstep(-0.62, -0.50, hy), h = Math.max(0.85 * pk(0.046, 0.090, 0.112), 0.75 * pk(-0.052, 0.072, 0.062), 0.7 * sstep(0.034, 0.0, e + 0.014 * n2)); // the leather's upper border: two grey points, the larger on her left, pink skin around them
       if (h > 0.01) { for (let i = 0; i < 3; i++) Wc[i] = mix(Wc[i], lerp3(C.smoke, C.noseBlack, 0.55)[i], 0.86 * h * head); dens *= 1 - 0.45 * h; shade = Math.max(shade, 0.6 * h); len *= 1 - 0.35 * h; skin = lerp3(skin || lerp3(T, Wc, W), [0.050, 0.046, 0.050], 0.9 * h); }
@@ -127,7 +127,7 @@ export function coat(x, y, z, n) {
   const long = sstep(0.012, 0.030, len), ruffy = clamp(neck + 0.5 * torso + tail), leg = clamp(front + paw + thigh + shin + foot);
   const region = ear > 0.5 ? 7 : neck > 0.45 || (head > 0.45 && len > 0.018) ? (x > 0 ? 1 : 2) : head > 0.45 ? 0 : z > 0.13 ? 3 : z < -0.22 ? 5 : y < 0.27 ? 6 : 4;
   return { tan: T, white: Wc, W: clamp(W), len, dens: bare ? 0 : dens, lift, comb, skin, lit, thin, calm: ear, soft: clamp(neck + 0.6 * torso),
-    wet, clump: mix(0.27, mix(0.56, 0.54, clamp(W)), sstep(0.010, 0.026, len)) * (1 - 0.55 * ear) + 0.25 * wispy, curl: 0.030 * ruffy + 0.018 * leg, occ: mix(0.19, 0.46, sstep(0.010, 0.026, len)) * (1 - 0.62 * ear), fly: (0.012 + 0.006 * long + 0.05 * wispy) * (1 - 0.7 * ear), dark: (0.035 + 0.02 * head + 0.09 * torso) * (1 - W) + 0.55 * shade, gloss: mix(0.55, 0.42, clamp(W)) * (1 - 0.55 * ear), reg: region, flex: mix(0.25, 1, long), wide: 1, mixw: 0.70 };
+    wet, clump: mix(0.27, mix(0.56, 0.54, clamp(W)), sstep(0.010, 0.026, len)) * (1 - 0.55 * ear) + 0.25 * wispy, curl: 0.030 * ruffy + 0.018 * leg, occ: mix(0.19, 0.46, sstep(0.010, 0.026, len)) * (1 - 0.62 * ear), fly: (0.012 - 0.004 * long + 0.05 * wispy) * (1 - 0.7 * ear), dark: (0.035 + 0.02 * head + 0.09 * torso) * (1 - W) + 0.55 * shade, gloss: mix(0.55, 0.42, clamp(W)) * (1 - 0.55 * ear), reg: region, flex: mix(0.25, 1, long), wide: 1, mixw: 0.70 };
 }
 
 /* ------------------------------------------------------- skin weights -- */

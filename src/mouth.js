@@ -10,9 +10,9 @@ import { sheltered } from './fur.js';
 const nz = (x, y, z, f) => noise3(x * f, y * f, z * f), open = (y, z) => H.turnJaw(y, z, H.JAW_OPEN); // the sculpt stands with the jaw slightly dropped
 // tooth rows seen from above: [half width, forward], from the middle of the front teeth to the back
 const curve = (pts) => { const c = new THREE.CatmullRomCurve3([...pts.slice(1).reverse().map(([x, z]) => new THREE.Vector3(-x, 0, z)), ...pts.map(([x, z]) => new THREE.Vector3(x, 0, z))], false, 'centripetal'); return (u) => { const p = c.getPointAt(clamp(0.5 + u * 0.5)), t = c.getTangentAt(clamp(0.5 + u * 0.5)); return { x: p.x, z: p.z, tx: t.x, tz: t.z }; }; }; // u: -1 back right … 0 front … 1 back left
-export const ROW = { low: curve([[0, 0.548], [0.062, 0.538], [0.112, 0.500], [0.146, 0.420], [0.184, 0.290], [0.232, 0.110], [0.276, -0.080], [0.318, -0.280]]), up: curve([[0, 0.640], [0.075, 0.626], [0.138, 0.578], [0.176, 0.480], [0.214, 0.330], [0.262, 0.130], [0.304, -0.070], [0.340, -0.270]]) };
+export const ROW = { low: curve([[0, 0.548], [0.052, 0.541], [0.092, 0.508], [0.120, 0.430], [0.166, 0.290], [0.224, 0.110], [0.274, -0.080], [0.318, -0.280]]), up: curve([[0, 0.640], [0.075, 0.626], [0.138, 0.578], [0.176, 0.480], [0.214, 0.330], [0.262, 0.130], [0.304, -0.070], [0.340, -0.270]]) };
 // the gums carry on behind the last tooth and sink into the cheek
-const GUM = { low: curve([[0, 0.548], [0.062, 0.538], [0.112, 0.500], [0.146, 0.420], [0.184, 0.290], [0.232, 0.110], [0.276, -0.080], [0.318, -0.280], [0.350, -0.440]]), up: curve([[0, 0.640], [0.075, 0.626], [0.138, 0.578], [0.176, 0.480], [0.214, 0.330], [0.262, 0.130], [0.304, -0.070], [0.340, -0.270], [0.366, -0.440]]) };
+const GUM = { low: curve([[0, 0.548], [0.052, 0.541], [0.092, 0.508], [0.120, 0.430], [0.166, 0.290], [0.224, 0.110], [0.274, -0.080], [0.318, -0.280], [0.350, -0.440]]), up: curve([[0, 0.640], [0.075, 0.626], [0.138, 0.578], [0.176, 0.480], [0.214, 0.330], [0.262, 0.130], [0.304, -0.070], [0.340, -0.270], [0.366, -0.440]]) };
 const gumLow = (z) => H.lipY(z) - 0.036 - 0.014 * sstep(0.35, 0.05, z), gumUp = (z) => H.lipY(z) + 0.064 + 0.010 * sstep(0.35, 0.05, z);
 
 function join(list) { const n = list.reduce((s, g) => s + g.P.length / 3, 0), P = [], C = [], I = []; for (const g of list) { const o = P.length / 3; P.push(...g.P); C.push(...g.C); for (const i of g.I) I.push(i + o); } const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); b.setIndex(I); b.computeVertexNormals(); void n; return { position: b.attributes.position.array, normal: b.attributes.normal.array, index: Uint32Array.from(I), color: Float32Array.from(C) }; }
@@ -21,7 +21,7 @@ const place = (lower, x, y, z) => { if (lower) [y, z] = open(y, z); return hp([x
 // one tooth: rounded cone on an oval foot, leaning and curving a little
 function tooth(lower, row, u, { h, a, b, lean = 0, curl = 0, sharp = 0.5, side = 0, col = [0.78, 0.715, 0.585] }) {
   const q = row(u), y0 = (lower ? gumLow : gumUp)(q.z) + (lower ? -0.012 : 0.012), up = lower ? 1 : -1, nx = q.tz, nzv = -q.tx, N = 14, M = 10, P = [], C = [], I = [], [tx, tz] = H.tuck(lower, q.x, y0 - up * 0.01, q.z, 0.058); // across the row
-  for (let j = 0; j <= M; j++) { const t = j / M, r = Math.pow(Math.max(0, 1 - Math.pow(t, mix(3.4, 1.9, sharp))), mix(0.5, 0.72, sharp)) * (1 + 0.10 * Math.sin(Math.PI * Math.min(1, t * 2.6))), cx = side * h * t * t, cz = curl * h * t * t; for (let i = 0; i < N; i++) { const g = (i / N) * Math.PI * 2, da = Math.cos(g) * a * r, db = Math.sin(g) * b * r, sg = Math.sign(u || 1); P.push(...place(lower, tx + q.tx * da + nx * db + sg * cx, y0 + up * h * t, tz + q.tz * da + nzv * db + cz + lean * h * t)); const k = mix(0.66, 1.0, sstep(0.05, 0.6, t)) * (0.97 + 0.06 * nz(q.x + g, t, q.z, 9)); C.push(...lerp3([0.52, 0.36, 0.25], col, sstep(0.02, 0.45, t)).map((v) => v * k)); } }
+  for (let j = 0; j <= M; j++) { const t = j / M, r = Math.pow(Math.max(0, 1 - Math.pow(t, mix(3.4, 1.9, sharp))), mix(0.5, 0.72, sharp)) * (1 + 0.10 * Math.sin(Math.PI * Math.min(1, t * 2.6))), cx = side * h * t * t, cz = curl * h * t * t; for (let i = 0; i < N; i++) { const g = (i / N) * Math.PI * 2, da = Math.cos(g) * a * r, db = Math.sin(g) * b * r, sg = Math.sign(u || 1); P.push(...place(lower, tx + q.tx * da + nx * db + sg * cx, y0 + up * h * t, tz + q.tz * da + nzv * db + cz + lean * h * t)); const k = mix(0.66, 1.0, sstep(0.05, 0.6, t)) * (0.97 + 0.06 * nz(q.x + g, t, q.z, 9)); C.push(...lerp3([0.340, 0.110, 0.118], lerp3([0.52, 0.36, 0.25], col, sstep(0.12, 0.50, t)), sstep(0.09, 0.17, t)).map((v) => v * k)); } }
   for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const A = j * N + i, B = j * N + ((i + 1) % N); lower ? I.push(A, A + N, B, B, A + N, B + N) : I.push(A, B, A + N, B, B + N, A + N); } return { P, C, I };
 }
 function gum(lower, row) { // a soft ridge that swells around each tooth, mauve-pink with darker patches; it reaches down to the floor (or up to the roof) of the mouth
@@ -31,8 +31,8 @@ function gum(lower, row) { // a soft ridge that swells around each tooth, mauve-
 export function mouthPieces() {
   const toothM = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.40, specularIntensity: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.20, side: THREE.DoubleSide }), gumM = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, specularIntensity: 0.5, clearcoat: 0.45, clearcoatRoughness: 0.24, side: THREE.DoubleSide }), low = [], up = [];
   for (const s of [-1, 1]) {
-    for (const [k, h] of [[0.020, 0.034], [0.058, 0.036], [0.096, 0.040]]) low.push(tooth(true, ROW.low, s * k, { h, a: 0.0165, b: 0.0125, sharp: 0.06, lean: 0.12 }));
-    low.push(tooth(true, ROW.low, s * 0.1645, { h: 0.098, a: 0.0290, b: 0.0240, sharp: 0.55, lean: 0.12, curl: -0.16, side: 0.14 }));
+    for (const [k, h] of [[0.0165, 0.045], [0.0495, 0.046], [0.0835, 0.050]]) low.push(tooth(true, ROW.low, s * k, { h, a: 0.0152, b: 0.0125, sharp: 0.06, lean: 0.12 }));
+    low.push(tooth(true, ROW.low, s * 0.1440, { h: 0.140, a: 0.0310, b: 0.0250, sharp: 0.52, lean: 0.10, curl: -0.18, side: 0.26 }));
     for (const [k, h] of [[0.268, 0.032], [0.342, 0.043], [0.424, 0.051], [0.512, 0.060]]) low.push(tooth(true, ROW.low, s * k, { h, a: 0.033, b: 0.0140, sharp: 0.46 }));
     for (const [k, h] of [[0.020, 0.026], [0.058, 0.028], [0.098, 0.032]]) up.push(tooth(false, ROW.up, s * k, { h, a: 0.0175, b: 0.0125, sharp: 0.08 }));
     up.push(tooth(false, ROW.up, s * 0.1985, { h: 0.058, a: 0.0290, b: 0.0230, sharp: 0.50, curl: -0.10 }));
@@ -59,13 +59,13 @@ export function makeTongue(parent, origin) {
   const set = (out, sway = 0, opened = 0, curl = 0) => {
     const a = g.attributes.position.array, L = 0.660 + 0.42 * out, zLip = 0.535; let z = -0.150, y = H.lipY(z) - 0.055, ang = 0;
     for (let i = 0; i < N; i++) {
-      const s = along(i), ds = i < N - 1 ? L * (along(i + 1) - s) : 0, tip = clamp((s - 0.60) / 0.40), round = Math.sqrt(Math.max(0, 1 - clamp((s - 0.80) / 0.20) ** 2.6)), wd = 0.152 * mix(1.42, 1, sstep(0.10, 0.62, s)) * mix(1, 0.93, out) * Math.pow(Math.max(0, 1 - Math.pow(tip, 3.0)), 0.52) * (1 - 0.27 * Math.exp(-(((z - 0.435) / 0.085) ** 2))) + 0.0006, thick = mix(0.050, 0.023, sstep(0.25, 0.90, s)) * mix(0.10, 1, round), back = sstep(0.62, 0.34, s);
+      const s = along(i), ds = i < N - 1 ? L * (along(i + 1) - s) : 0, tip = clamp((s - 0.60) / 0.40), round = Math.sqrt(Math.max(0, 1 - clamp((s - 0.80) / 0.20) ** 2.6)), wd = 0.152 * mix(1.42, 1, sstep(0.10, 0.62, s)) * mix(1, 0.93, out) * Math.pow(Math.max(0, 1 - Math.pow(tip, 3.0)), 0.52) * (1 - 0.36 * Math.exp(-(((z - 0.450) / 0.090) ** 2))) + 0.0006, thick = mix(0.050, 0.023, sstep(0.25, 0.90, s)) * mix(0.10, 1, round), back = sstep(0.62, 0.34, s);
       for (let k = 0; k < M; k++) {
         const u = across(k), e = Math.sqrt(Math.max(0, 1 - Math.abs(u) ** 2.4)), groove = -0.0150 * Math.exp(-u * u * 30) * sstep(0.97, 0.80, s), ripple = 0.0016 * nz(s * 14, u * 5, 3, 1) * e, cup = 0.030 * u * u * mix(1, 0.35, s) * mix(1, 0.4, out), arch = (0.105 * Math.exp(-(((s - 0.22) / 0.22) ** 2)) * opened + 0.045 * Math.sin(Math.PI * clamp(s * 1.05)) * mix(0.25, 1, opened)) * (1 - Math.abs(u) ** 2.4) + 0.05 * curl * sstep(0.7, 1, s);
         for (let l = 0; l < 2; l++) { const th = (l ? -thick * 0.80 : thick) * e + arch * (l ? 1 - back : 1) + cup + (l ? -0.040 * back * e : groove + ripple), // the sides slope down to the teeth; underneath, the root fills the floor of the mouth
             [yy, zz] = open(y + th * Math.cos(ang), z + th * Math.sin(ang)), p = hp([0, yy, zz]), o = (l * N * M + i * M + k) * 3; a[o] = (u * wd + sway * 5 * s * s * out) * EU; a[o + 1] = p[1] - origin.y; a[o + 2] = p[2] - origin.z; }
       }
-      if (z < zLip) { const y1 = H.lipY(z + ds) - mix(0.040, 0.040 - 0.052 * sstep(0.10, 0.30, out), sstep(0.30, 0.50, z + ds)); if (ds > 0) ang = Math.atan2(y - y1, ds); y = y1; z += ds; } else { ang = Math.min(1.32, ang + out * 0.20 * (ds / (L / 43))); y -= Math.sin(ang) * ds; z += Math.cos(ang) * ds; }
+      if (z < zLip) { const y1 = H.lipY(z + ds) - mix(0.044, 0.070 - 0.082 * sstep(0.08, 0.30, out), sstep(0.22, 0.48, z + ds)); if (ds > 0) ang = Math.atan2(y - y1, ds); y = y1; z += ds; } else { ang = Math.min(1.32, ang + out * 0.20 * (ds / (L / 43))); y -= Math.sin(ang) * ds; z += Math.cos(ang) * ds; }
     }
     g.attributes.position.needsUpdate = true; g.computeVertexNormals();
   };

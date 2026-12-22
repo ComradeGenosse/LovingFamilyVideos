@@ -63,7 +63,7 @@ function rawPose(t) {
   s.headRoll = kf([[3.95, 0], [4.28, 0.36], [4.72, 0.34], [4.98, 0], [6.9, 0], [7.3, 0.08], [8.4, 0], [12.0, 0], [12.28, -0.36], [12.74, -0.34], [13.0, 0.33], [13.18, 0.30], [13.34, 0], [13.75, 0], [14.05, 0.16], [15, 0.12]], t) - 0.025 * w * Math.sin(T * (P + 0.1));
   // mouth
   const pant = 0.5 + 0.5 * pantWave, boof = pulse(t, 13.36, 0.085);
-  s.jaw = happy * (0.36 + 0.10 * pant + 0.03 * wander(t, 4) + (t > 13.4 ? 0.06 : 0)) + 0.45 * boof; s.puff = 0.9 * pulse(t, 13.29, 0.07); s.pant = happy * pant; s.smile = happy * 0.85;
+  s.jaw = happy * (0.26 + 0.075 * pant + 0.03 * wander(t, 4) + (t > 13.4 ? 0.04 : 0)) + 0.42 * boof; s.puff = 0.9 * pulse(t, 13.29, 0.07); s.pant = happy * pant; s.smile = happy * 0.95;
   s.tongue = happy * (0.22 + 0.10 * pant + (t > 13.4 ? 0.02 : 0)); s.tongueSway = 0.006 * happy * Math.sin(T * P);
   s.squint = kf([[4.8, 0], [5.1, 0.15], [11.6, 0.15], [12, 0], [13.45, 0], [13.8, 0.3], [15, 0.32]], t);
   // brows + eyes

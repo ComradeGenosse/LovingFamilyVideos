@@ -14,7 +14,7 @@ sc.add(new THREE.HemisphereLight('#ffffff', '#b9b6b2', 1.75)); const key = new T
 const fill = new THREE.DirectionalLight('#ffffff', 0.55); sc.add(fill, fill.target);
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshStandardMaterial({ color: '#a6a9ad', roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; sc.add(floor);
 const t0 = performance.now(), dog = buildDog({ quality: +(Q.get('q') || 1), fur: +(Q.get('fur') || 1), bald: Q.get('bald') === '1' }); sc.add(dog.root); dog.setEnv(makeEnv(r, 'day'), 1);
-window.infoText = `build ${(performance.now() - t0) | 0} ms, skin points ${dog.surface.nv}, hairs ${dog.surface.K || 0}`; window.dog = dog; window.cfg = { r, sc, key, fill, furLook, THREE };
+window.infoText = `build ${(performance.now() - t0) | 0} ms, skin points ${dog.surface.nv}, hairs ${dog.surface.K || 0}`; window.dog = dog; window.cfg = { r, sc, key, fill, furLook, THREE, get cam() { return cam; } };
 let state = {}, clock = 0, lag = null; window.pose = (o, t = 0, l = null) => { state = o; clock = t; lag = l; poseDog(dog, o); }; window.pose({});
 const headM = new THREE.Matrix4(), restInv = new THREE.Matrix4(); { const p = new THREE.Vector3(); for (let b = dog.bones.head; b && b.isBone; b = b.parent) p.add(b.userData.rest); restInv.makeTranslation(-p.x, -p.y, -p.z); }
 const eu2world = (a) => { headM.copy(dog.bones.head.matrixWorld).multiply(restInv); return new THREE.Vector3(HO[0] + a[0] * EU, HO[1] + a[1] * EU, HO[2] + a[2] * EU).applyMatrix4(headM); };
