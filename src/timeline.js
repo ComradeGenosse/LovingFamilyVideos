@@ -110,7 +110,7 @@ export function camera(t) {
   else if (i === 1) c = { pos: v3([0.62, 0.20, 2.05], [0.30, 0.52, 2.05], so), at: v3([0.02, 0.32, -0.9], [0.0, 0.53, -0.55], so), fov: 31, blur: 0.8 };
   else if (i === 2) { const a = mix(0.55, -0.42, mix(u, so, 0.6)), r = mix(1.95, 1.72, u); c = { pos: [Math.sin(a) * r, mix(0.36, 0.56, so), z + 0.2 + Math.cos(a) * r], at: [0, mix(0.49, 0.54, u), z + 0.10], fov: 33, blur: 1 }; }
   else if (i === 3) { const a = mix(1.32, 1.02, so), r = 2.62; c = { pos: [Math.sin(a) * r, mix(0.28, 0.36, u), z + Math.cos(a) * r + 0.02], at: [0, 0.44, z - 0.02], fov: 29, blur: 1 }; }
-  else c = { pos: v3([0.72, 0.66, z + 2.95], [0.18, 0.80, z + 1.86], kf([[C[4], 0], [13.9, 1]], t)), at: v3([0, 0.52, z + 0.15], [0.0, 0.632, z + 0.38], kf([[C[4], 0], [13.6, 1]], t)), fov: 21, blur: 1.25 };
+  else c = { pos: v3([0.72, 0.66, z + 2.95], [0.18, 0.785, z + 1.97], kf([[C[4], 0], [13.9, 1]], t)), at: v3([0, 0.52, z + 0.15], [0.0, 0.602, z + 0.38], kf([[C[4], 0], [13.6, 1]], t)), fov: 21, blur: 1.25 };
   if (i > 0) { const zc = i === 1 ? WALK.fromZ : z, f = (p) => [p[0] * CK, p[1] * CK, zc + (p[2] - zc) * CK]; c.pos = f(c.pos); c.at = f(c.at); } // framing scales with the dog
   if (i > 0) c.focus = Math.hypot(c.pos[0], c.pos[1] - 0.64 * CK, c.pos[2] - (z + 0.48 * CK)); // on the eyes
   if (i === 3) c.focus = 2.50 * CK;
