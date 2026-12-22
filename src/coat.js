@@ -35,7 +35,7 @@ function face(hx, hy, hz, n1, n2, E) { // E: place relative to the nearer eye
   t = lerp3(t, C.cream, 0.50 * pale(th, hz));
   // fine differences measured on the photographs: over the head, and close to each eye
   const near = E ? sstep(0.350, 0.225, Math.max(Math.abs(E.ex), Math.abs(E.ey))) * sstep(-0.10, 0.02, E.ez) : 0, q = tint(th, hz).map((v) => Math.min(v, mix(0.10, 0.30, sstep(-0.40, -0.10, hz)))), m = (q[0] + q[1] + q[2]) / 3, k = 0.75 * sstep(-1.05, -0.80, hz) * (1 - near); let d = q.map((v) => (m * 0.90 + (v - m) * 0.55) * k);
-  if (near > 0) { const e = eyeTint(hx > 0 ? 'L' : 'R', E.ex, E.ey); if (e) { const l = (e[0] + e[1] + e[2]) / 3; d = d.map((v, i) => v + near * clamp(l * mix(0.92, 0.62, sstep(-0.12, -0.20, E.ey)) + (e[i] - l) * 0.45, -1.7, 0.20)); } }
+  if (near > 0) { const e = eyeTint(hx > 0 ? 'L' : 'R', E.ex, E.ey); if (e) { const l = (e[0] + e[1] + e[2]) / 3; d = d.map((v, i) => v + near * clamp(l * mix(mix(0.86, 0.50, sstep(-0.12, -0.20, E.ey)), 0.62, sstep(0.10, 0.15, E.ey)) + (e[i] - l) * 0.45, -1.7, 0.22)); } }
   t = t.map((v, i) => v * Math.exp(d[i]));
   t = lerp3(t, C.smoke, 0.55 * Math.max(blob(hx, hy, hz, [-0.80, 0.0, -0.60], 0.022), blob(hx, hy, hz, [-0.70, -0.55, -0.45], 0.020), blob(hx, hy, hz, [0.79, -0.04, -0.56], 0.022))); // little cheek moles
   const jr = 1 + 1.6 * sstep(-0.35, -0.75, hz); const low = 1 - 0.040 * sstep(1.45, 1.90, Math.abs(th)) * sstep(0.10, -0.10, hz) * sstep(-1.0, -0.8, hz); let W = white(th * low + j1 * 0.6 * jr, hz + j1 * 0.5 * jr);
@@ -115,8 +115,8 @@ export function coat(x, y, z, n) {
     const sweep = sstep(sL + 0.050, sL - 0.050, s + jj) * sstep(0.84, 0.42, v) * inner, baseT = sstep(0.17, 0.02, v) * inner, fringe = sstep(-0.040, -0.004, rim) * sstep(0.05, 0.25, v); // long hair sweeping in from the front edge; tufts at the base; pale fringe on the rim
     const out = lerp3(lerp3(C.red, C.redDeep, clamp(0.30 + 0.20 * n1)), C.redLight, 0.40 * edgeK), blade = lerp3(C.red, C.redLight, clamp(0.42 + 0.22 * n1)), hair = lerp3(lerp3(blade, C.cream, 0.07 * sweep + 0.34 * baseT + 0.16 * sstep(0.45, 0.15, v) * sstep(0.0, 0.2, s)), C.redDeep, 0.10 * sweep);
     const t = lerp3(lerp3(lerp3(out, hair, inner), C.cream, 0.26 * fringe), C.earSkin, 0.42 * skinA), flow = [0, 1, 2].map((i) => g.v[i] * mix(1, mix(0.85, 0.70, sweep), inner) + g.s[i] * mix(0.9 * s, mix(0.9 * s + 0.10, 0.95, sweep), inner) + g.rim[i] * 0.80 * fringe);
-    const lIn = mix(mix(0.0050, 0.0190, clamp(sweep * sstep(0.62, 0.25, v) + 0.9 * baseT)), 0.0125, 0.9 * skinA * (1 - baseT)), l = mix(mix(0.0060, lIn, inner), 0.0056, 0.8 * fringe);
-    put(ear, t, C.white, 0, l, mix(8.0, mix(mix(7.0, 4.2, clamp(sweep + baseT)), 0.75, skinA * (1 - 0.6 * baseT)), inner), mix(0.30, mix(0.18, 0.55, clamp(sweep + baseT)) + 0.10 * skinA, inner) + 0.12 * fringe, m(flow));
+    const cross = sstep(sL - 0.13, sL - 0.02, s) * sstep(sL + 0.10, sL + 0.02, s) * sstep(0.70, 0.40, v) * inner, lIn = 0.0095 * cross + mix(mix(0.0050, 0.0190, clamp(sweep * sstep(0.62, 0.25, v) + 0.9 * baseT)), 0.0125, 0.9 * skinA * (1 - baseT)), l = mix(mix(0.0060, lIn, inner), 0.0056, 0.8 * fringe);
+    put(ear, t, C.white, 0, l, mix(8.0, mix(mix(7.0, 4.2, clamp(sweep + baseT)), 0.75, skinA * (1 - 0.6 * baseT)), inner), mix(0.30, mix(0.18, 0.55, clamp(sweep + baseT)) + 0.10 * skinA + 0.12 * cross, inner) + 0.12 * fringe, m(flow));
     const deep = sstep(0.62, 0.02, v) * inner * sstep(0.36, 0.06, Math.abs(s + 0.02)); hollow = Math.max(hollow, ear * deep * 0.35); lit = Math.max(lit, 0.6 * inner * clamp(sweep + baseT)); wispy = Math.max(wispy, 0.55 * ear * clamp(sweep + baseT + fringe));
     if (inner > 0.4 && ear > 0.4) { const vein = sstep(0.62, 0.95, 1 - Math.abs(nz(x + 0.05 * n1, y, z, 62))) * 0.35 * skinA; skin = lerp3(hair.map((q) => q * 0.80), lerp3(lerp3(C.earSkin.map((q) => q * 1.22), [0.46, 0.24, 0.23], 0.30 * sstep(0.42, 0.05, v) + 0.08 * n2), [0.42, 0.16, 0.18], 0.7 * vein), skinA).map((q) => q * mix(1, 0.86, deep)); }
     thin = Math.max(thin, ear * sstep(0.06, 0.42, v));
@@ -127,7 +127,7 @@ export function coat(x, y, z, n) {
   const long = sstep(0.012, 0.030, len), ruffy = clamp(neck + 0.5 * torso + tail), leg = clamp(front + paw + thigh + shin + foot);
   const region = ear > 0.5 ? 7 : neck > 0.45 || (head > 0.45 && len > 0.018) ? (x > 0 ? 1 : 2) : head > 0.45 ? 0 : z > 0.13 ? 3 : z < -0.22 ? 5 : y < 0.27 ? 6 : 4;
   return { tan: T, white: Wc, W: clamp(W), len, dens: bare ? 0 : dens, lift, comb, skin, lit, thin, calm: ear, soft: clamp(neck + 0.6 * torso),
-    wet, clump: mix(0.42, mix(0.56, 0.54, clamp(W)), long) * (1 - 0.55 * ear) + 0.25 * wispy, curl: 0.030 * ruffy + 0.018 * leg, occ: mix(0.27, 0.46, long) * (1 - 0.62 * ear), fly: (0.012 + 0.006 * long + 0.05 * wispy) * (1 - 0.7 * ear), dark: (0.035 + 0.02 * head + 0.09 * torso) * (1 - W) + 0.55 * shade, gloss: mix(0.55, 0.42, clamp(W)) * (1 - 0.55 * ear), reg: region, flex: mix(0.25, 1, long), wide: 1, mixw: 0.70 };
+    wet, clump: mix(0.27, mix(0.56, 0.54, clamp(W)), sstep(0.010, 0.026, len)) * (1 - 0.55 * ear) + 0.25 * wispy, curl: 0.030 * ruffy + 0.018 * leg, occ: mix(0.19, 0.46, sstep(0.010, 0.026, len)) * (1 - 0.62 * ear), fly: (0.012 + 0.006 * long + 0.05 * wispy) * (1 - 0.7 * ear), dark: (0.035 + 0.02 * head + 0.09 * torso) * (1 - W) + 0.55 * shade, gloss: mix(0.55, 0.42, clamp(W)) * (1 - 0.55 * ear), reg: region, flex: mix(0.25, 1, long), wide: 1, mixw: 0.70 };
 }
 
 /* ------------------------------------------------------- skin weights -- */

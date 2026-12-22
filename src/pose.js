@@ -40,7 +40,7 @@ export function poseBones(dog, s0) { // skeleton only; returns what the skin nee
   /* face */
   const jaw = -JAW_OPEN * 1.30 * (1 - Math.min(1, s.jaw * 4)) - JAW_OPEN * Math.min(1, s.jaw * 4) + s.jaw * 0.40, lids = [0, 0, 0, 0]; b.jaw.rotation.x = jaw; // the rest angle brings the lips together
   for (const [k, sg] of [['L', 1], ['R', -1]]) {
-    const E = dog.eyes[k], lid = clamp(s['lid' + k], -0.3, 1), sq = s.squint, i = sg > 0 ? 0 : 1;
+    const E = dog.eyes[k], lid = clamp(s['lid' + k], -0.3, 1), sq = 0.10 + 0.90 * s.squint, i = sg > 0 ? 0 : 1;
     // lid 0 = relaxed, 1 = shut, below 0 = wide awake; the upper lid also rides on the eyeball as it looks up and down, squint pushes the lower lid up (smiling eyes)
     const relaxed = LID_REST[0] - 0.05 * s['brow' + k] - 0.30 * s.lookY; lids[i] = clamp(mix(relaxed + 0.14 * sq, 1, Math.max(0, lid)) + Math.min(0, lid) * 0.5, -0.12, 1); lids[i + 2] = clamp(mix(LID_REST[1] + 0.40 * sq + 0.10 * s.smile + 0.32 * s.lookY, 1, Math.max(0, lid)), -0.05, 1);
     E.ball.rotation.set(-s.lookY * 0.30 - 0.02, s.lookX * 0.30 - sg * 0.15, 0); // both eyes look ahead
@@ -50,6 +50,7 @@ export function poseBones(dog, s0) { // skeleton only; returns what the skin nee
   }
   dog.setTongue(s.tongue, s.tongueSway, clamp(s.jaw * 2.6)); dog.pupil.value = s.pupil;
   { const o = Math.max(0, s.neckPitch - 0.27), h = dog.tag.userData.home || (dog.tag.userData.home = dog.tag.position.clone()); dog.tag.position.set(h.x, h.y + 0.05 * o, h.z + 0.17 * o); } // keep the tag on top of the coat when the head drops
+  { const c = dog.root.userData.collar, h = dog.root.userData.collarHome, o = clamp(0.9 * s.jaw + 1.6 * Math.max(0, s.headPitch + 0.22)) * 0.0085; c.position.set(h.x, h.y - 0.5 * o, h.z + 0.86 * o); } // the band rides forward when throat and chin press down on it
   dog.tag.rotation.set(s.tagX, 0, s.tagZ);
   /* legs, solved in root space so planted paws stay planted */
   const keep = dog.root.matrix.clone(); dog.root.updateMatrixWorld(true);

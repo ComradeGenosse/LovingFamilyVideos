@@ -47,8 +47,8 @@ export function muscles(s) {
   // at rest: her own quiet, lopsided smile, a touch stronger on her right as in the cushion photograph
   L.smileL = 0.36 + 0.62 * grin + 0.08 * open; L.smileR = 0.52 + 0.52 * grin + 0.08 * open;
   L.lipUpL = 0.04 + 0.30 * grin * open + 0.10 * open; L.lipUpR = 0.10 + 0.28 * grin * open + 0.10 * open; L.lipLow = 0.55 * open + 0.25 * grin * open;
-  const ck = 0.55 * grin + 0.55 * s.squint; L.cheekL = ck + 0.20 * s.lidL; L.cheekR = ck + 0.20 * s.lidR; L.underL = 0.35 * grin + 0.7 * s.squint + 0.35 * s.lidL; L.underR = 0.35 * grin + 0.7 * s.squint + 0.35 * s.lidR;
-  L.browInL = s.browL - 0.22 * s.lidL - 0.25 * s.frown; L.browInR = s.browR - 0.22 * s.lidR - 0.25 * s.frown; L.browOutL = 0.65 * s.browL - 0.15 * s.lidL; L.browOutR = 0.65 * s.browR - 0.15 * s.lidR;
+  const ck = 0.55 * grin + 0.55 * s.squint; L.cheekL = 0.10 + ck + 0.20 * s.lidL; L.cheekR = 0.12 + ck + 0.20 * s.lidR; L.underL = 0.35 * grin + 0.7 * s.squint + 0.35 * s.lidL; L.underR = 0.35 * grin + 0.7 * s.squint + 0.35 * s.lidR;
+  L.browInL = s.browL - 0.22 * s.lidL - 0.25 * s.frown; L.browInR = s.browR - 0.22 * s.lidR - 0.25 * s.frown; L.browOutL = 0.10 + 0.65 * s.browL - 0.15 * s.lidL; L.browOutR = 0.10 + 0.65 * s.browR - 0.15 * s.lidR;
   L.padL = L.padR = 0.35 * s.puff + 0.12 * grin; L.puffL = L.puffR = s.puff; L.nostrilL = L.nostrilR = s.sniff + 0.25 * open; L.muzzle = 0.25 * open + 0.5 * s.sniff; L.throat = 0.55 * open + 0.35 * s.pant; L.ribs = s.breath; L.bib = 0.7 * s.breath; L.scrunch = 0.5 * s.sniff + 0.15 * grin * open;
   return L;
 }

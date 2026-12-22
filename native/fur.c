@@ -126,7 +126,7 @@ API int grow(const f32 *P, const f32 *N, const u32 *T, int nt, const f32 *F, con
     { f32 g11 = dot(e1, e1), g12 = dot(e1, e2), g22 = dot(e2, e2), h1 = dot(d, e1), h2 = dot(d, e2), D = g11 * g22 - g12 * g12; if (D < 1e-22f) continue; S.ta = (h1 * g22 - h2 * g12) / D; S.tb = (h2 * g11 - h1 * g12) / D; }
     V3 o1 = sub(L1.c, p), o2 = sub(L2.c, p); f32 k1 = f[F_CLUMP] * (fly ? 0.f : 1.f) * mix(0.45f, 1.f, ss(0.0035f, 0.0085f, base)), k2 = k1 * 0.75f;
     S.cs = dot(o1, sd) * k1 * 0.74f + dot(o2, sd) * k2 * 0.5f; S.ct = dot(o1, d) * k1 * 0.50f;
-    f32 edge = sat(L1.d * 1.15f); S.ns = -dot(o1, sd) / s1 * 0.95f * k1; S.nt = -dot(o1, d) / s1 * 0.45f * k1;
+    f32 edge = sat(L1.d * 1.15f); { f32 tilt = mix(1.f, 0.60f, ss(0.020f, 0.010f, base)); S.ns = -dot(o1, sd) / s1 * 0.95f * k1 * tilt; S.nt = -dot(o1, d) / s1 * 0.45f * k1 * tilt; }
     if (fly) { len *= 1.12f + 0.42f * rnd(); }
     S.len = len; S.lift = f[F_LIFT] * (0.74f + 0.40f * rnd()) * (0.80f + 0.42f * u01(hs(L1.id + 3))) * (fly ? 1.45f : 1.f) + (fly ? 0.10f : 0.f);
     S.wid = width * mix(1.f, 0.46f, fine) * (0.72f + 0.56f * rnd()) * (fly ? 0.62f : 1.f);

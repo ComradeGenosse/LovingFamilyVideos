@@ -24,7 +24,7 @@ for n,q in Q.items():
 mu=num/(den[...,None]+.6); va=np.maximum(0,sq/(den[...,None]+1e-3)-(num/(den[...,None]+1e-3))**2); T=mu*mu*mu/(mu*mu+va*.55+1e-4); T=np.stack([wrap(T[...,k],1.0) for k in range(3)],-1); # keep what the photos agree on fade=np.clip(wrap((den>.1).astype(float),5)*1.4-.3,0,1)[...,None]; T*=fade; print('tint range',T.min((0,1)).round(2),T.max((0,1)).round(2))
 # ---- around each eye ----
 E=json.load(open('measure/eyegrid.json')); n0,R,op=E['N'],E['R'],np.array(E['op']).reshape(E['N'],E['N']); pe=np.array(E['P']).reshape(n0,n0,3); xs=np.linspace(-R,R,n0); X,Y=np.meshgrid(xs,xs); du=np.gradient(pe,axis=1); dv=np.gradient(pe,axis=0); ne=np.cross(du,dv); ne/=np.linalg.norm(ne,axis=2,keepdims=True)+1e-9; ne*=np.sign(ne@np.array([.565,0,.825]))[...,None]; eye={}
-UE=dict(L=dict(grass=3,office=3,ball=3,sofa=2,smile=1,car=1),R=dict(grass=3,sofa=2,profile=1.2,smile=1,car=1))
+UE=dict(L=dict(grass=1.2,office=6,ball=3,sofa=1.5),R=dict(grass=4,sofa=3.5,smile=.6,profile=.4)) # the sharpest views of each eye count most
 for s,sg in (('L',1),('R',-1)):
     p=pe*np.array([sg,1,1]); nn=ne*np.array([sg,1,1]); a=np.zeros((n0,n0,3)); b=np.zeros((n0,n0)); tiles=[]
     for n,q in UE[s].items():
