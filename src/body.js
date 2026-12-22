@@ -47,14 +47,14 @@ for (const [s, S] of [['L', 1], ['R', -1]]) {
 export const headM = (x, y, z) => headField((x - HO[0]) / EU, (y - HO[1]) / EU, (z - HO[2]) / EU) * EU;
 // the muscles and folds that show through a short coat: the groove behind the shoulder blade, the hollow in front of the thigh, the last ribs
 const line = (y, z, y0, z0, y1, z1, w) => { const a = y1 - y0, b = z1 - z0, t = Math.min(1, Math.max(0, ((y - y0) * a + (z - z0) * b) / (a * a + b * b))), q = Math.hypot(y - y0 - a * t, z - z0 - b * t) / w; return Math.exp(-q * q); };
-const folds = (ax, y, z) => { if (ax < 0.03 || y < 0.12 || y > 0.50) return 0; const k = sstep(0.03, 0.075, ax); return k * (-0.0052 * line(y, z, 0.425, 0.040, 0.235, 0.062, 0.022) + 0.0050 * line(y, z, 0.415, 0.090, 0.270, 0.110, 0.028) - 0.0085 * line(y, z, 0.350, -0.185, 0.190, -0.196, 0.022) + 0.0040 * line(y, z, 0.330, -0.140, 0.230, -0.120, 0.030)); };
+const folds = (ax, y, z) => { if (ax < 0.03 || y < 0.12 || y > 0.50) return 0; const k = sstep(0.03, 0.075, ax); return k * (-0.0052 * line(y, z, 0.425, 0.040, 0.235, 0.062, 0.022) + 0.0050 * line(y, z, 0.415, 0.090, 0.270, 0.110, 0.028) - 0.0045 * line(y, z, 0.350, -0.185, 0.190, -0.196, 0.026) + 0.0040 * line(y, z, 0.330, -0.140, 0.230, -0.120, 0.030)); };
 export function trunkSdf(x, y, z) { // everything but the head
   let d = 9; z = modelled(z);
   if (y < 0.62) d = smin(evalGroup(G.torso, x, y, z), evalGroup(G.tail, x, y, z), 0.04);
   if (y < 0.44) for (const s of ['L', 'R']) {
     const S = s === 'L' ? 1 : -1; if (S * x < -0.03) continue;
     d = smin(d, smin(smin(evalGroup(LEGS['sh' + s], x, y, z), evalGroup(LEGS['el' + s], x, y, z), 0.03), evalGroup(LEGS['wr' + s], x, y, z), 0.025), 0.055);
-    d = smin(d, smin(smin(evalGroup(LEGS['hp' + s], x, y, z), evalGroup(LEGS['kn' + s], x, y, z), 0.04), evalGroup(LEGS['hk' + s], x, y, z), 0.025), 0.045);
+    d = smin(d, smin(smin(evalGroup(LEGS['hp' + s], x, y, z), evalGroup(LEGS['kn' + s], x, y, z), 0.04), evalGroup(LEGS['hk' + s], x, y, z), 0.025), 0.062);
   }
   return smin(d, evalGroup(G.neck, x, y, z), 0.11) - folds(Math.abs(x), y, z);
 }

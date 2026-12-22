@@ -26,6 +26,33 @@ export function grain(m, scale = 6, amt = 0.25, stretch = [1, 1, 1]) {
   m.customProgramCacheKey = () => `grain${scale}${amt}${stretch}`; return m;
 }
 
+/* poured concrete, in metres: broad stains, broom marks, sand and small stones, pores, a few hairline cracks; it catches
+   low light like the real thing. Every detail fades out before it gets finer than a pixel, so nothing flickers. */
+export function concrete(m) {
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = 'varying vec3 vCw;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vCw = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    s.fragmentShader = `varying vec3 vCw; float cPx, cHt = 0.0;
+      float cH(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+      float cN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(cH(i), cH(i + vec2(1, 0)), f.x), mix(cH(i + vec2(0, 1)), cH(i + vec2(1, 1)), f.x), f.y); }
+      float cFade(float f){ return smoothstep(0.75, 0.22, cPx * f); } // f: details per metre
+      float cStone(vec2 p, float f, float share, out float id){ vec2 q = p * f, i = floor(q); float d = 9.0; id = 0.0; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 c = i + vec2(x, y); float h = cH(c + 3.7); if (h > share) continue; vec2 o = c + 0.5 + 0.7 * (vec2(cH(c + 11.0), cH(c + 23.0)) - 0.5) - q; float r = 0.20 + 0.28 * cH(c + 41.0), e = length(o * vec2(1.0, 0.7 + 0.6 * cH(c + 57.0))) / r; if (e < d) { d = e; id = cH(c + 71.0); } } return smoothstep(1.0, 0.55, d); }
+      ` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      vec2 cP = vCw.xz; cPx = max(length(dFdx(cP)), length(dFdy(cP)));
+      float cBroad = cN(cP * 0.55 + 3.0) * 0.45 + cN(cP * 1.7) * 0.33 + cN(cP * 4.3 + 9.0) * 0.22, cMott = (cN(cP * 11.0) - 0.5) * cFade(11.0) + 0.6 * (cN(cP * 27.0 + 5.0) - 0.5) * cFade(27.0);
+      float cBroom = (cN(vec2(cP.x * 3.0 + 0.4 * cN(cP * 2.0), cP.y * 170.0)) - 0.5) * cFade(170.0) + 0.6 * (cN(vec2(cP.x * 5.0, cP.y * 74.0)) - 0.5) * cFade(74.0);
+      float cSand = (cN(cP * 330.0) - 0.5) * cFade(330.0) + 0.8 * (cN(cP * 760.0 + 31.0) - 0.5) * cFade(760.0), cIdA, cIdB, cA = cStone(cP, 95.0, 0.26, cIdA) * cFade(95.0), cB = cStone(cP + 5.1, 210.0, 0.22, cIdB) * cFade(210.0);
+      vec2 cQ = cP + 0.10 * vec2(cN(cP * 3.1), cN(cP * 3.1 + 17.0)) + 0.012 * vec2(cN(cP * 31.0), cN(cP * 31.0 + 7.0)); float cE = 0.004, cV = cN(cQ * 0.85 + 40.0), cGr = length(vec2(cN((cQ + vec2(cE, 0)) * 0.85 + 40.0) - cV, cN((cQ + vec2(0, cE)) * 0.85 + 40.0) - cV)) / cE, cDist = abs(cV - 0.52) / max(cGr, 0.05); // hairline cracks wander along one contour of a slow noise
+      float cCrack = smoothstep(0.0011 + 0.6 * cPx, 0.0002, cDist) * min(1.0, 0.0016 / max(cPx, 0.0008)) * smoothstep(0.50, 0.66, cN(cP * 0.45 + 60.0));
+      float cTone = 1.0 + 0.44 * (cBroad - 0.5) + 0.12 * cMott + 0.10 * cBroom + 0.17 * cSand; cTone *= mix(1.0, mix(0.70, 1.22, cIdA), 0.55 * cA) * mix(1.0, mix(0.62, 1.26, cIdB), 0.50 * cB); cTone *= 1.0 - 0.55 * cCrack;
+      float cStain = smoothstep(0.60, 0.82, cN(cP * 0.9 + 80.0) * 0.7 + 0.3 * cN(cP * 6.0)); diffuseColor.rgb *= cTone * mix(vec3(1.0), vec3(0.80, 0.77, 0.73), 0.65 * cStain); diffuseColor.rgb *= mix(vec3(1.02, 1.0, 0.97), vec3(0.97, 1.0, 1.03), cN(cP * 1.3 + 25.0));
+      cHt = 0.00055 * cBroom + 0.00030 * cSand + 0.00045 * (cA * (cIdA - 0.35) + 0.6 * cB * (cIdB - 0.4)) + 0.0010 * cMott - 0.0012 * cCrack;`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = clamp(roughnessFactor + 0.22 * (cBroad - 0.5) - 0.10 * cStain, 0.05, 1.0);')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { vec3 a = dFdx(-vViewPosition), b = dFdy(-vViewPosition), r1 = cross(b, normal), r2 = cross(normal, a); float dt = dot(a, r1), hx = dFdx(cHt), hy = dFdy(cHt); normal = normalize(abs(dt) * normal - sign(dt) * (hx * r1 + hy * r2)); }`);
+  };
+  m.customProgramCacheKey = () => 'concrete1'; return m;
+}
+
 /* block with chamfered front edges: 1 unit cube, front = +z */
 function blockGeo(b = 0.08, bz = 0.35) {
   const o = 0.5, i = 0.5 - b, zf = 0.5, zb = 0.5 - bz, P = [], q = (...v) => { const [a, c, d, e] = v; P.push(...a, ...c, ...d, ...a, ...d, ...e); };
@@ -177,7 +204,7 @@ export function buildHouse() {
   for (const x of [-1.62, 4.88]) { globe(x, 1.93, 0.24, 0.062, 1.1); box(0.13, 0.26, 0.035, x, 2.0, 0.09, dark); box(0.025, 0.025, 0.16, x, 2.14, 0.17, dark); const c = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.09, 24), dark); c.position.set(x, 2.08, 0.24); H.add(c); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.035, 0.03, 20), dark); b.position.set(x, 1.84, 0.24); H.add(b); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.785; box(0.008, 0.22, 0.008, x + Math.cos(a) * 0.075, 1.95, 0.24 + Math.sin(a) * 0.075, dark); } }
 
   /* ----------------------------------------------------------- grounds -- */
-  const conc = grounded(grain(std('#8b857b', { roughness: 0.88 }), 1.6, 0.16)), slab = (xa, xb, za, zb, y = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(xb - xa, 0.12, zb - za, 1, 1, 1), conc); m.position.set((xa + xb) / 2, y - 0.06, (za + zb) / 2); m.receiveShadow = true; H.add(m); };
+  const conc = grounded(concrete(std('#918b81', { roughness: 0.86 }))), slab = (xa, xb, za, zb, y = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(xb - xa, 0.12, zb - za, 1, 1, 1), conc); m.position.set((xa + xb) / 2, y - 0.06, (za + zb) / 2); m.receiveShadow = true; H.add(m); };
   // driveway cast in slabs with real expansion joints
   const jx = [-1.95, 1.6, 5.35], jz = [0.0, 2.9, 5.9, 8.9, 11.9, 14.9]; for (let i = 0; i < 2; i++) for (let k = 0; k < 5; k++) slab(jx[i] + 0.006, jx[i + 1] - 0.006, jz[k] + 0.006, jz[k + 1] - 0.006); box(7.4, 0.1, 15, 1.7, -0.065, 7.4, std('#2e2b28')); slab(GX[0], GX[1], -5.7, -0.004, 0.0);
   slab(-9.5, -2.0, 1.55, 2.45); slab(-7.95, -6.9, 1.1, 1.55);
