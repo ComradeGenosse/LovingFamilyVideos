@@ -104,10 +104,11 @@ export function jawWeight(ax, y, z) {
 }
 const chinCap = ellipsoid(0, -0.860, 0.060, 0.44, 0.300, 0.630), throat = cone([0, -0.960, -0.120], [0, -1.150, -0.440], 0.120, 0.190);
 const slim = pchip([0.0, 0.10, 0.20, 0.30, 0.45, 0.60, 0.70], [0, 0.09, 0.27, 0.42, 0.38, 0.20, 0.10]); // how much narrower the lower jaw is than the upper lips: from behind the canines it is a slender U (smiling photograph)
+const muzzleCap = ellipsoid(0, -0.625, 0.300, 0.385, 0.50, 0.456);
 const formClosed = (ax, y, z) => { // everything but the openings, mouth shut
   const nar = z > 0.0 && y < -0.70 ? 1 + slim(z) * (z > 0.42 ? mix(sstep(0.012, -0.034, y - lipY(z, ax)), sstep(-0.012, -0.085, y - lipY(z, ax)), sstep(0.42, 0.56, z)) : sstep(0.012, -0.034, y - lipY(z, ax))) : 1; // the lower jaw is narrower than the upper lips
   let d = LOFT(ax * nar, y, z) + coatDepth(ax, y, z) - relief(ax, y, z); if (z < -0.95) d = smax(d, -1.44 - z, 0.45); // rounded back of the skull
-  if (z > 0.35) { const cap = ellipsoid(0, -0.625, 0.300, 0.385, 0.50, 0.456)(ax, y, z); d = smax(d, cap, 0.10); }
+  if (z > 0.08) d = smax(d, muzzleCap(ax, y, Math.max(z, 0.300)), 0.002 + 0.098 * sstep(0.08, 0.50, z)); // blended in slowly, so no edge shows on the side of the muzzle
   if (z > -0.18 && y < -0.60) { // the upper lip hangs a little over the lower one, both with a soft rounded edge
     const s = y - lipY(z, ax), k = sstep(-0.12, 0.05, z); d += k * (0.007 * sstep(0.012, -0.020, s) * sstep(-0.22, -0.05, s) - 0.012 * Math.exp(-(((s - 0.040) / 0.040) ** 2)) - 0.010 * Math.exp(-(((s + 0.045) / 0.026) ** 2)) + 0.008 * Math.exp(-(((s + 0.100) / 0.030) ** 2)));
   }
