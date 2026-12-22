@@ -181,9 +181,12 @@ const earRelief = (s, v, rim) => {
     + mid * (-0.015 * G(s - 0.236 - 0.05 * (v - 0.46), 0.030) + 0.009 * G(s - 0.292, 0.034) + 0.006 * G(s - 0.180, 0.034))  // long groove in the outer third
     + low * (-0.026 * G(s - sp, 0.023) + 0.026 * G(s - sp - 0.062, 0.036) + 0.010 * G(s - sp + 0.050, 0.032))             // pocket fold on the outer edge
     + 0.0040 * Math.sin((v * 0.9 + 0.35 * s) * 58) * G(s + 0.02, 0.10) * sstep(0.40, 0.18, v))                            // fine folds running into the ear
-    + 0.0045 * G(rim + 0.022, 0.018) * sstep(0.1, 0.3, v); };  // barely rolled rim
+    ; };
 const earField = (ax, y, z) => { if (y < -0.10 || ax < 0.02) return 9; const [s, v, h, rim] = earCoords(ax, y, z), rl = earRelief(s, v, rim), th = mix(0.034, 0.0118, sstep(0.0, 0.80, v)) * mix(1, 0.74, sstep(-0.10, -0.01, rim)); return smax(Math.abs(h - rl * 0.5) - Math.max(0.0068, th + rl * 0.5), rim, 0.022) * 0.82; };
 const earRoot = ellipsoid(0.770, 0.170, -0.930, 0.150, 0.260, 0.225);            // the ear grows out of a broad muscular base
+const earFlare = cone([0.655, 0.640, -1.015], [0.715, 0.190, -1.060], 0.035, 0.130); // and behind it a cone of muscle and loose skin runs down into the neck
+export const flareNear = (ax, y, z) => earFlare(ax, y, z);
+const rootField = (ax, y, z) => smin(earRoot(ax, y, z), earFlare(ax, y, z), 0.16);
 const concha = (ax, y, z) => { const [s, v, h] = earCoords(ax, y, z), a = (s - 0.03) / 0.27, b = (v - 0.13) / 0.27, c = (h - 0.17) / 0.135; return (Math.hypot(a, b, c) - 1) * 0.13; }; // hollow running down toward the ear canal
 
 /* ----------------------------------------------------------------- nose -- */
@@ -201,11 +204,11 @@ export const philtrum = cone([0, -0.745, 0.785], [0, -0.795, 0.735], 0.0050, 0.0
 
 /* ---------------------------------------------------------- assembled -- */
 export const headForm = outerForm;
-export const skullForm = (ax, y, z) => { const d = outerForm(ax, y, z); return y > -0.45 && z < 0 ? smin(d, earRoot(ax, y, z), 0.24) : d; };
+export const skullForm = (ax, y, z) => { const d = outerForm(ax, y, z); return y > -0.45 && z < 0 ? smin(d, rootField(ax, y, z), 0.22) : d; };
 export const earSheet = earField;
 export function headField(x, y, z) {
   const ax = Math.abs(x); let d = outerForm(ax, y, z);
-  if (y > -0.45 && z < 0.0 && ax > 0.05) { d = smin(d, earRoot(ax, y, z), 0.24); d = smin(d, smax(earField(ax, y, z), -0.12 - y, 0.05), 0.055); d = smax(d, -concha(ax, y, z), 0.045); }
+  if (y > -0.45 && z < 0.0 && ax > 0.05) { d = smin(d, rootField(ax, y, z), 0.22); { const [, v, h] = earCoords(ax, y, z); d = smin(d, smax(earField(ax, y, z), -0.12 - y, 0.05), mix(0.055, 0.150, sstep(0.42, 0.02, v) * sstep(0.02, -0.03, h))); } /* outside, the foot of the ear melts into the head */ d = smax(d, -concha(ax, y, z), 0.045); }
   if (z > -0.42 && y > -0.46 && y < 0.46 && ax > 0.02 && ax < 0.90) { // lids: skin draped over the eyeball, then opened
     const [ex, ey, ez] = eyeLocal(ax, y, z), ball = Math.hypot(ex, ey, ez) - EYE.r; if (ez > -0.22) d -= eyeFolds(ex, ey) * sstep(-0.22, -0.05, ez);
     if (ball < 0.30) { const op = openingField(ex, ey), upper = sstep(-0.02, 0.05, ey); d = smin(d, ball - 0.011 - 0.017 * sstep(0.0, 0.075, op) - 0.004 * upper + 0.5 * eyeFolds(ex, ey), 0.070); d = smax(d, -Math.max(op - lidMargin(ex, ey) * sstep(-0.004, 0.008, ball), 0.054 - ez, ball - 0.075), 0.005); d = smax(d, -(ball + 0.004), 0.004); }

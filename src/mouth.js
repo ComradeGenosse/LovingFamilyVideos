@@ -19,7 +19,7 @@ function join(list) { const n = list.reduce((s, g) => s + g.P.length / 3, 0), P 
 const place = (lower, x, y, z) => { if (lower) [y, z] = open(y, z); return hp([x, y, z]); };
 
 // one tooth: rounded cone on an oval foot, leaning and curving a little
-function tooth(lower, row, u, { h, a, b, lean = 0, curl = 0, sharp = 0.5, side = 0, col = [0.78, 0.715, 0.585] }) {
+function tooth(lower, row, u, { h, a, b, lean = 0, curl = 0, sharp = 0.5, side = 0, col = [0.66, 0.595, 0.475] }) {
   const q = row(u), y0 = (lower ? gumLow : gumUp)(q.z) + (lower ? -0.012 : 0.012), up = lower ? 1 : -1, nx = q.tz, nzv = -q.tx, N = 14, M = 10, P = [], C = [], I = [], [tx, tz] = H.tuck(lower, q.x, y0 - up * 0.01, q.z, 0.058); // across the row
   for (let j = 0; j <= M; j++) { const t = j / M, r = Math.pow(Math.max(0, 1 - Math.pow(t, mix(3.4, 1.9, sharp))), mix(0.5, 0.72, sharp)) * (1 + 0.10 * Math.sin(Math.PI * Math.min(1, t * 2.6))), cx = side * h * t * t, cz = curl * h * t * t; for (let i = 0; i < N; i++) { const g = (i / N) * Math.PI * 2, da = Math.cos(g) * a * r, db = Math.sin(g) * b * r, sg = Math.sign(u || 1); P.push(...place(lower, tx + q.tx * da + nx * db + sg * cx, y0 + up * h * t, tz + q.tz * da + nzv * db + cz + lean * h * t)); const k = mix(0.66, 1.0, sstep(0.05, 0.6, t)) * (0.97 + 0.06 * nz(q.x + g, t, q.z, 9)); C.push(...lerp3([0.340, 0.110, 0.118], lerp3([0.52, 0.36, 0.25], col, sstep(0.12, 0.50, t)), sstep(0.09, 0.17, t)).map((v) => v * k)); } }
   for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const A = j * N + i, B = j * N + ((i + 1) % N); lower ? I.push(A, A + N, B, B, A + N, B + N) : I.push(A, B, A + N, B, B + N, A + N); } return { P, C, I };
@@ -32,7 +32,7 @@ export function mouthPieces() {
   const toothM = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.40, specularIntensity: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.20, side: THREE.DoubleSide }), gumM = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, specularIntensity: 0.5, clearcoat: 0.45, clearcoatRoughness: 0.24, side: THREE.DoubleSide }), low = [], up = [];
   for (const s of [-1, 1]) {
     for (const [k, h] of [[0.0165, 0.045], [0.0495, 0.046], [0.0835, 0.050]]) low.push(tooth(true, ROW.low, s * k, { h, a: 0.0152, b: 0.0125, sharp: 0.06, lean: 0.12 }));
-    low.push(tooth(true, ROW.low, s * 0.1440, { h: 0.140, a: 0.0310, b: 0.0250, sharp: 0.52, lean: 0.10, curl: -0.18, side: 0.26 }));
+    low.push(tooth(true, ROW.low, s * 0.1440, { h: 0.118, a: 0.0300, b: 0.0245, sharp: 0.50, lean: 0.10, curl: -0.18, side: 0.24 }));
     for (const [k, h] of [[0.268, 0.032], [0.342, 0.043], [0.424, 0.051], [0.512, 0.060]]) low.push(tooth(true, ROW.low, s * k, { h, a: 0.033, b: 0.0140, sharp: 0.46 }));
     for (const [k, h] of [[0.020, 0.026], [0.058, 0.028], [0.098, 0.032]]) up.push(tooth(false, ROW.up, s * k, { h, a: 0.0175, b: 0.0125, sharp: 0.08 }));
     up.push(tooth(false, ROW.up, s * 0.1985, { h: 0.058, a: 0.0290, b: 0.0230, sharp: 0.50, curl: -0.10 }));

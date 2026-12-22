@@ -128,11 +128,11 @@ API int grow(const f32 *P, const f32 *N, const u32 *T, int nt, const f32 *F, con
     S.cs = dot(o1, sd) * k1 * 0.74f + dot(o2, sd) * k2 * 0.5f; S.ct = dot(o1, d) * k1 * 0.50f;
     f32 edge = sat(L1.d * 1.15f); { f32 tilt = mix(1.f, 0.60f, ss(0.020f, 0.010f, base)); S.ns = -dot(o1, sd) / s1 * 0.95f * k1 * tilt; S.nt = -dot(o1, d) / s1 * 0.45f * k1 * tilt; }
     if (fly) { len *= mix(1.10f + 0.36f * rnd(), 0.92f + 0.22f * rnd(), ss(0.012f, 0.030f, base)); } // single hairs outside the coat; on long fur they stay about as long as the rest
-    S.len = len; S.lift = f[F_LIFT] * (0.74f + 0.40f * rnd()) * (0.80f + 0.42f * u01(hs(L1.id + 3))) * (fly ? 1.24f : 1.f) + (fly ? 0.06f : 0.f);
+    S.len = len; S.lift = f[F_LIFT] * (0.74f + 0.40f * rnd()) * mix(1.01f, 0.80f + 0.42f * u01(hs(L1.id + 3)), 1.f - 0.7f * calm) * (fly ? 1.24f : 1.f) + (fly ? 0.06f : 0.f);
     S.wid = width * mix(1.f, 0.46f, fine) * (0.72f + 0.56f * rnd()) * (fly ? 0.62f : 1.f);
     S.wa = f[F_CURL] * len * (0.5f + 0.7f * lr); S.wp = 6.283f * (lq + 0.12f * rnd());
     // colour: every hair is either tan or white near a marking, some fall in between; darker guard hairs and pale undercoat are mixed through
-    f32 mixw = f[F_MIX] * ss(0.f, 0.09f, f[F_W]) * ss(1.f, 0.91f, f[F_W]), wq = f[F_W] + mixw * (rnd() - 0.5f) + 0.30f * mixw * noise(p.x * 160, p.y * 160, p.z * 160) + 0.35f * mixw * (lr - 0.5f), ww = ss(0.36f, 0.64f, wq); if (rnd() < 0.18f) ww = ss(0.05f, 0.95f, wq);
+    f32 mixw = f[F_MIX] * ss(0.f, 0.09f, f[F_W]) * ss(1.f, 0.91f, f[F_W]), wq = f[F_W] + mixw * (rnd() - 0.5f) + 0.30f * mixw * noise(p.x * 160, p.y * 160, p.z * 160) + 0.16f * mixw * (lr - 0.5f), ww = ss(0.36f, 0.64f, wq); if (rnd() < 0.18f) ww = ss(0.05f, 0.95f, wq);
     f32 tone = (1.f - 0.07f * (1 - 0.6f * calm) + 0.14f * (1 - 0.6f * calm) * rnd()) * mix(1.f, 0.90f + 0.20f * u01(hs(L1.id + 11)), 1 - 0.5f * calm) * (0.96f + 0.08f * sr), gu = rnd(), dark = f[F_DARK], cr[3], ct[3];
     for (int k = 0; k < 3; k++) { f32 tn = f[F_TAN + k], wh = f[F_WHITE + k], rt = tn, tp = tn; static const f32 pale[3] = {0.90f, 0.74f, 0.56f}, deep[3] = {0.22f, 0.10f, 0.05f};
       if (gu < 0.16f * (1.f - calm) * sat(1.f - 2.2f * dark + 0.22f)) { rt = mix(tn, pale[k], 0.30f); tp = mix(tn, pale[k], 0.28f); } else if (gu > 1.f - dark * (1.f - ww)) { rt = tn * 0.72f; tp = mix(tn, deep[k], 0.62f); } else { rt = tn * 0.90f; tp = mix(tn * 1.05f, pale[k], 0.10f); }
@@ -199,12 +199,12 @@ API void deep_hair(int i, const Strand *S, int K, const f32 *P, const f32 *N, in
     }
   }
 }
-IN f32 reach(const Deep *d, V3 p, f32 jx, f32 jy, f32 kap, f32 slack) { // share of the light that gets to a point
+IN f32 reach(const Deep *d, V3 p, f32 jx, f32 jy, f32 kap, f32 slack, f32 sleek) { // share of the light that gets to a point; a long coat lying flat lets neighbouring hairs share it more evenly
   f32 x, y, z; if (!into(d, p, &x, &y, &z)) return 1.f; int R = d->R; f32 lit = 0; static const f32 ox[4] = {-0.5f, 0.6f, -0.35f, 0.4f}, oy[4] = {-0.4f, -0.55f, 0.6f, 0.45f}; f32 rad = 0.0060f * Fr.scale / d->mm;
   for (int k = 0; k < 4; k++) { int i = (int)(x + (ox[k] + jx * 0.6f) * rad), j = (int)(y + (oy[k] + jy * 0.6f) * rad); if (i < 0 || j < 0 || i >= R || j >= R) { lit += 1; continue; } lit += sat(1.f - (z - d->body[j * R + i] - slack) / (0.0030f * Fr.scale)); } lit *= 0.25f; if (lit <= 0.f) return 0.f;
-  f32 tr = 0; for (int e = 0; e < 4; e++) { // average over a few neighbours, so light changes from lock to lock rather than from hair to hair
-    int i = (int)(x + (ox[e] * 2.4f + jx) * 1.1f), j = (int)(y + (oy[e] * 2.4f + jy) * 1.1f); if (i < 0 || j < 0 || i >= R || j >= R) { tr += 1; continue; } int g = j * R + i; f32 dz = z - d->near[g]; if (dz <= 0) { tr += 1; continue; } const f32 *l = d->lay + g * NLAY; f32 od = 0, a = 0; for (int k = 0; k < NLAY; k++) { if (dz >= LAYER[k]) { od += l[k]; a = LAYER[k]; } else { od += l[k] * (dz - a) / (LAYER[k] - a); break; } } tr += exp_(-kap * od); }
-  return lit * tr * 0.25f;
+  f32 tr = 0, sp = 1.1f + sleek * 0.0032f * Fr.scale / d->mm; for (int e = 0; e < 4; e++) { // average over a few neighbours, so light changes from lock to lock rather than from hair to hair
+    int i = (int)(x + (ox[e] * 2.4f + jx) * sp), j = (int)(y + (oy[e] * 2.4f + jy) * sp); if (i < 0 || j < 0 || i >= R || j >= R) { tr += 1; continue; } int g = j * R + i; f32 dz = z - d->near[g]; if (dz <= 0) { tr += 1; continue; } const f32 *l = d->lay + g * NLAY; f32 od = 0, a = 0; for (int k = 0; k < NLAY; k++) { if (dz >= LAYER[k]) { od += l[k]; a = LAYER[k]; } else { od += l[k] * (dz - a) / (LAYER[k] - a); break; } } tr += exp_(-kap * od); }
+  return lit * mix(tr * 0.25f, 1.f, 0.55f * sleek);
 }
 
 /* ------------------------------------------------------------- drawing -- */
@@ -228,8 +228,8 @@ IN f32 fall(const Light *q, V3 p, V3 *d) { // direction to a lamp and how much o
 API void light_skin(int n, const f32 *alb, const f32 *thin, const f32 *P, const f32 *N, f32 *out) {
   for (int i = 0; i < n; i++) { V3 p = ld(P, i), nn = ld(N, i); f32 h = 0.5f + 0.5f * (nn.x * Fr.up[0] + nn.y * Fr.up[1] + nn.z * Fr.up[2]), r = mix(Fr.ground[0], Fr.sky[0], h), g = mix(Fr.ground[1], Fr.sky[1], h), b = mix(Fr.ground[2], Fr.sky[2], h);
     for (int l = 0; l < Fr.nl; l++) { const Light *q = Li + l; V3 d; f32 a = fall(q, p, &d); if (a * (q->r + q->g) < 0.004f) continue; f32 md = dot(nn, d);
-      if (md > 0.f) { f32 e = a * md * (q->deep >= 0 ? 0.25f * reach(&Dp[(int)q->deep], mad(p, nn, 0.0015f * Fr.scale), 0, 0, 0.f, 0.004f * Fr.scale) + 0.75f * reach(&Dp[(int)q->deep], mad(p, nn, 0.0015f * Fr.scale), 0, 0, 0.30f, 0.004f * Fr.scale) : 1.f); r += q->r * e; g += q->g * e; b += q->b * e; }
-      if (thin[i] > 0.02f && md < 0.12f) { a *= sat(0.12f - md) * (q->deep >= 0 ? reach(&Dp[(int)q->deep], p, 0, 0, 0.f, 0.017f * Fr.scale) : 0.6f) * thin[i] * 0.30f; r += q->r * a; g += q->g * a * 0.36f; b += q->b * a * 0.20f; } }
+      if (md > 0.f) { f32 e = a * md * (q->deep >= 0 ? 0.25f * reach(&Dp[(int)q->deep], mad(p, nn, 0.0015f * Fr.scale), 0, 0, 0.f, 0.004f * Fr.scale, 0.f) + 0.75f * reach(&Dp[(int)q->deep], mad(p, nn, 0.0015f * Fr.scale), 0, 0, 0.30f, 0.004f * Fr.scale, 0.f) : 1.f); r += q->r * e; g += q->g * e; b += q->b * e; }
+      if (thin[i] > 0.02f && md < 0.12f) { a *= sat(0.12f - md) * (q->deep >= 0 ? reach(&Dp[(int)q->deep], p, 0, 0, 0.f, 0.017f * Fr.scale, 0.f) : 0.6f) * thin[i] * 0.30f; r += q->r * a; g += q->g * a * 0.36f; b += q->b * a * 0.20f; } }
     out[i * 3] = r * alb[i * 3] * 0.31831f; out[i * 3 + 1] = g * alb[i * 3 + 1] * 0.31831f; out[i * 3 + 2] = b * alb[i * 3 + 2] * 0.31831f; }
 }
 static u32 bucket[65537];
@@ -251,15 +251,15 @@ API int draw(const Strand *S, int K, const f32 *P, const f32 *N, f32 *key, u32 *
     // light it at each joint
     u32 h = hs(order[o] + 77u); f32 jx = u01(h) * 2.f - 1.f, jy = u01(hs(h)) * 2.f - 1.f; V3 V = norm(sub(cam, c.p[0])), Nn = c.N, Nl = norm(mad(mad(Nn, c.S, s->ns), c.T, s->nt)); f32 gl = s->tip[3] * 0.00392157f * Fr.gloss, oc = s->occ * 0.00392157f, cr[3], ct[3]; for (int e = 0; e < 3; e++) { f32 a = s->root[e] * 0.00392157f, b = s->tip[e] * 0.00392157f; cr[e] = a * a; ct[e] = b * b; }
     v128_t col[8]; f32 hh = 0.5f + 0.5f * dot(Nl, up);
-    V3 Ld[16]; f32 Lr[16], Lm[16], Sh[3][3], Kp[3]; int nl = Fr.nl; f32 l0 = 0.4f * cr[0] + 0.5f * cr[1] + 0.1f * cr[2], l1 = 0.4f * ct[0] + 0.5f * ct[1] + 0.1f * ct[2], kf = s->reg == 7 ? 0.32f : 1.f; for (int e = 0; e < 3; e++) Kp[e] = mix(0.50f, 0.24f, sat(mix(l0, l1, e * 0.5f) * 1.4f)) * kf;
-    for (int l = 0; l < nl; l++) { const Light *q = Li + l; Lr[l] = fall(q, c.p[0], &Ld[l]); Lm[l] = Lr[l] * mx(q->r, mx(q->g, q->b)); if (Lm[l] < 0.006f) { Lr[l] = 0; continue; } if (q->deep >= 0) for (int e = 0; e < 3; e++) Sh[(int)q->deep][e] = reach(&Dp[(int)q->deep], mad(c.p[e == 2 ? m : e ? (m + 1) / 2 : 0], Nn, 0.0015f * k), jx, jy, Kp[e], 0.0035f * k + c.L * 0.10f); }
+    f32 sleek = ss(0.0100f, 0.0170f, s->len); V3 Ld[16]; f32 Lr[16], Lm[16], Sh[3][3], Kp[3]; int nl = Fr.nl; f32 l0 = 0.4f * cr[0] + 0.5f * cr[1] + 0.1f * cr[2], l1 = 0.4f * ct[0] + 0.5f * ct[1] + 0.1f * ct[2], kf = s->reg == 7 ? 0.32f : 1.f; for (int e = 0; e < 3; e++) Kp[e] = mix(0.50f, 0.24f, sat(mix(l0, l1, e * 0.5f) * 1.4f)) * kf;
+    for (int l = 0; l < nl; l++) { const Light *q = Li + l; Lr[l] = fall(q, c.p[0], &Ld[l]); Lm[l] = Lr[l] * mx(q->r, mx(q->g, q->b)); if (Lm[l] < 0.006f) { Lr[l] = 0; continue; } if (q->deep >= 0) for (int e = 0; e < 3; e++) Sh[(int)q->deep][e] = reach(&Dp[(int)q->deep], mad(c.p[e == 2 ? m : e ? (m + 1) / 2 : 0], Nn, 0.0015f * k), jx, jy, Kp[e], 0.0035f * k + c.L * 0.10f, sleek); }
     for (int j = 0; j <= m; j++) {
       f32 u = (f32)j / m, open = mix(1.f - oc, 1.f, sat(1.15f * u * (2.f - u))), r = 0, g = 0, b = 0, sr = 0, sg = 0, sb = 0, C0 = mix(cr[0], ct[0], u), C1 = mix(cr[1], ct[1], u), C2 = mix(cr[2], ct[2], u); V3 t = c.t[j]; { f32 M1 = 1.f / mx(0.02f, mx(C0, mx(C1, C2))), z = 0.40f * (1.f - open); C0 *= mix(1.f, C0 * M1, z); C1 *= mix(1.f, C1 * M1, z); C2 *= mix(1.f, C2 * M1, z); } // light that has bounced around deep in the coat comes out richer in colour
       f32 am = open * open; r = mix(Fr.ground[0], Fr.sky[0], hh) * am; g = mix(Fr.ground[1], Fr.sky[1], hh) * am; b = mix(Fr.ground[2], Fr.sky[2], hh) * am; f32 lum = 0.4f * C0 + 0.5f * C1 + 0.1f * C2; 
       for (int l = 0; l < nl; l++) {
         const Light *q = Li + l; if (Lr[l] < 1e-5f) continue; V3 d = Ld[l]; f32 nd = dot(Nl, d), md = dot(Nn, d), tl = dot(t, d), sn = sq(mx(0.f, 1.f - tl * tl)), sh, wr = q->wrap; if (md < -0.75f && q->deep < 0) continue;
-        if (s->reg == 7 && md < 0.12f) { f32 a = Lr[l] * sat(0.12f - md) * (q->deep >= 0 ? reach(&Dp[(int)q->deep], c.p[j], jx, jy, 0.f, 0.017f * k) : 0.6f) * 0.23f; r += q->r * a; g += q->g * a * 0.40f; b += q->b * a * 0.24f; } // through the ear
-        if (q->deep >= 0) { const f32 *S3 = Sh[(int)q->deep]; int mj = (m + 1) / 2; sh = j <= mj ? mix(S3[0], S3[1], (f32)j / mj) : mix(S3[1], S3[2], (f32)(j - mj) / (m - mj)); if (sh <= 0.001f) continue; sh = mix(sh, sh * open, 0.55f); sh = mix(sh, 0.70f + 0.30f * sh, 0.92f * sat(lum * 1.7f - 0.55f) * ss(-0.35f, 0.35f, md)); /* pale fur passes light on from hair to hair */ } else sh = open * ss(-0.30f, 0.30f, md);
+        if (s->reg == 7 && md < 0.12f) { f32 a = Lr[l] * sat(0.12f - md) * (q->deep >= 0 ? reach(&Dp[(int)q->deep], c.p[j], jx, jy, 0.f, 0.017f * k, 0.f) : 0.6f) * 0.16f; r += q->r * a; g += q->g * a * 0.40f; b += q->b * a * 0.24f; } // through the ear
+        if (q->deep >= 0) { const f32 *S3 = Sh[(int)q->deep]; int mj = (m + 1) / 2; sh = j <= mj ? mix(S3[0], S3[1], (f32)j / mj) : mix(S3[1], S3[2], (f32)(j - mj) / (m - mj)); if (sh <= 0.001f) continue; sh = mix(sh, sh * open, 0.55f); sh = mix(sh, 0.70f + 0.30f * sh, 0.95f * sat(lum * 1.55f - 0.36f) * ss(-0.55f, 0.20f, md)); /* pale fur passes light on from hair to hair */ } else sh = open * ss(-0.30f, 0.30f, md);
         f32 df = sat((nd + wr) / (1.f + wr)) * (0.56f + 0.44f * sn), vd = -dot(d, V), tt = vd > 0 ? vd * vd * vd * vd * sn * Fr.through : 0.f; f32 s1 = 0, s2 = 0, fr = sat(md * 2.f + 0.5f); if (fr > 0 && Lm[l] > 0.15f) { V3 H = norm(add(d, V)); f32 th = dot(t, H) + 0.10f, t2 = dot(t, H) - 0.12f; s1 = pow_(mx(0.f, 1.f - th * th), 46.f); s2 = pow_(mx(0.f, 1.f - t2 * t2), 9.f); } f32 E = Lr[l] * sh, a = df * E, w = (s1 * 0.32f) * gl * fr * E, x = (s2 * 0.42f * gl * fr + tt) * E;
         r += q->r * a; g += q->g * a; b += q->b * a; sr += q->r * (w + x * sq(C0)); sg += q->g * (w + x * sq(C1)); sb += q->b * (w + x * sq(C2));
       }

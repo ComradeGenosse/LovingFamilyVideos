@@ -33,7 +33,7 @@ const EYE_FRAG = `
   // white of the eye: creamy grey, pinker and darker toward the corners, with a few fine vessels
   float eVein = smoothstep(0.80, 0.97, 1.0 - abs(eNoise(vec2(atan(eP.y, eP.x) * 7.0 + 2.0 * eNoise(eP.xy * 14.0), eR * 9.0)) * 2.0 - 1.0)) * smoothstep(0.80, 0.98, eR);
   vec3 eWhite = mix(vec3(0.260, 0.215, 0.215), vec3(0.120, 0.070, 0.070), smoothstep(0.84, 1.0, eR)); eWhite = mix(eWhite, vec3(0.26, 0.070, 0.060), 0.40 * eVein);
-  float eIn = smoothstep(LIMBUS + 0.030, LIMBUS - 0.035, eR) * step(0.0, eP.z); diffuseColor.rgb = mix(eWhite, eIris * 1.35, eIn);
+  float eIn = smoothstep(LIMBUS + 0.030, LIMBUS - 0.035, eR) * step(0.0, eP.z); diffuseColor.rgb = mix(eWhite * 0.62, eIris * 0.66, eIn);
   diffuseColor.rgb *= mix(1.0, 0.28, smoothstep(0.075, 0.0, abs(eR - LIMBUS)));
 `;
 export function makeEyes(attach) {
@@ -64,7 +64,7 @@ export function makeEyes(attach) {
 /* ------------------------------------------------- what surrounds them -- */
 export function eyePieces() { // pieces for the deforming surface: lid margins, tear line, tear duct, shade under the lids
   const out = [], rimM = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.60, specularIntensity: 0.30, clearcoat: 0.16, clearcoatRoughness: 0.34, side: THREE.DoubleSide }), tearM = new THREE.MeshPhysicalMaterial({ color: '#000000', roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), ductM = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.5, specularIntensity: 0.3, clearcoat: 0.10, clearcoatRoughness: 0.35, side: THREE.DoubleSide }), shM = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false });
-  const black = [0.0065, 0.0045, 0.0048], mauve = [0.066, 0.040, 0.041], pink = [0.092, 0.042, 0.040];
+  const black = [0.0065, 0.0045, 0.0048], mauve = [0.046, 0.030, 0.032], pink = [0.074, 0.036, 0.035];
   for (const S of [1, -1]) {
     const w = (q) => H.lidMargin(q.x, q.y), n = S > 0 ? 'L' : 'R';
     // the margin itself: from the wet contact with the eyeball, over a soft rounded edge, down under the fur
@@ -72,7 +72,7 @@ export function eyePieces() { // pieces for the deforming surface: lid margins, 
     out.push({ name: 'lid' + n, bone: 'head', jaw: 0, material: rimM, order: 1, receive: true, ...sweep(S, prof.map(([o, r], k) => (q) => [k < 2 ? o : o * w(q) * mix(1, 0.62, q.inner), r * mix(1, 0.86, q.up) * mix(1, 0.72, q.inner)]), (q, k) => {
       const lo = 1 - q.up, f = k / (prof.length - 1), wet = lerp3(lerp3(mauve, pink, 0.50 * q.inner + 0.25 * (1 - sstep(0.05, 0.3, f))), [0.036, 0.023, 0.024], 0.45 * nz(q.x, q.y, S, 60) + 0.2), dk = sstep(0.62, 0.90, f); return lerp3(lerp3(black, [0.028, 0.018, 0.018], f), lerp3(wet, [0.030, 0.021, 0.021], dk), sstep(0.35, 0.85, lo)); }) });
     // a thin meniscus of tears along the lower lid
-    out.push({ name: 'tear' + n, bone: 'head', jaw: 0, material: tearM, order: 3, receive: false, ...sweep(S, [[-0.0125, 0.0012], [-0.0085, 0.0024], [-0.0040, 0.0052], [0.0004, 0.0092]].map(([o, r]) => (q) => { const k = (1 - sstep(0.15, 0.55, q.up)) * (1 - sstep(0.10, 0.60, q.inner)); return [mix(0.004, o, k), mix(-0.004, r, k)]; }), () => [0, 0, 0]) });
+    out.push({ name: 'tear' + n, bone: 'head', jaw: 0, material: tearM, order: 3, receive: false, ...sweep(S, [[-0.0085, 0.0012], [-0.0058, 0.0022], [-0.0028, 0.0046], [0.0004, 0.0084]].map(([o, r]) => (q) => { const k = (1 - sstep(0.15, 0.55, q.up)) * (1 - sstep(0.10, 0.60, q.inner)); return [mix(0.004, o, k), mix(-0.004, r, k)]; }), () => [0, 0, 0]) });
     // soft shadow the lids and lashes drop on the eyeball, deepest under the upper lid
     { const K = 7, rows = Array.from({ length: K }, (_, k) => (q) => { const f = k / (K - 1); return [-f * mix(0.022, 0.070, q.up) + 0.002, 0.0100]; }), s = sweep(S, rows, () => [0, 0, 0]), c = []; for (const q of RIM) for (let k = 0; k < K; k++) c.push(0.006, 0.004, 0.005, (1 - k / (K - 1)) ** 1.5 * mix(0.58, 0.93, q.up)); out.push({ name: 'lidshade' + n, bone: 'head', jaw: 0, material: shM, order: 2, receive: false, ...s, color: null, extra: { color: [Float32Array.from(c), 4] } }); }
     // tear duct: a small moist pink bump in the inner corner, with the edge of the third eyelid beside it
