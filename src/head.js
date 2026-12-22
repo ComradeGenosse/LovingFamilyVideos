@@ -102,18 +102,18 @@ export function jawWeight(ax, y, z) {
   if (q <= 0) { const U = share(z), up = unturn(y, z, 0.5 * U, ax), lo = unturn(y, z, 1 - 0.5 * U, ax); return up + lo > 0 ? U * band(Math.max(0, up), 0.10) : (1 - U * (1 - band(Math.min(0, lo), 0.10))) * mix(1, fade, sstep(-1.05, -1.14, y)); }
   const mid = lipY(CORNER[2], ax) - 0.5 * JAW_OPEN * (CORNER[2] - TMJ[2]) + 0.42 * q, bw = 0.10 + 0.55 * q; return band(y - mid, bw) * fade;
 }
-const chinCap = ellipsoid(0, -0.950, 0.040, 0.44, 0.400, 0.548), throat = cone([0, -0.960, -0.120], [0, -1.150, -0.440], 0.120, 0.190);
+const chinCap = ellipsoid(0, -0.900, 0.060, 0.44, 0.420, 0.598), throat = cone([0, -0.960, -0.120], [0, -1.150, -0.440], 0.120, 0.190);
 const formClosed = (ax, y, z) => { // everything but the openings, mouth shut
-  const nar = z > -0.05 && y < -0.70 ? 1 + sstep(0.004, -0.045, y - lipY(z, ax)) * (0.130 * sstep(-0.05, 0.25, z) + 0.220 * sstep(0.28, 0.56, z)) : 1; // the lower jaw is narrower than the upper lips
+  const nar = z > -0.05 && y < -0.70 ? 1 + sstep(-0.012, -0.085, y - lipY(z, ax)) * (0.130 * sstep(-0.05, 0.25, z) + 0.220 * sstep(0.28, 0.56, z)) : 1; // the lower jaw is narrower than the upper lips
   let d = LOFT(ax * nar, y, z) + coatDepth(ax, y, z) - relief(ax, y, z); if (z < -0.95) d = smax(d, -1.44 - z, 0.45); // rounded back of the skull
   if (z > 0.35) { const cap = ellipsoid(0, -0.655, 0.300, 0.62, 0.62, 0.450)(ax, y, z); d = smax(d, cap, 0.10); }
   if (z > -0.18 && y < -0.60) { // the upper lip hangs a little over the lower one, both with a soft rounded edge
-    const s = y - lipY(z, ax), k = sstep(-0.12, 0.05, z); d += k * (0.016 * sstep(0.012, -0.020, s) * sstep(-0.22, -0.05, s) - 0.012 * Math.exp(-(((s - 0.040) / 0.040) ** 2)) - 0.010 * Math.exp(-(((s + 0.045) / 0.026) ** 2)) + 0.008 * Math.exp(-(((s + 0.100) / 0.030) ** 2)));
+    const s = y - lipY(z, ax), k = sstep(-0.12, 0.05, z); d += k * (0.007 * sstep(0.012, -0.020, s) * sstep(-0.22, -0.05, s) - 0.012 * Math.exp(-(((s - 0.040) / 0.040) ** 2)) - 0.010 * Math.exp(-(((s + 0.045) / 0.026) ** 2)) + 0.008 * Math.exp(-(((s + 0.100) / 0.030) ** 2)));
   }
   if (y < -0.62 && z < 0.45) d = smin(d, throat(ax, y, z), 0.20); // the throat runs down into the neck in one slope
   return d;
 };
-const formLower = (ax, y, z) => { const d = formClosed(ax, y, z); return z > 0.10 ? smax(d, chinCap(ax, y, z), 0.10) : d; }; // the lower jaw stops short of the upper one and ends in a full, round chin
+const formLower = (ax, y, z) => { const d = formClosed(ax, y, z); return z > 0.10 ? smax(d, chinCap(ax, y, z), 0.15) : d; }; // the lower jaw stops short of the upper one and ends in a full, round chin
 const outerForm = (ax, y, z) => { const w = jawWeight(ax, y, z); if (w < 1e-4) return formClosed(ax, y, z); const [b, c] = turnJaw(y, z, -JAW_OPEN * w); return w > 0.5 && c > CORNER[2] ? formLower(ax, b, c) : formClosed(ax, b, c); };
 const lipGap = (ax, y, z) => { const U = share(z), up = unturn(y, z, 0.5 * U, ax), lo = unturn(y, z, 1 - 0.5 * U, ax); return [up, lo]; }; // height above the upper lip edge, above the lower lip edge
 export const lipNearness = (ax, y, z) => { const [up, lo] = lipGap(ax, y, z); return Math.hypot(up < 0 && lo > 0 ? 0 : Math.min(Math.abs(up), Math.abs(lo)), Math.max(0, CORNER[2] - z)); }; // 0 between the lips
@@ -197,7 +197,7 @@ export const noseFull = (() => { // broad on top, tapering to a rounded, fairly 
 })();
 const noseFront = (x, y) => { let z = 1.02; for (let k = 0; k < 60; k++) { const d = noseFull(x, y, z); if (d < 0.0004) break; z -= Math.max(0.0008, d * 0.7); if (z < 0.6) break; } return z; };
 export const noseField = (() => { // nostrils: a round opening that curls out and back as a slit under the wing, and the centre groove
-  const on = (x, y, dz) => [x, y, noseFront(x, y) + dz], hole = ellipsoid(0.088, -0.640, noseFront(0.088, -0.640) - 0.012, 0.036, 0.030, 0.085), path = [on(0.092, -0.652, -0.008), on(0.122, -0.670, -0.006), on(0.150, -0.666, -0.004), on(0.170, -0.644, -0.002), on(0.180, -0.618, 0.004)], r = [0.0250, 0.0215, 0.0180, 0.0135, 0.0070], seg = path.slice(1).map((p, i) => cone(path[i], p, r[i], r[i + 1])), gr = cone([0, -0.600, noseFront(0, -0.600) + 0.001], [0, -0.785, 0.832], 0.0042, 0.0085);
+  const on = (x, y, dz) => [x, y, noseFront(x, y) + dz], hole = ellipsoid(0.088, -0.640, noseFront(0.088, -0.640) - 0.012, 0.0300, 0.0250, 0.075), path = [on(0.092, -0.652, -0.008), on(0.122, -0.670, -0.006), on(0.150, -0.666, -0.004), on(0.170, -0.644, -0.002), on(0.180, -0.618, 0.004)], r = [0.0215, 0.0185, 0.0150, 0.0110, 0.0060], seg = path.slice(1).map((p, i) => cone(path[i], p, r[i], r[i + 1])), gr = cone([0, -0.600, noseFront(0, -0.600) + 0.001], [0, -0.785, 0.832], 0.0042, 0.0085);
   return (ax, y, z) => { let c = hole(ax, y, z); for (const f of seg) c = smin(c, f(ax, y, z), 0.016); return smax(smax(noseFull(ax, y, z), -c, 0.020), -gr(ax, y, z), 0.016); };
 })();
 export const philtrum = cone([0, -0.745, 0.785], [0, -0.795, 0.735], 0.0050, 0.0022);

@@ -25,7 +25,7 @@ export const G = {
   // short thick neck, as wide as the skull, set low between the shoulders
   neck: [
     [cone([0, 0.396, 0.112], [0, HO[1] - 0.058, HO[2] - 0.166], 0.127, 0.105), 0.08], ...two(0.036, HO[1] - 0.092, HO[2] - 0.192, 0.086, 0.084, 0.070, 0.06), [ellipsoid(0, 0.424, 0.236, 0.108, 0.104, 0.092), 0.10],
-    [ellipsoid(0, HO[1] - 0.160, HO[2] - 0.116, 0.092, 0.080, 0.086), 0.08],      // full under the chin: the ruff hides the throat
+    [ellipsoid(0, HO[1] - 0.146, HO[2] - 0.080, 0.086, 0.078, 0.096), 0.08],      // full under the chin: the ruff hides the throat
   ],
   tail: [[ellipsoid(0, 0.362, -0.396, 0.026, 0.034, 0.030), 0.04]], // docked: hardly more than the start of a tail, under a tuft of hair
 };
