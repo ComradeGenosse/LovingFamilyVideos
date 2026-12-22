@@ -87,7 +87,7 @@ export function coat(x, y, z, n) {
   put(tail, lerp3(lerp3(C.redLight, C.cream, 0.35), lerp3(C.cream, C.white, 0.55), sstep(0.412, 0.378, y + j)), C.white, 0, 0.034, 1.3, 0.55, [0, -0.6, -1]);
   /* neck: a full white collar that starts right behind the cheeks and runs onto the shoulders */
   const back = sstep(0.05, 0.75, n[1] * 0.70 - n[2] * 0.72);
-  { const e2 = mix(edge, 0.075, back); put(neck, lerp3(C.red, C.redDeep, 0.2), C.white, sstep(e2 - 0.012, e2 + 0.016, z + j * 1.5), mix(0.041, 0.027, back), mix(3.0, 3.6, back), mix(0.62, 0.25, back), [x * 1.5, -0.85, -0.42]); }
+  { const e2 = mix(edge, 0.075, back); put(neck, lerp3(C.red, C.redDeep, 0.2), C.white, sstep(e2 - 0.012, e2 + 0.016, z + j * 1.5), mix(0.044, 0.027, back), mix(3.0, 3.6, back), mix(0.74, 0.25, back), [x * 1.8, -0.85, -0.42]); }
   /* legs */
   { const wf = Math.max(sstep(mix(0.185, 0.235, side), mix(0.155, 0.205, side), y + j * 1.2), wBody), sl = [0, -1, -0.12]; put(front, body, C.white, wf, mix(0.009, 0.026, sstep(0.10, 0.25, y)), 1.2, 0.5, sl); put(paw, body, C.white, 1, 0.0062, 2.2, 0.35, [0, -0.35, 0.8]);
     put(thigh, lerp3(lerp3(body, C.redLight, 0.40), C.cream, 0.40 * sstep(0.22, 0.12, y + j)), C.white, 0, mix(0.0175, 0.050, sstep(-0.29, -0.36, z)), 1.4, mix(0.34, 0.50, sstep(-0.29, -0.37, z)), [0, -0.9 - 0.8 * sstep(-0.30, -0.36, z), -0.5]); put(shin, lerp3(C.redLight, C.cream, 0.3), C.white, sstep(0.096, 0.070, y + j), mix(0.0060, 0.0170, sstep(0.078, 0.150, y)), 1.5, 0.34, [0, -1, -0.22]); put(foot, lerp3(C.redLight, C.cream, 0.3), C.white, sstep(0.096, 0.070, y + j), 0.0060, 2.4, 0.30, [0, -0.35, 0.8]); }

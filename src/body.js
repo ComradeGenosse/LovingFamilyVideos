@@ -24,7 +24,8 @@ export const G = {
   ],
   // short thick neck, as wide as the skull, set low between the shoulders
   neck: [
-    [cone([0, 0.396, 0.112], [0, HO[1] - 0.050, HO[2] - 0.158], 0.126, 0.093), 0.08], [ellipsoid(0, 0.432, 0.232, 0.104, 0.108, 0.084), 0.10],
+    [cone([0, 0.396, 0.112], [0, HO[1] - 0.058, HO[2] - 0.166], 0.127, 0.105), 0.08], ...two(0.034, HO[1] - 0.084, HO[2] - 0.166, 0.086, 0.082, 0.076, 0.06), [ellipsoid(0, 0.424, 0.236, 0.108, 0.104, 0.092), 0.10],
+    [ellipsoid(0, HO[1] - 0.158, HO[2] - 0.128, 0.098, 0.082, 0.084), 0.08],      // full under the chin: the ruff hides the throat
   ],
   tail: [[ellipsoid(0, 0.362, -0.396, 0.026, 0.034, 0.030), 0.04]], // docked: hardly more than the start of a tail, under a tuft of hair
 };
@@ -61,7 +62,7 @@ export function bodySdf(x, y, z) {
 
 /* ------------------------------------------------------------- meshing -- */
 // Different parts need different detail: about 6 mm on the back, 1 mm around the eyes.
-const collarSide = (y, z) => (y - 0.480) * 0.738 + (z - 0.224) * 0.674; // the coarse/fine seam lies under the collar
+const collarSide = (y, z) => (y - 0.452) * 0.738 + (z - 0.212) * 0.674; // the coarse/fine seam lies under the collar
 const toE = (x, y, z) => [Math.abs(x) / EU, (y - HO[1]) / EU, (z - HO[2]) / EU];
 const boxes = { // in eye units, grown by e
   eye: (x, y, z, e) => Math.abs(x - 0.365) < 0.285 + e && Math.abs(y + 0.055) < 0.275 + e && z > -0.27 - e && z < 0.33 + e,
