@@ -38,7 +38,7 @@ export function poseBones(dog, s0) { // skeleton only; returns what the skin nee
   b.head.rotation.set(s.headPitch + 0.22, s.headYaw * 0.65, s.headRoll * 0.75, 'YXZ');
   b.tail.rotation.set(0.25, s.tail * 0.6, 0);
   /* face */
-  const jaw = -JAW_OPEN * 1.30 * (1 - Math.min(1, s.jaw * 4)) - JAW_OPEN * Math.min(1, s.jaw * 4) + s.jaw * 0.40, lids = [0, 0, 0, 0]; b.jaw.rotation.x = jaw; // the rest angle brings the lips together
+  const jaw = -JAW_OPEN * 1.42 * (1 - Math.min(1, s.jaw * 4)) - JAW_OPEN * Math.min(1, s.jaw * 4) + s.jaw * 0.40, lids = [0, 0, 0, 0]; b.jaw.rotation.x = jaw; // the rest angle brings the lips together
   for (const [k, sg] of [['L', 1], ['R', -1]]) {
     const E = dog.eyes[k], lid = clamp(s['lid' + k], -0.3, 1), sq = 0.10 + 0.90 * s.squint, i = sg > 0 ? 0 : 1;
     // lid 0 = relaxed, 1 = shut, below 0 = wide awake; the upper lid also rides on the eyeball as it looks up and down, squint pushes the lower lid up (smiling eyes)
