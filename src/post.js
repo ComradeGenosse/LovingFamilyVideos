@@ -30,12 +30,15 @@ export function makePost(renderer, W, H) {
       float l=dot(c,vec3(.333)); c+=mix(vec3(.004,.008,.022),vec3(.022,.008,-.014),smoothstep(.05,.7,l))*(1.-l); // cool shadows, warm light
       c=pow(clamp(c,0.,1.),vec3(1./2.2)); c+=(h(gl_FragCoord.xy+seed)-.5)*.014; gl_FragColor=vec4(c*fade,1.); }`,
     U({ tC: main.texture, tDof: dof.texture, b0: b[0][0].texture, b1: b[1][0].texture, b2: b[2][0].texture, b3: b[3][0].texture, ...LAYERS, exposure: 1, fade: 1, seed: 0, useDof: 1, res: new THREE.Vector2(W, H) }));
+  // outlines of collar, tag, nose, claws and eyes: bright fur would swallow half-covered pixels and leave steps, so those are mixed again from the finished colours on both sides
+  const last = new THREE.WebGLRenderTarget(W, H, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }), mEdge = mat(`uniform sampler2D tC,tS; uniform vec2 px; uniform float on; float S(float x,float y){ return texture2D(tS,v+vec2(x,y)*px).x; }
+    void main(){ vec3 c=texture2D(tC,v).rgb; if(on>.5){ float s=S(0.,0.); if(s>.02&&s<.98){ float a=S(1.,1.),b=S(-1.,1.),d=S(1.,-1.),e=S(-1.,-1.); vec2 g=vec2(S(1.,0.)-S(-1.,0.)+.7*(a+d-b-e),S(0.,1.)-S(0.,-1.)+.7*(a+b-d-e)); float l=length(g); if(l>.35){ g*=1.25/l; c=mix(texture2D(tC,v-g*px).rgb,texture2D(tC,v+g*px).rgb,s); } } } gl_FragColor=vec4(c,1.); }`, U({ tC: last.texture, tS: null, px: new THREE.Vector2(1 / W, 1 / H), on: 1 }));
   const pass = (m, rt) => { quad.material = m; renderer.setRenderTarget(rt); renderer.render(sc, cam); };
   return { target: main, render(o) {
     const f = o.fur; for (const m of [mDown, mOut]) { const u = m.uniforms; u.focus.value = o.focus; u.blur.value = 1; u.tB.value = main.texture; u.tBZ.value = f.zt.texture; u.tH.value = f.tH; u.tHZ.value = f.tZ; u.on.value = f.on ? 1 : 0; } mOut.uniforms.tC.value = mBr.uniforms.tC.value = f.out.texture;
     mOut.uniforms.useDof.value = o.blur > 0 ? 1 : 0; mDof.uniforms.maxR.value = (16 * o.blur * H) / 1080; mOut.uniforms.exposure.value = o.exposure; mOut.uniforms.fade.value = o.fade; mOut.uniforms.seed.value = o.seed;
     pass(mDown, h1); if (o.blur > 0) { pass(mDof, h2); mSoft.uniforms.tC.value = h2.texture; pass(mSoft, dof); }
     pass(mBr, b[0][0]); for (let i = 0; i < 4; i++) { if (i) { mCopy.uniforms.tC.value = b[i - 1][0].texture; pass(mCopy, b[i][0]); } const [A, B] = b[i]; for (let k = 0; k < 2; k++) { mBlur.uniforms.tC.value = A.texture; mBlur.uniforms.d.value.set(1 / A.width, 0); pass(mBlur, B); mBlur.uniforms.tC.value = B.texture; mBlur.uniforms.d.value.set(0, 1 / A.height); pass(mBlur, A); } }
-    pass(mOut, null);
+    pass(mOut, last); mEdge.uniforms.tS.value = f.et.texture; mEdge.uniforms.on.value = f.on ? 1 : 0; pass(mEdge, null);
   } };
 }

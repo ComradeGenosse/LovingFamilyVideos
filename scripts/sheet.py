@@ -64,7 +64,7 @@ def new_sheet():
     W = max(w for _, w in rows); s = Sheet(W + 2 * X, Y + len(rows) * (640 + 76) + 10, 'Your new photos beside the model', 'Photo on the left, model on the right, seen from about the same direction. The model stands in neutral light, the photos in sun and room light.')
     y = Y
     for im, w in rows:
-        gap = (W - w) // max(1, len(im)); x = X
+        gap = (W - w) // max(1, len(im) - 1); x = X
         for a, b, t in im: s.put(a, x, y, t, 27); s.put(b, x + a.size[0] + G, y); x += a.size[0] + b.size[0] + G + B + gap
         y += 640 + 76
     s.save('Prana_5_new_photos_beside_model.jpg')

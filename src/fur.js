@@ -91,6 +91,7 @@ export class FurPass { // lays the drawn hair over what three.js rendered: rgb =
   constructor(renderer, W, H, target) {
     Object.assign(this, { r: renderer, W, H, target }); const hf = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false };
     this.zt = new THREE.WebGLRenderTarget(W, H, { type: THREE.FloatType, format: THREE.RGBAFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false }); this.out = new THREE.WebGLRenderTarget(W, H, hf); this.zb = new Float32Array(W * H * 4);
+    this.et = new THREE.WebGLRenderTarget(W, H, { samples: 4 }); this.em = [new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide }), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })];
     this.sc = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.sc.add(this.quad);
     const mat = (fs, u) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: 'varying vec2 v;\n' + fs, uniforms: Object.fromEntries(Object.entries(u).map(([k, x]) => [k, { value: x }])), depthTest: false, depthWrite: false });
     const LIN = 'uniform float near,far; float lin(float d){ return near*far/(far-d*(far-near)); }\n';
@@ -98,7 +99,7 @@ export class FurPass { // lays the drawn hair over what three.js rendered: rgb =
     const T = (f) => { const t = new THREE.DataTexture(new Float32Array(4), 1, 1, f, THREE.FloatType); t.needsUpdate = true; return t; }; this.tH = T(THREE.RGBAFormat); this.tZ = T(THREE.RedFormat);
     this.mc = mat('uniform highp sampler2D tC,tZ,tH,tHZ; uniform float on; void main(){ vec4 c=texture2D(tC,v); float z=texture2D(tZ,v).x; if(on>.5){ vec4 h=texture2D(tH,v); float hz=texture2D(tHZ,v).x; c.rgb=c.rgb*(1.-h.a)+h.rgb; if(h.a>.3) z=min(z,hz); } gl_FragColor=vec4(c.rgb,z); }', { tC: target.texture, tZ: this.zt.texture, tH: this.tH, tHZ: this.tZ, on: 1 });
   }
-  dispose() { for (const t of [this.zt, this.out, this.tH, this.tZ]) t.dispose(); }
+  dispose() { for (const t of [this.zt, this.out, this.et, this.tH, this.tZ]) t.dispose(); }
   pass(m, rt) { this.quad.material = m; this.r.setRenderTarget(rt); this.r.render(this.sc, this.cam); }
   // before three.js renders: work out how light reaches the coat and shines through the ears
   prepare(scene, cam, dog, { stride = 1, time = 0, lag = null, deepRes = 1536, focusAt = null, focusR = 0.62 } = {}) {
@@ -118,10 +119,15 @@ export class FurPass { // lays the drawn hair over what three.js rendered: rgb =
     jobs.forEach(([l, p, d], i) => this.deep(i, l, p, d, c, R, deepRes, S, stride));
     const g = S.gl, at = S.pieces[0].mesh.geometry.attributes.color; E.light_skin(g.n, g.alb, g.thin, S.p.pos, S.p.nor, g.out); at.array.set(f32(g.out, g.n * 3)); at.needsUpdate = true;
   }
+  // how much of every pixel the collar, tag, nose, claws and eyes fill; post.js uses it to draw their outlines smoothly against the coat
+  outlines(cam, dog) {
+    const r = this.r, skin = dog.surface.pieces[0].mesh, back = [], hide = [], old = r.getClearColor(new THREE.Color()), oa = r.getClearAlpha(); dog.root.traverse((o) => { if (!o.isMesh || !o.visible) return; if (o !== skin && [].concat(o.material)[0].transparent) { hide.push(o); o.visible = false; return; } back.push([o, o.material]); o.material = this.em[o === skin ? 0 : 1]; });
+    r.setRenderTarget(this.et); r.setClearColor(0x000000, 1); r.clear(); r.render(dog.root, cam); r.setClearColor(old, oa); for (const [o, m] of back) o.material = m; for (const o of hide) o.visible = true;
+  }
   render(cam, dog) { // after three.js has rendered into the target
     const { W, H, r } = this, S = dog && dog.surface; this.mz.uniforms.near.value = cam.near; this.mz.uniforms.far.value = cam.far; this.pass(this.mz, this.zt);
     if (this.on) {
-      const m = pool; r.readRenderTargetPixels(this.zt, 0, 0, W, H, this.zb); { const z = f32(m.sz, W * H), b = this.zb; for (let i = 0, j = 0; i < z.length; i++, j += 4) z[i] = b[j]; } E.clear(m.fb, W * H * 4); E.clear(m.fz, W * H);
+      if (this.edges) this.outlines(cam, dog); const m = pool; r.readRenderTargetPixels(this.zt, 0, 0, W, H, this.zb); { const z = f32(m.sz, W * H), b = this.zb; for (let i = 0, j = 0; i < z.length; i++, j += 4) z[i] = b[j]; } E.clear(m.fb, W * H * 4); E.clear(m.fz, W * H);
       this.count = E.draw(S.S, S.K, S.p.pos, S.p.nor, S.key, S.order, m.fb, m.fz, m.f0, m.sz); E.finish(m.fb, m.fz, W * H);
       const up = (t, d, fm) => { if (t.image.width !== W || t.image.height !== H) { t.dispose(); t.image = { data: d, width: W, height: H }; } else t.image.data = d; t.format = fm; t.needsUpdate = true; }; up(this.tH, f32(m.fb, W * H * 4), THREE.RGBAFormat); up(this.tZ, f32(m.fz, W * H), THREE.RedFormat);
     }

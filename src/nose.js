@@ -27,7 +27,7 @@ export function nosePiece() {
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n vec3 nT = vNM * nBump; nT /= max(length(nT), 0.02); normal = normalize(normal + (nT - normal * dot(nT, normal)) * 0.42 * nFar);')
       .replace('#include <clearcoat_normal_fragment_begin>', 'vec3 clearcoatNormal = normalize(nonPerturbedNormal + (nT - nonPerturbedNormal * dot(nT, nonPerturbedNormal)) * mix(0.24, 0.10, nWet) * nFar);')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(0.60, 0.40, nWet);')
-      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n float nOpen = clamp(1.0 + min(vWet, 0.0) * 1.15, 0.0, 1.0); material.clearcoat = mix(0.10, 0.55, nWet) * mix(0.35, 1.0, nEdge) * nOpen; material.specularF90 *= nOpen; material.specularColor *= nOpen; material.specularColorBlended *= nOpen; material.clearcoatRoughness = mix(0.46, 0.17, nWet);');
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n float nOpen = clamp(1.0 + min(vWet, 0.0) * 1.15, 0.0, 1.0); material.clearcoat = mix(0.10, 0.55, nWet) * mix(0.35, 1.0, nEdge) * nOpen; material.specularF90 *= nOpen * mix(0.22, 1.0, nWet); material.specularColor *= nOpen; material.specularColorBlended *= nOpen; material.clearcoatRoughness = mix(0.46, 0.17, nWet);');
   };
   return { name: 'nose', bone: 'head', jaw: 0, lid: 0, position: P, normal: N, index, color: c, extra: { aWet: [w, 1] }, material: mat, cast: true };
 }

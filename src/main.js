@@ -41,7 +41,7 @@ const LOOK = {
 };
 const post = makePost(renderer, W, H);
 dog.setEnv(makeEnv(renderer, 'night'), 1);
-const furPass = new FurPass(renderer, W, H, post.target), follow = followThrough(dog, TL.pose, DURATION); furLook.wind = [0.8, 0.4, 0.8];
+const furPass = Object.assign(new FurPass(renderer, W, H, post.target), { edges: true }), follow = followThrough(dog, TL.pose, DURATION); furLook.wind = [0.8, 0.4, 0.8];
 
 let current = -1, draft = +(Q.get('draft') || 1); // draft: draw only every n-th hair (while playing live)
 export function renderAt(t) {
