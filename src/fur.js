@@ -113,7 +113,7 @@ export class FurPass { // lays the drawn hair over what three.js rendered: rgb =
       if ((l.isSpotLight || l.isDirectionalLight) && l.castShadow && jobs.length < 3) { deep = jobs.length; jobs.push([l, a.clone(), d]); }
       L.set(l.isDirectionalLight ? [0, 0, 0, 0, d.x, d.y, d.z, q.r, q.g, q.b, 0, 0, 0, 0, deep, 0.30] : [l.isSpotLight ? 2 : 1, a.x, a.y, a.z, -d.x, -d.y, -d.z, q.r, q.g, q.b, l.distance, l.decay, l.isSpotLight ? Math.cos(l.angle) : 0, l.isSpotLight ? Math.cos(l.angle * (1 - l.penumbra)) : 0, deep, 0.30], nl * 16); nl++;
     });
-    f.set([sky.r, sky.g, sky.b, 0, gnd.r, gnd.g, gnd.b, 0, 0, 1, 0, 0, 0, 0, 0, 0], 24); fi[40] = nl; fi[41] = stride; f[42] = Math.sqrt(stride); f[43] = time; f.fill(0, 44, 428); if (lag) f.set(lag, 44); f.set(furLook.wind, 428); f[431] = furLook.gloss; f[432] = furLook.through; f[433] = 26 / sc; f[434] = 0.0012 * sc; f[435] = 0.0009 * sc;
+    f.set([sky.r, sky.g, sky.b, 0, gnd.r, gnd.g, gnd.b, 0, 0, 1, 0, 0, 0, 0, 0, 0], 24); fi[40] = nl; fi[41] = stride; f[42] = Math.sqrt(stride); f[43] = time; f.fill(0, 44, 428); if (lag) f.set(lag, 44); f.set(furLook.wind, 428); f[431] = furLook.gloss; f[432] = furLook.through; f[433] = 17 / sc; f[434] = 0.0012 * sc; f[435] = 0.0009 * sc;
     jobs.forEach(([l, p, d], i) => this.deep(i, l, p, d, c, R, deepRes, S, stride));
     const g = S.gl, at = S.pieces[0].mesh.geometry.attributes.color; E.light_skin(g.n, g.alb, g.thin, S.p.pos, S.p.nor, g.out); at.array.set(f32(g.out, g.n * 3)); at.needsUpdate = true;
   }

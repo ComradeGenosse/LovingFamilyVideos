@@ -82,14 +82,14 @@ export function coat(x, y, z, n) {
   /* head */
   if (head > 0) {
     const [ex, ey, ez] = H.eyeLocal(ax, hy, hz), nearEye = ez > -0.10 && Math.hypot(ex, ey) < 0.52, f = face(hx, hy, hz, n1, n2, nearEye ? { ex, ey, ez } : null), muz = sstep(0.02, 0.34, hz), rear = sstep(-0.18, -0.62, hz) * sstep(0.35, -0.10, hy), ruff = Math.max(sstep(-0.90, -1.12, hz), sstep(-1.00, -1.14, hy) * sstep(0.0, -0.3, hz));
-    let l = mix(mix(0.0118, 0.0185, rear), 0.0046, muz); l = mix(l, 0.032, ruff * f.W); { const base = sstep(0.55, 0.78, ax) * sstep(-0.12, 0.16, hy) * sstep(-0.42, -0.62, hz); l = mix(l, 0.0215, base); f.t = lerp3(f.t, lerp3(C.redDeep, C.red, 0.35), 0.62 * base); } // longer, richer orange hair below the ear
+    let l = mix(mix(0.0108, 0.0142, rear), 0.0046, muz); l = mix(l, 0.032, ruff * f.W); { const base = sstep(0.58, 0.80, ax) * sstep(-0.12, 0.16, hy) * sstep(-0.56, -0.80, hz); l = mix(l, 0.0185, base); f.t = lerp3(f.t, lerp3(C.redDeep, C.red, 0.70), 0.50 * base); } // longer, richer orange hair below the ear
     // wispy pale tufts over each eye, and the longer hair at the front of the ear base
     const browT = bump((ax - 0.36 - 0.25 * (hy - 0.20)) / 0.13, (hy - 0.215) / 0.075) * sstep(-0.35, -0.12, hz), earT = bump((ax - 0.60) / 0.11, (hy - 0.40) / 0.12) * sstep(-0.42, -0.56, hz) * sstep(-0.95, -0.78, hz); l += 0.0040 * browT + 0.0100 * earT;
     { const jowl = Math.exp(-(((f.W - 0.45) / 0.42) ** 2)) * sstep(-0.42, -0.62, hy) * sstep(0.02, -0.20, hz) + 0.8 * sstep(-0.62, -0.90, hz) * sstep(-0.30, -0.60, hy); l += 0.0125 * clamp(jowl); jowlLift = 0.20 * clamp(jowl); }
     let q = growth(f.th, hz), op = 9;
     if (nearEye) { op = H.openingField(ex, ey); const e = 0.006, gx = H.openingField(ex + e, ey) - op, gy = H.openingField(ex, ey + e) - op, gl = Math.hypot(gx, gy) || 1, k = 1.15 * sstep(0.080, 0.015, op), A = H.EYE_AXES; for (let i = 0; i < 3; i++) q[i] += ((k * (gx * A[0][i] + gy * A[1][i])) / gl) * (i === 0 ? sg : 1); l = mix(0.0034, l, sstep(0.015, 0.17, op)); } // hair parts around the eye
     const s = hy - H.lipY(hz, ax), lipNear = hz > H.CORNER[2] - 0.05 && hz < 0.76 ? sstep(0.10, 0.02, Math.abs(s + (s < 0 ? 0.5 * H.JAW_OPEN * (hz - H.TMJ[2]) : 0))) : 0; if (lipNear) { const skirt = 0.95 * sstep(0.08, 0.28, hz) * sstep(0.13, 0.23, ax); if (s > 0) { q[1] += mix(0.30, -1.0, skirt) * lipNear; l = mix(l, mix(0.0030, 0.0052, skirt), lipNear); } else { q[1] -= 0.9 * lipNear; l = mix(l, 0.0036, lipNear * Math.max(muz, 0.6)); } } else if (s < 0 && hz > 0.05) l = mix(l, 0.0085, sstep(-0.05, -0.14, s) * sstep(0.05, 0.25, hz)); // softer, longer hair on the chin
-    put(head, lerp3(f.t, C.cream, 0.30 * browT + 0.06 * earT), f.w, f.W, l, mix(6.4, 8.0, muz) * mix(1, 0.32, ruff) * (1 - 0.35 * earT), mix(mix(0.28, 0.40, rear), 0.24, muz) * mix(1, 1.9, ruff) + 0.16 * browT + 0.22 * earT + jowlLift, q); wispy = Math.max(wispy, head * Math.max(browT, earT));
+    put(head, lerp3(f.t, C.cream, 0.30 * browT + 0.06 * earT), f.w, f.W, l, mix(6.4, 8.0, muz) * mix(1, 0.32, ruff) * (1 - 0.35 * earT), mix(mix(0.25, 0.30, rear), 0.24, muz) * mix(1, 1.9, ruff) + 0.16 * browT + 0.22 * earT + jowlLift, q); wispy = Math.max(wispy, head * Math.max(browT, earT));
 
     /* bare skin: lid margins, lips, inside of the mouth, under the nose leather */
     if (nearEye) lit = Math.max(lit, 0.8 * sstep(0.22, 0.06, op) * sstep(-0.05, 0.05, ez));
@@ -130,7 +130,7 @@ export function coat(x, y, z, n) {
   const long = sstep(0.012, 0.030, len), ruffy = clamp(neck + 0.5 * torso + tail), leg = clamp(front + paw + thigh + shin + foot);
   const region = ear > 0.5 ? 7 : neck > 0.45 || (head > 0.45 && len > 0.018) ? (x > 0 ? 1 : 2) : head > 0.45 ? 0 : z > 0.13 ? 3 : z < -0.22 ? 5 : y < 0.27 ? 6 : 4;
   return { tan: T, white: Wc, W: clamp(W), len, dens: bare ? 0 : dens, lift, comb, skin, lit, thin, calm: ear, soft: clamp(neck + 0.6 * torso),
-    wet, clump: mix(0.27, mix(0.56, 0.54, clamp(W)), sstep(0.010, 0.026, len)) * (1 - 0.55 * ear) + 0.25 * wispy, curl: 0.030 * ruffy + 0.018 * leg, occ: mix(0.18, 0.38, sstep(0.010, 0.026, len)) * (1 - 0.62 * ear) * (1 - 0.30 * clamp(W)) * (1 - 0.45 * root), fly: (0.012 - 0.004 * long + 0.05 * wispy) * (1 - 0.7 * ear), dark: (0.035 + 0.02 * head + 0.09 * torso) * (1 - W) + 0.55 * shade, gloss: mix(0.55, 0.42, clamp(W)) * (1 - 0.55 * ear), reg: region, flex: mix(0.25, 1, long), wide: 1, mixw: 0.70 };
+    wet, clump: mix(0.22, mix(0.54, 0.52, clamp(W)), sstep(0.012, 0.027, len)) * (1 - 0.55 * ear) + 0.25 * wispy, curl: 0.030 * ruffy + 0.018 * leg, occ: mix(0.18, 0.38, sstep(0.010, 0.026, len)) * (1 - 0.62 * ear) * (1 - 0.30 * clamp(W)) * (1 - 0.45 * root), fly: (0.012 - 0.004 * long + 0.05 * wispy) * (1 - 0.7 * ear), dark: (0.035 + 0.02 * head + 0.09 * torso) * (1 - W) + 0.55 * shade, gloss: mix(0.55, 0.42, clamp(W)) * (1 - 0.55 * ear), reg: region, flex: mix(0.25, 1, long), wide: 1, mixw: 0.70 };
 }
 
 /* ------------------------------------------------------- skin weights -- */
