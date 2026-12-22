@@ -28,7 +28,7 @@ const WHISKER = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) WHIS
 export const whiskerRoots = WHISKER;
 const SPECKS = [[0.665, -0.560, 0.013, -1], [0.640, -0.592, 0.010, -1], [0.690, -0.610, 0.011, -1], [0.610, -0.548, 0.008, -1], [0.655, -0.640, 0.012, -1], [0.620, -0.660, 0.008, -1], [0.585, -0.610, 0.009, -1], [0.700, -0.665, 0.009, -1], [0.560, -0.575, 0.007, -1], [0.660, -0.575, 0.011, 1], [0.625, -0.610, 0.009, 1], [0.690, -0.640, 0.010, 1], [0.600, -0.570, 0.007, 1], [0.640, -0.655, 0.009, 1]]; // [forward, up, size, side]
 // the bare pink patch: a teardrop that widens toward the leather, a little to her right
-const noseFlush = (hx, hy, hz, n1, n2) => { const wide = mix(0.030, 0.082, sstep(0.44, 0.66, hz)), e = (Math.abs(hx + 0.016) + 0.010 * n2 + 0.006 * n1) / wide; return sstep(1.25, 0.62, e) * sstep(0.43, 0.56, hz + 0.02 * n1) * sstep(-0.60, -0.50, hy); };
+const noseFlush = (hx, hy, hz, n1, n2) => { const wide = mix(0.034, 0.086, sstep(0.36, 0.64, hz)), e = (Math.abs(hx + 0.016) + 0.014 * n2 + 0.010 * n1) / wide; return sstep(1.45, 0.45, e) * (0.45 * sstep(0.26, 0.50, hz + 0.03 * n1) + 0.55 * sstep(0.46, 0.66, hz + 0.02 * n1)) * sstep(-0.60, -0.50, hy); };
 function face(hx, hy, hz, n1, n2, E) { // E: place relative to the nearer eye
   const ax = Math.abs(hx), th = H.loftAngle(hx, hy, hz), j1 = 0.030 * n1 + 0.022 * n2;
   let t = lerp3(C.red, C.redLight, clamp(0.34 + 0.20 * n1));

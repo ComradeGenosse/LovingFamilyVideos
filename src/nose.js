@@ -10,7 +10,10 @@ export function nosePiece() {
   for (let i = 0; i < n; i++) {
     const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], e = H.toEU(x, y, z), ax = Math.abs(e[0]), deep = sstep(0.003, 0.022, -H.noseFull(ax, e[1], e[2])), top = sstep(-0.60, -0.50, e[1]) * sstep(0.02, 0.6, N[i * 3 + 1]);
     const v = mix(1, 0.03, deep) * (0.90 + 0.20 * nz(x, y, z, 420)), g = 0.80 * top * (0.75 + 0.35 * nz(x, y, z, 160)); // greyer where it dries on top
-    c[i * 3] = v * mix(0.0095, 0.0260, g); c[i * 3 + 1] = v * mix(0.0082, 0.0235, g); c[i * 3 + 2] = v * mix(0.0090, 0.0255, g); w[i] = -deep + (1 - deep) * mix(0.95, 0.30, g) * (0.62 + 0.55 * nz(x + 3, y, z, 210) + 0.25 * sstep(-0.58, -0.70, e[1]));
+    c[i * 3] = v * mix(0.0095, 0.0260, g); c[i * 3 + 1] = v * mix(0.0082, 0.0235, g); c[i * 3 + 2] = v * mix(0.0090, 0.0255, g);
+    // her pink patch bites into the upper edge of the leather in a ragged notch; beside it the leather starts grey and dry
+    const rag = 0.010 * nz(x, y, z, 330) + 0.007 * nz(x + 2, y, z, 700), notch = sstep(-0.004, 0.006, 0.036 - Math.abs(e[0] + 0.018) + rag) * sstep(0.008, -0.006, e[2] - (0.752 - 22.0 * (e[0] + 0.018) ** 2) + 1.9 * rag) * sstep(-0.60, -0.54, e[1]), band = (1 - notch) * sstep(0.050, 0.0, e[2] - 0.690 + rag) * sstep(-0.60, -0.52, e[1]); [0.52, 0.335, 0.325].forEach((q, k) => { c[i * 3 + k] = mix(mix(c[i * 3 + k], [0.052, 0.047, 0.050][k], 0.55 * band), q * (0.88 + 0.16 * nz(x, y, z, 500)), notch); }); const dry = Math.max(notch, 0.6 * band);
+    w[i] = -deep + (1 - deep) * mix(0.95, 0.30, g) * (0.62 + 0.55 * nz(x + 3, y, z, 210) + 0.25 * sstep(-0.58, -0.70, e[1])) * (1 - 0.85 * dry);
   }
   const mat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.5, specularIntensity: 1.0, clearcoat: 1, clearcoatRoughness: 0.2, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide });
   mat.onBeforeCompile = (s) => {

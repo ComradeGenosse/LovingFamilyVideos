@@ -50,4 +50,32 @@ def detail_sheet():
     y = Y + 3 * (C + G) + 76; s.text(X, y - 50, 'Expressions', 30, True)
     for i, (n, t) in enumerate((('rest', 'At rest'), ('half', 'Halfway through a blink'), ('blink', 'Eyes closed'), ('curious', 'Curious'), ('sniff', 'Sniffing'), ('content', 'Content, mouth closed'), ('grin', 'Grin'))): s.put(shot(f's_ex_{n}', E), X + i * (E + G), y, t, 25)
     s.save('Prana_4_closeups_and_expressions.jpg')
-if __name__ == '__main__': main_sheet(); film_sheet(); match_sheet(); detail_sheet()
+def raw(n, box, h): # part of a photograph (dog only), scaled to a height
+    c = cv2.imread(U + n + '-image.png')[box[1]:box[3], box[0]:box[2]]; k = h / c.shape[0]; return Image.fromarray(cv2.resize(c, (round(c.shape[1] * k), h), interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC)[..., ::-1])
+def view(n, h, box=(0, 0, 1, 1), base='frames'): im = Image.open(f'{base}/{n}.jpg'); w, q = im.size; im = im.crop((round(box[0] * w), round(box[1] * q), round(box[2] * w), round(box[3] * q))); return im.resize((round(im.size[0] * h / im.size[1]), h), Image.LANCZOS)
+NEW = [ # photograph, crop, view of the model, crop, label
+  [('75e69e2f', (100, 340, 860, 1300), 'v_top', (0.08, 0.02, 0.88, 0.98), 'From above: blaze, pink nose patch, orange ears'), ('8016c2a2', (330, 200, 1040, 1120), 'v_right', (0.10, 0.02, 0.98, 0.98), 'Her right side'), ('9ee4e95e', (430, 460, 1000, 1220), 'v_nape', (0.10, 0.06, 0.92, 0.98), 'The thin white line that opens into her collar')],
+  [('55efb7bd', (150, 540, 1200, 1400), 'v_bodyR', (0.03, 0.02, 1.0, 0.92), 'Coat on her right side'), ('88355a2a', (160, 290, 1100, 1310), 'v_bodyL', (0.03, 0.02, 1.0, 0.92), 'Coat on her left side')],
+  [('4c821bc6', (320, 900, 700, 1400), 'v_earF', (0.0, 0.05, 0.86, 0.95), 'Inside her ear'), ('84f0ede3', (430, 560, 640, 770), 'v_nose', (0.1, 0.0, 0.9, 1.0), 'Nose patch and leather'), ('84f0ede3', (320, 370, 480, 510), 's_d_eye', (0.02, 0.10, 0.98, 0.94), 'Eye (photo: her right, model: her left)')]]
+def new_sheet():
+    X, Y, G, B = 60, 200, 8, 44; rows = []
+    for r in NEW:
+        im = [(raw(p, b, 640), view(v, 640, c), t) for p, b, v, c, t in r]; w = sum(a.size[0] + b.size[0] + G for a, b, _ in im) + B * (len(im) - 1); rows.append((im, w))
+    W = max(w for _, w in rows); s = Sheet(W + 2 * X, Y + len(rows) * (640 + 76) + 10, 'Your new photos beside the model', 'Photo on the left, model on the right, seen from about the same direction. The model stands in neutral light, the photos in sun and room light.')
+    y = Y
+    for im, w in rows:
+        gap = (W - w) // max(1, len(im)); x = X
+        for a, b, t in im: s.put(a, x, y, t, 27); s.put(b, x + a.size[0] + G, y); x += a.size[0] + b.size[0] + G + B + gap
+        y += 640 + 76
+    s.save('Prana_5_new_photos_beside_model.jpg')
+def length_sheet(other): # approved proportions beside a longer back; `other` is a copy of the project baked with BODY.longer
+    H, G, X, Y = 640, 10, 60, 270; R = [[raw('55efb7bd', (150, 540, 1200, 1400), H), view('v_bodyR', H, (0, 0.02, 1, 0.94)), view('v_bodyR', H, (0, 0.02, 1, 0.94), other + '/frames')], [None, view('p_330', H, (0.22, 0.12, 0.96, 0.98)), view('p_330', H, (0.22, 0.12, 0.96, 0.98), other + '/frames')]]
+    C = [max(r[i].size[0] for r in R if r[i]) for i in range(3)]; s = Sheet(X * 2 + sum(C) + 2 * G, Y + 2 * (H + 40) + 20, 'A choice for you: the length of her back', 'Your photos show a longer back than the approved model has. Nothing has been changed; the right column shows what it would look like.')
+    for i, t in enumerate(('Photo', 'Now (approved proportions)', 'With a longer back')): s.text(X + sum(C[:i]) + i * G + 2, Y - 56, t, 32, True)
+    for j, r in enumerate(R):
+        for i, im in enumerate(r):
+            if im: s.put(im, X + sum(C[:i]) + i * G, Y + j * (H + 40))
+    s.save('Prana_6_longer_back_option.jpg')
+if __name__ == '__main__':
+    main_sheet(); film_sheet(); match_sheet(); detail_sheet(); new_sheet()
+    if len(sys.argv) > 2: length_sheet(sys.argv[2])
