@@ -2,15 +2,16 @@
 import * as THREE from 'three';
 import { mix, clamp } from './sdf.js';
 import { JAW_OPEN } from './head.js';
-import { lidUniforms } from './fur.js';
+import { muscles } from './face.js';
 
 export const NEUTRAL = {
-  x: 0, z: 0, yaw: 0, bob: 0, roll: 0, pitch: 0, hipSway: 0, spineBend: 0, breathe: 0,
+  x: 0, z: 0, yaw: 0, bob: 0, roll: 0, pitch: 0, hipSway: 0, spineBend: 0, 
   neckPitch: 0.26, headYaw: 0, headPitch: -0.22, headRoll: 0,
-  jaw: 0, smile: 0, browL: 0, browR: 0, lidL: 0, lidR: 0, squint: 0, lookX: 0, lookY: 0,
-  earL: 0, earR: 0, earTipL: 0, earTipR: 0, earOutL: 0, earOutR: 0, tongue: 0, tongueSway: 0, tail: 0, tagX: 0, tagZ: 0,
+  jaw: 0, smile: 0, browL: 0, browR: 0, lidL: 0, lidR: 0, squint: 0, frown: 0, sniff: 0, puff: 0, pant: 0, lookX: 0, lookY: 0, pupil: 0.46, breath: 0, face: null,
+  earL: 0, earR: 0, earTipL: 0, earTipR: 0, earOutL: 0, earOutR: 0, earYawL: 0, earYawR: 0, shift: 0, tongue: 0, tongueSway: 0, tail: 0, tagX: 0, tagZ: 0,
   feet: null, // {FL,FR,HL,HR}: [dx, dy, dz, pawPitch] offsets from the rest stance
 };
+export const LID_REST = [0.10, 0.08]; // how far her lids sit over the eyes when she is at ease: upper, lower
 const M = new THREE.Matrix4(), T = new THREE.Vector3();
 const ang = (y, z) => Math.atan2(z, -y);
 
@@ -26,33 +27,28 @@ function solveLeg(b0, b1, b2, rest, target, kneeSign, pawPitch, parent) {
   b0.rotation.set(tu, 0, phi, 'ZXY'); b1.rotation.set(tl - tu, 0, 0); b2.rotation.set(pawPitch - tl, 0, 0);
 }
 
-export function poseDog(dog, s0) {
+export function poseBones(dog, s0) { // skeleton only; returns what the skin needs to know
   const s = { ...NEUTRAL, ...s0 }, b = dog.bones, S = dog.root.scale.x;
   const inner = b.hips; const R = inner.userData.rest;
   dog.root.position.set(s.x, 0, s.z); dog.root.rotation.y = s.yaw;
-  inner.position.set(R.x + s.hipSway * 0.02, R.y + s.bob, R.z);
-  inner.rotation.set(s.pitch, s.spineBend * 0.10, s.roll + s.hipSway * 0.07, 'YXZ');
-  b.spine.rotation.set(-s.pitch * 0.4, -s.spineBend * 0.10, -s.hipSway * 0.07 * 0.8); b.chest.rotation.set(-s.pitch * 0.4, -s.spineBend * 0.10, -s.roll * 0.4);
-  const br = 1 + s.breathe * 0.012; b.spine.scale.setScalar(1); b.chest.scale.setScalar(1); 
+  inner.position.set(R.x + s.hipSway * 0.02 + s.shift * 0.014, R.y + s.bob - Math.abs(s.shift) * 0.0016, R.z);
+  inner.rotation.set(s.pitch, s.spineBend * 0.10 + s.shift * 0.018, s.roll + s.hipSway * 0.07 - s.shift * 0.030, 'YXZ');
+  b.spine.rotation.set(-s.pitch * 0.4, -s.spineBend * 0.10, -s.hipSway * 0.07 * 0.8); b.chest.rotation.set(-s.pitch * 0.4 - s.breath * 0.006, -s.spineBend * 0.10 - s.shift * 0.022, -s.roll * 0.4 + s.shift * 0.018);
   b.neck.rotation.set(s.neckPitch - 0.26, s.headYaw * 0.35, s.headRoll * 0.25, 'YXZ'); // the sculpt already stands in the neutral pose
   b.head.rotation.set(s.headPitch + 0.22, s.headYaw * 0.65, s.headRoll * 0.75, 'YXZ');
   b.tail.rotation.set(0.25, s.tail * 0.6, 0);
   /* face */
-  b.jaw.rotation.x = -JAW_OPEN * 1.20 * (1 - Math.min(1, s.jaw * 4)) - JAW_OPEN * Math.min(1, s.jaw * 4) + s.jaw * 0.40; // the rest angle brings the lips together
-  const sm = 0.35 + 0.65 * s.smile; // even at rest the corners of her mouth turn up a little
+  const jaw = -JAW_OPEN * 1.30 * (1 - Math.min(1, s.jaw * 4)) - JAW_OPEN * Math.min(1, s.jaw * 4) + s.jaw * 0.40, lids = [0, 0, 0, 0]; b.jaw.rotation.x = jaw; // the rest angle brings the lips together
   for (const [k, sg] of [['L', 1], ['R', -1]]) {
-    const c = b['cheek' + k], w = b['brow' + k], cr = c.userData.rest, wr = w.userData.rest;
-    c.position.set(cr.x + sg * 0.007 * sm, cr.y + 0.012 * sm - 0.010 * s.jaw, cr.z - 0.010 * sm); // corners of the mouth: up and back
-    w.position.set(wr.x, wr.y + 0.0055 * s['brow' + k], wr.z + 0.001 * s['brow' + k]);
-    const E = dog.eyes[k], lid = clamp(s['lid' + k], -0.3, 1), sq = s.squint; // a little below 0 opens wider
-    // lid 0 = open, 1 = shut; squint pushes the lower lid up (smiling eyes)
-    const u = lidUniforms.uLid.value, up = sq > 0 ? Math.max(lid, 0.12 * sq) : lid, lo = sq > 0 ? Math.max(lid, 0.42 * sq) : Math.max(lid, -0.1); if (sg > 0) { u.x = up; u.z = lo; } else { u.y = up; u.w = lo; }
-    E.ball.rotation.set(-s.lookY * 0.35 - 0.02, s.lookX * 0.35 - sg * 0.17, 0); // both eyes look ahead
+    const E = dog.eyes[k], lid = clamp(s['lid' + k], -0.3, 1), sq = s.squint, i = sg > 0 ? 0 : 1;
+    // lid 0 = relaxed, 1 = shut, below 0 = wide awake; the upper lid also rides on the eyeball as it looks up and down, squint pushes the lower lid up (smiling eyes)
+    const relaxed = LID_REST[0] - 0.05 * s['brow' + k] - 0.30 * s.lookY; lids[i] = clamp(mix(relaxed + 0.14 * sq, 1, Math.max(0, lid)) + Math.min(0, lid) * 0.5, -0.12, 1); lids[i + 2] = clamp(mix(LID_REST[1] + 0.40 * sq + 0.10 * s.smile + 0.32 * s.lookY, 1, Math.max(0, lid)), -0.05, 1);
+    E.ball.rotation.set(-s.lookY * 0.30 - 0.02, s.lookX * 0.30 - sg * 0.15, 0); // both eyes look ahead
     const e1 = b['ear' + k], e2 = b['earTip' + k];
-    e1.rotation.set(-s['ear' + k] * 0.8, sg * s['ear' + k] * -0.25, -sg * s['earOut' + k]); // + = swept back
+    e1.rotation.set(-s['ear' + k] * 0.8, sg * (s['ear' + k] * -0.25 - s['earYaw' + k]), -sg * s['earOut' + k]); // + = swept back
     e2.rotation.set(-s['earTip' + k], 0, -sg * s['earOut' + k] * 0.5);
   }
-  dog.setTongue(s.tongue, s.tongueSway, clamp(s.jaw * 2.6));
+  dog.setTongue(s.tongue, s.tongueSway, clamp(s.jaw * 2.6)); dog.pupil.value = s.pupil;
   { const o = Math.max(0, s.neckPitch - 0.27), h = dog.tag.userData.home || (dog.tag.userData.home = dog.tag.position.clone()); dog.tag.position.set(h.x, h.y + 0.05 * o, h.z + 0.17 * o); } // keep the tag on top of the coat when the head drops
   dog.tag.rotation.set(s.tagX, 0, s.tagZ);
   /* legs, solved in root space so planted paws stay planted */
@@ -70,4 +66,9 @@ export function poseDog(dog, s0) {
   const ct = dog.root.userData.contact; // contact shadows fade as a paw lifts
   for (const [k, sg] of [['L', 1], ['R', -1]]) for (const [n, l] of [['F', dog.legs.front], ['H', dog.legs.hind]]) { const f = feet[n + k] || [0, 0, 0, 0], m = ct[n + k]; m.position.set(sg * l.x, 0.004, l.paw + f[2]); m.material.opacity = 0.8 * Math.exp(-f[1] * 28); }
   dog.root.updateMatrixWorld(true);
+  return { s, jaw, lids, S };
+}
+export function poseDog(dog, s0) {
+  const { s, jaw, lids, S } = poseBones(dog, s0), face = muscles(s); if (s.face) for (const k in s.face) face[k] = (face[k] || 0) + s.face[k];
+  dog.surface.pose(dog.skeleton, face, jaw, lids, S);
 }

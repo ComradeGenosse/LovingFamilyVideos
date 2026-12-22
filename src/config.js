@@ -11,9 +11,9 @@ export const WALK = { start: 4.95, stop: 11.55, fromZ: -1.0 };
 
 // Prana's coat: warm fawn and reddish tan, sampled from the photo of her on the grass (neutral daylight), sRGB
 export const COAT = {
-  red: '#c8966b', redDeep: '#a06c47', redLight: '#ddba95', cream: '#ecdcc5', smoke: '#8d7c6e',
-  white: '#f6f4f1', ticking: '#b9ada0', skin: '#d8b0a6', noseBlack: '#141213', lip: '#1d1717',
-  lidSkin: '#4d3d38', earSkin: '#d8b0a2', mouth: '#8e625f', tongue: '#d4918f', eyeWarm: '#2b150c',
+  red: '#c18a5b', redDeep: '#99623b', redLight: '#d6ab7e', cream: '#e8d3b5', smoke: '#8d7c6e',
+  white: '#efece8', ticking: '#b9ada0', skin: '#d8b0a6', noseBlack: '#141213', lip: '#1d1717',
+  lidSkin: '#4d3d38', earSkin: '#dcbdb6', mouth: '#8e625f', tongue: '#d4918f', eyeWarm: '#2b150c',
 };
 export const DOG_SCALE = 0.86;
-export const FUR = { density: 230000, width: 0.00078 }; // strands per square metre on the body (the face gets several times more), body strand width (m)
+export const FUR = { density: 420000, width: 0.00033 }; // strands per square metre on the body (the face gets several times more), half width of the longest hairs (m)

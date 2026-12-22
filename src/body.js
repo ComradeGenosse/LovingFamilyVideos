@@ -57,22 +57,18 @@ export function bodySdf(x, y, z) {
 const collarSide = (y, z) => (y - 0.452) * 0.738 + (z - 0.182) * 0.674; // the coarse/fine seam lies under the collar
 const toE = (x, y, z) => [Math.abs(x) / EU, (y - HO[1]) / EU, (z - HO[2]) / EU];
 const boxes = { // in eye units, grown by e
-  eye: (x, y, z, e) => Math.abs(x - 0.345) < 0.235 + e && Math.abs(y) < 0.20 + e && z > -0.20 - e,
+  eye: (x, y, z, e) => Math.abs(x - 0.365) < 0.285 + e && Math.abs(y + 0.055) < 0.275 + e && z > -0.27 - e && z < 0.33 + e,
   ear: (x, y, z, e) => y > -0.06 - e && x > 0.26 - e && z < -0.30 + e && z > -1.38 - e,
-  muzzle: (x, y, z, e) => y < -0.60 + e && y > -1.07 - e && z > -0.27 - e,
+  muzzle: (x, y, z, e) => y < -0.50 + e && y > -1.07 - e && z > -0.40 - e && !(Math.abs(x - 0.365) < 0.285 && y > -0.33 && z < 0.33),
 };
 const m2e = (b) => b.map((v, i) => (i === 0 ? v * EU : HO[i] + v * EU)), side = (S, a, b) => (S > 0 ? [a, b] : [-b, -a]);
 export const PARTS = [
   { name: 'body', min: [-0.21, -0.01, -0.50], max: [0.21, 0.64, 0.36], h: 0.0060, eps: 0.003, own: (x, y, z, e) => collarSide(y, z) < e * 0.004 },
-  { name: 'skull', min: [-0.21, 0.28, -0.03], max: [0.21, 0.76, 0.56], h: 0.0033, eps: 0.0022, own: (x, y, z, e) => { if (collarSide(y, z) < -e * 0.004) return false; const p = toE(x, y, z); return !boxes.eye(...p, -0.022 * e) && !boxes.ear(...p, -0.022 * e) && !boxes.muzzle(...p, -0.022 * e); } },
-  { name: 'muzzle', min: m2e([-0.86, -1.13, -0.32]), max: m2e([0.86, -0.56, 0.82]), h: 0.0017, eps: 0.0009, own: (x, y, z, e) => { const p = toE(x, y, z); return boxes.muzzle(...p, 0.012 * e) && lipNearness(...p) > 0.055 - 0.014 * e; } },
-  { name: 'lips', min: m2e([-0.60, -1.13, -0.32]), max: m2e([0.60, -0.60, 0.82]), h: 0.00098, eps: 0.0006, own: (x, y, z, e) => { const p = toE(x, y, z); return boxes.muzzle(...p, 0.012 * e) && p[0] < 0.56 && lipNearness(...p) < 0.055 + 0.008 * e; } },
-  ...[1, -1].flatMap((S) => { const [a0, a1] = side(S, 0.22, 1.42), [b0, b1] = side(S, 0.07, 0.65), n = S > 0 ? 'L' : 'R'; return [
+  { name: 'skull', min: [-0.21, 0.28, -0.03], max: [0.21, 0.76, 0.56], h: 0.0033, eps: 0.0022, own: (x, y, z, e) => { if (collarSide(y, z) < -e * 0.004) return false; const p = toE(x, y, z); return !boxes.eye(...p, -0.015 * e) && !boxes.ear(...p, -0.022 * e) && !boxes.muzzle(...p, -0.015 * e); } },
+  { name: 'muzzle', min: m2e([-0.90, -1.13, -0.45]), max: m2e([0.90, -0.46, 0.82]), h: 0.0017, eps: 0.0009, own: (x, y, z, e) => { const p = toE(x, y, z); return boxes.muzzle(...p, 0.012 * e) && lipNearness(...p) > 0.055 - 0.014 * e; } },
+  { name: 'lips', min: m2e([-0.62, -1.13, -0.45]), max: m2e([0.62, -0.56, 0.82]), h: 0.00098, eps: 0.0006, own: (x, y, z, e) => { const p = toE(x, y, z); return boxes.muzzle(...p, 0.012 * e) && p[0] < 0.58 && lipNearness(...p) < 0.055 + 0.008 * e; } },
+  ...[1, -1].flatMap((S) => { const [a0, a1] = side(S, 0.22, 1.42), [b0, b1] = side(S, 0.05, 0.69), n = S > 0 ? 'L' : 'R'; return [
     { name: 'ear' + n, min: m2e([a0, -0.12, -1.42]), max: m2e([a1, 1.62, -0.24]), h: 0.00185, eps: 0.0010, own: (x, y, z, e) => S * x > 0 && boxes.ear(...toE(x, y, z), 0.012 * e) },
-    { name: 'eye' + n, min: m2e([b0, -0.25, -0.25]), max: m2e([b1, 0.25, 0.36]), h: 0.00105, eps: 0.0007, own: (x, y, z, e) => S * x > 0 && boxes.eye(...toE(x, y, z), 0.012 * e) }]; }),
+    { name: 'eye' + n, min: m2e([b0, -0.37, -0.31]), max: m2e([b1, 0.27, 0.40]), h: 0.00115, eps: 0.0007, own: (x, y, z, e) => S * x > 0 && boxes.eye(...toE(x, y, z), 0.012 * e) }]; }),
 ];
 export function sculptPart({ min, max, h, eps, own }, q = 1) { const m = trim(surfaceNets(bodySdf, min, max, h / q, eps), (x, y, z) => own(x, y, z, 1)); return relax(m, bodySdf, 3, eps, h / q); }
-export function sculpt(q = 1) { // uses the copy baked by scripts/bake.mjs when there is one; otherwise sculpts here (about 40 s)
-  const B = globalThis.SCULPT, dec = (s, T) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
-  return PARTS.map((d) => ({ name: d.name, own: (x, y, z) => d.own(x, y, z, 0), ...(B && q === 1 ? { position: dec(B[d.name][0], Float32Array), normal: dec(B[d.name][1], Float32Array), index: dec(B[d.name][2], Uint32Array) } : sculptPart(d, q)) }));
-}

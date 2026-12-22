@@ -1,5 +1,7 @@
 import * as THREE from 'three';
-import { buildDog, furUniforms } from './dog.js';
+import { buildDog } from './dog.js';
+import { FurPass, furLook } from './fur.js';
+import { followThrough } from './follow.js';
 import { buildHouse } from './house.js';
 import { makePost } from './post.js';
 import { poseDog } from './pose.js';
@@ -38,34 +40,34 @@ const LOOK = {
 };
 const post = makePost(renderer, W, H);
 dog.setEnv(makeEnv(renderer, 'night'), 1);
-const thin = (h, k) => h.geometry.setDrawRange(0, Math.floor(h.geometry.userData.count * k) * 9);
+const furPass = new FurPass(renderer, W, H, post.target), follow = followThrough(dog, TL.pose, DURATION); furLook.wind = [0.8, 0.4, 0.8];
 
-let current = -1;
+let current = -1, draft = +(Q.get('draft') || 1); // draft: draw only every n-th hair (while playing live)
 export function renderAt(t) {
   const i = TL.shotAt(t), look = LOOK[SHOTS[i]], c = TL.camera(t), z = TL.dogZ(t);
   cam.position.set(...c.pos); cam.fov = c.fov; cam.lookAt(...c.at); cam.updateProjectionMatrix();
   house.door(TL.doorOpen(t), TL.doorShake(t));
   dog.root.visible = !(i === 0 && t < 1.3);
   if (dog.root.visible) poseDog(dog, TL.pose(t));
-thin(dog.hairs.head, i === 0 ? 0.05 : 1); thin(dog.hairs.body, i === 0 ? 0.05 : 1);
   L.key.intensity = look.key; { const k = i === 2 ? (t - CUTS[2]) / (CUTS[3] - CUTS[2]) : 0; L.key.position.set(look.at[0] - 1.7 * k, look.at[1], z + look.at[2]); } // key swings round with the camera
-  L.key.target.position.set(0, 0.42, z); furUniforms.uKeyDir.value.copy(L.key.position).sub(L.key.target.position).normalize(); L.key.castShadow = look.key > 0; L.key.visible = look.key > 0;
-  L.hemi.intensity = look.hemi; L.moon.intensity = look.moon || 0.38; L.moon.color.set(i ? '#8ea6e6' : '#b3b9da'); furUniforms.uRim.value = look.rim;
-  renderer.setRenderTarget(post.target); renderer.clear(); renderer.render(scene, cam);
-  post.render({ focus: c.focus, blur: c.blur, near: cam.near, far: cam.far, exposure: look.exp, fade: TL.fade(t), seed: (Math.round(t * FPS) * 17.13) % 97 });
+  L.key.target.position.set(0, 0.42, z); L.key.castShadow = look.key > 0; L.key.visible = look.key > 0;
+  L.hemi.intensity = look.hemi; L.moon.intensity = look.moon || 0.38; L.moon.color.set(i ? '#8ea6e6' : '#b3b9da');
+  const near = i === 4 || i === 1; furPass.prepare(scene, cam, dog, { stride: i === 0 ? 12 : i === 4 ? draft : draft * 2, time: t, lag: follow(t), focusAt: near ? new THREE.Vector3(0, 0.46, 0.24).applyMatrix4(dog.root.matrixWorld) : null, focusR: near ? 0.42 : 0.62 });
+  renderer.setRenderTarget(post.target); renderer.clear(); renderer.render(scene, cam); const lit = furPass.render(cam, dog);
+  post.render({ source: lit.texture, focus: c.focus, blur: c.blur, near: cam.near, far: cam.far, exposure: look.exp, fade: TL.fade(t), seed: (Math.round(t * FPS) * 17.13) % 97 });
   current = t;
 }
 window.renderFrame = (f) => { renderAt(f / FPS); return renderer.domElement.toDataURL('image/jpeg', 0.96); };
 window.timeFrame = (f) => { const a = performance.now(); renderAt(f / FPS); const g = renderer.getContext(), px = new Uint8Array(4); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); return performance.now() - a; };
-window.film = { scene, cam, L, LOOK, dog, house, renderer, THREE }; // poke at things from the console
+window.film = { scene, cam, L, LOOK, dog, house, renderer, THREE, post, furPass, follow }; // poke at things from the console
 
 /* live preview controls */
 if (Q.get('render') === null) {
-  const bar = document.getElementById('t'), lab = document.getElementById('lab'), au = document.getElementById('music'), btn = document.getElementById('play'); let playing = false, t0 = 0;
+  const bar = document.getElementById('t'), lab = document.getElementById('lab'), au = document.getElementById('music'), btn = document.getElementById('play'); let playing = false, t0 = 0, settle = 0;
   const show = (t) => { renderAt(t); bar.value = t; lab.textContent = `${t.toFixed(2)} s · ${SHOTS[TL.shotAt(t)]}`; };
-  bar.max = DURATION - 1 / FPS; bar.oninput = () => { playing = false; au.pause(); btn.textContent = 'Play'; show(+bar.value); };
-  btn.onclick = () => { playing = !playing; btn.textContent = playing ? 'Pause' : 'Play'; if (playing) { if (current > DURATION - 0.1) current = 0; t0 = performance.now() - current * 1000; au.currentTime = current; au.play().catch(() => {}); tick(); } else au.pause(); };
-  const tick = () => { if (!playing) return; const t = (performance.now() - t0) / 1000; if (t >= DURATION - 1 / FPS) { playing = false; btn.textContent = 'Play'; return; } show(t); requestAnimationFrame(tick); };
+  bar.max = DURATION - 1 / FPS; bar.oninput = () => { playing = false; draft = 3; clearTimeout(settle); settle = setTimeout(() => { draft = 1; show(+bar.value); }, 350); au.pause(); btn.textContent = 'Play'; show(+bar.value); };
+  btn.onclick = () => { playing = !playing; btn.textContent = playing ? 'Pause' : 'Play'; draft = playing ? 6 : 1; if (playing) { if (current > DURATION - 0.1) current = 0; t0 = performance.now() - current * 1000; au.currentTime = current; au.play().catch(() => {}); tick(); } else { au.pause(); show(current); } };
+  const tick = () => { if (!playing) return; const t = (performance.now() - t0) / 1000; if (t >= DURATION - 1 / FPS) { playing = false; draft = 1; btn.textContent = 'Play'; return; } show(t); requestAnimationFrame(tick); };
   show(+(Q.get('t') || 0)); document.getElementById('load').remove();
 }
 window.ready = true;
