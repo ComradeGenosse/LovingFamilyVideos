@@ -5,7 +5,7 @@
 // GPU=1 uses your graphics card for everything except the fur.
 import { open, root } from './browser.mjs'; import { spawn, execFileSync } from 'child_process'; import fs from 'fs'; import crypto from 'crypto'; import { once } from 'events';
 import { CUTS, FPS, DURATION } from '../src/config.js';
-const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; }, total = Math.round(DURATION * FPS), PIECE = 30;
+const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; }, total = Math.round(DURATION * FPS), PIECE = 15;
 const [from, to] = arg('frames', `0-${total - 1}`).split('-').map(Number), name = arg('name', 'Prana_Steps_Out_1080p'), until = Date.now() + 60000 * +arg('minutes', 1e6);
 const hash = crypto.createHash('md5'); for (const f of ['dist/film.js', 'dist/sculpt.js', 'index.html']) hash.update(fs.readFileSync(`${root}/${f}`)); const dir = `${root}/out/pieces-${hash.digest('hex').slice(0, 8)}`; fs.mkdirSync(dir, { recursive: true });
 const cuts = new Set(CUTS.map((t) => Math.ceil(t * FPS - 1e-6))), pieces = []; for (let a = 0; a < total; ) { let b = a + 1; while (b < total && !cuts.has(b) && b - a < PIECE) b++; if (b > from && a <= to) pieces.push([Math.max(a, from), Math.min(b - 1, to)]); a = b; } // a piece never runs across a cut

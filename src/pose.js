@@ -74,10 +74,11 @@ export function poseDog(dog, s0) {
 }
 // The collar rides on the neck. When her throat moves (lifting the head, opening the mouth) the skin pushes the front of
 // the band forward: measured on the posed skin itself, so it can neither sink in nor float.
-const B0 = new THREE.Matrix4(), q0 = new THREE.Vector3(), OUT = [0, -0.503, 0.864];
+const B0 = new THREE.Matrix4(), q0 = new THREE.Vector3(), OUT = [0, -0.6, 0.8], ALONG = [0, 0.8, 0.6]; // forward in the plane of the band; up the neck
 function restBand(dog) {
-  const { band: b, skeleton: k, tag } = dog, c = dog.root.userData.collar, h = dog.root.userData.collarHome, need = []; if (!b.id.length) return;
+  const { band: b, skeleton: k, tag } = dog, c = dog.root.userData.collar, h = dog.root.userData.collarHome, need = [], slide = []; if (!b.id.length) return;
   B0.multiplyMatrices(k.bones[b.bone].matrixWorld, k.boneInverses[b.bone]).invert();
-  b.id.forEach((i, j) => { q0.fromArray(dog.surface.point(i)).applyMatrix4(B0); const r = b.r[j], u = b.u[j]; need.push(((q0.x - r[0]) * u.x + (q0.y - r[1]) * u.y + (q0.z - r[2]) * u.z - b.room[j] + 0.0036) / Math.max(0.5, OUT[1] * u.y + OUT[2] * u.z)); });
-  need.sort((a, d) => a - d); const o = clamp(need[Math.floor(need.length * 0.90)], 0, 0.024); c.position.set(h.x, h.y + OUT[1] * o, h.z + OUT[2] * o); c.updateMatrixWorld(true); tag.position.y += OUT[1] * o; tag.position.z += OUT[2] * o; tag.updateMatrixWorld(true); dog.bandOut = o;
+  b.id.forEach((i, j) => { q0.fromArray(dog.surface.point(i)).applyMatrix4(B0); const r = b.r[j], u = b.u[j], d = [q0.x - r[0], q0.y - r[1], q0.z - r[2]]; slide.push(d[1] * ALONG[1] + d[2] * ALONG[2]); need.push((d[0] * u.x + d[1] * u.y + d[2] * u.z - b.room[j] + 0.0036) / Math.max(0.5, OUT[1] * u.y + OUT[2] * u.z)); });
+  need.sort((x, y) => x - y); slide.sort((x, y) => x - y); const o = clamp(need[Math.floor(need.length * 0.90)], 0, 0.024), a = clamp(slide[slide.length >> 1], -0.012, 0.016), dy = OUT[1] * o + ALONG[1] * a, dz = OUT[2] * o + ALONG[2] * a;
+  c.position.set(h.x, h.y + dy, h.z + dz); c.updateMatrixWorld(true); tag.position.y += dy; tag.position.z += dz; tag.updateMatrixWorld(true); dog.bandOut = o; dog.bandUp = a;
 }
