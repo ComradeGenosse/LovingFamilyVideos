@@ -3,11 +3,13 @@
   "version": "1.0.0",
   "description": "Prana steps out: a 15 s three.js short",
   "scripts": {
+    "native": "node scripts/native.mjs",
     "sculpt": "node scripts/bake.mjs",
     "build": "node scripts/bake.mjs && esbuild src/main.js --bundle --minify --outfile=dist/film.js && esbuild src/lookdev.js --bundle --minify --outfile=dist/lookdev.js",
     "preview": "node scripts/preview.mjs",
     "music": "node scripts/events.mjs && python3 scripts/music.py",
-    "render": "node scripts/render.mjs"
+    "render": "node scripts/render.mjs",
+    "sheet": "node scripts/sheet.mjs && python3 scripts/sheet.py"
   },
   "keywords": [],
   "author": "",
