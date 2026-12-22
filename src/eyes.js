@@ -12,7 +12,7 @@ const at = (S, ex, ey, rad, floor = 0) => { const ez = Math.max(floor, Math.sqrt
 const RIM = (() => {
   const L = H.LID_LINE, n = L.length, g = (i) => L[(i + n) % n], P = []; for (let i = 0; i < n; i++) for (let k = 0; k < 24; k++) { const t = k / 24, a = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2), q = (m) => 0.5 * (2 * b[m] + (c[m] - a[m]) * t + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * t * t + (3 * b[m] - a[m] - 3 * c[m] + d[m]) * t * t * t); P.push([q(0), q(1)]); }
   const M = 168, D = [0]; for (let i = 1; i <= P.length; i++) D.push(D[i - 1] + Math.hypot(P[i % P.length][0] - P[i - 1][0], P[i % P.length][1] - P[i - 1][1])); const o = []; let j = 0; for (let i = 0; i < M; i++) { const s = (i / M) * D[P.length]; while (D[j + 1] < s) j++; const t = (s - D[j]) / (D[j + 1] - D[j] || 1), a = P[j % P.length], b = P[(j + 1) % P.length]; o.push([mix(a[0], b[0], t), mix(a[1], b[1], t)]); }
-  return o.map(([x, y]) => { const e = 0.004, a = H.openingField(x + e, y) - H.openingField(x - e, y), b = H.openingField(x, y + e) - H.openingField(x, y - e), l = Math.hypot(a, b) || 1; return { x, y, nx: a / l, ny: b / l, up: sstep(-0.055, 0.045, y), inner: sstep(-0.078, -0.116, x) }; }).map((q, i, A) => { let nx = 0, ny = 0; for (let k = -3; k <= 3; k++) { const r = A[(i + k + M) % M]; nx += r.nx; ny += r.ny; } const l = Math.hypot(nx, ny) || 1; return { ...q, nx: nx / l, ny: ny / l }; });
+  return o.map(([x, y]) => { const e = 0.004, a = H.openingField(x + e, y) - H.openingField(x - e, y), b = H.openingField(x, y + e) - H.openingField(x, y - e), l = Math.hypot(a, b) || 1; return { x, y, nx: a / l, ny: b / l, up: sstep(-0.055, 0.045, y), inner: sstep(-0.074, -0.109, x) }; }).map((q, i, A) => { let nx = 0, ny = 0; for (let k = -3; k <= 3; k++) { const r = A[(i + k + M) % M]; nx += r.nx; ny += r.ny; } const l = Math.hypot(nx, ny) || 1; return { ...q, nx: nx / l, ny: ny / l }; });
 })();
 
 function sweep(S, rows, colour) { // rows: functions of a rim point -> [offset outward, radius above the eyeball]
@@ -33,7 +33,7 @@ const EYE_FRAG = `
   // white of the eye: creamy grey, pinker and darker toward the corners, with a few fine vessels
   float eVein = smoothstep(0.80, 0.97, 1.0 - abs(eNoise(vec2(atan(eP.y, eP.x) * 7.0 + 2.0 * eNoise(eP.xy * 14.0), eR * 9.0)) * 2.0 - 1.0)) * smoothstep(0.80, 0.98, eR);
   vec3 eWhite = mix(vec3(0.260, 0.215, 0.215), vec3(0.120, 0.070, 0.070), smoothstep(0.84, 1.0, eR)); eWhite = mix(eWhite, vec3(0.26, 0.070, 0.060), 0.40 * eVein);
-  float eIn = smoothstep(LIMBUS + 0.030, LIMBUS - 0.035, eR) * step(0.0, eP.z); diffuseColor.rgb = mix(eWhite * 0.62, eIris * 1.15, eIn);
+  float eIn = smoothstep(LIMBUS + 0.030, LIMBUS - 0.035, eR) * step(0.0, eP.z); diffuseColor.rgb = mix(eWhite * 0.62, eIris * 0.62, eIn);
   diffuseColor.rgb *= mix(1.0, 0.28, smoothstep(0.075, 0.0, abs(eR - LIMBUS)));
 `;
 export function makeEyes(attach) {
@@ -76,7 +76,7 @@ export function eyePieces() { // pieces for the deforming surface: lid margins, 
     // soft shadow the lids and lashes drop on the eyeball, deepest under the upper lid
     { const K = 7, rows = Array.from({ length: K }, (_, k) => (q) => { const f = k / (K - 1); return [-f * mix(0.022, 0.070, q.up) + 0.002, 0.0100]; }), s = sweep(S, rows, () => [0, 0, 0]), c = []; for (const q of RIM) for (let k = 0; k < K; k++) c.push(0.006, 0.004, 0.005, (1 - k / (K - 1)) ** 1.5 * mix(0.58, 0.93, q.up)); out.push({ name: 'lidshade' + n, bone: 'head', jaw: 0, material: shM, order: 2, receive: false, ...s, color: null, extra: { color: [Float32Array.from(c), 4] } }); }
     // tear duct: a small moist pink bump in the inner corner, with the edge of the third eyelid beside it
-    { const g = new THREE.SphereGeometry(1, 18, 14), pos = g.attributes.position, P = [], N = [], c = []; for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), b = 1 + 0.10 * nz(x, y, z, 2.2), ex = -0.1020 + x * 0.0095 * b, ey = -0.0610 + y * 0.0075 * b + 0.5 * x * 0.010; P.push(...at(S, ex, ey, EYE.r - 0.0055 + 0.0120 * z * b, 0.02)); c.push(...lerp3([0.120, 0.048, 0.046], [0.070, 0.036, 0.036], sstep(-0.4, 0.8, -x) + 0.25 * nz(x, y, z, 3))); }
+    { const g = new THREE.SphereGeometry(1, 18, 14), pos = g.attributes.position, P = [], N = [], c = []; for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), b = 1 + 0.10 * nz(x, y, z, 2.2), ex = -0.0955 + x * 0.0090 * b, ey = -0.0650 + y * 0.0075 * b + 0.5 * x * 0.010; P.push(...at(S, ex, ey, EYE.r - 0.0055 + 0.0120 * z * b, 0.02)); c.push(...lerp3([0.120, 0.048, 0.046], [0.070, 0.036, 0.036], sstep(-0.4, 0.8, -x) + 0.25 * nz(x, y, z, 3))); }
       const id = Array.from(g.index.array); if (S < 0) for (let k = 0; k < id.length; k += 3) { const t = id[k]; id[k] = id[k + 1]; id[k + 1] = t; } const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); h.setIndex(id); h.computeVertexNormals(); out.push({ name: 'duct' + n, bone: 'head', jaw: 0, lid: 0, material: ductM, position: h.attributes.position.array, normal: h.attributes.normal.array, index: Uint32Array.from(id), color: Float32Array.from(c) }); }
   }
   rimM.userData.env = 0.40; tearM.userData.env = 0.65; ductM.userData.env = 0.40;

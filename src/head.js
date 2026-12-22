@@ -36,9 +36,9 @@ function outlineField(pts, x0, x1, y0, y1, n) {
 // Heights of the crown/bridge come from the sleeping profile; widths from the front photos.
 const SECTIONS = [
   [0.700, -0.655, [[0, -0.440], [0.09, -0.455], [0.168, -0.530], [0.212, -0.630], [0.214, -0.740], [0.172, -0.840], [0.098, -0.905], [0, -0.925]]],
-  [0.600, -0.650, [[0, -0.362], [0.10, -0.378], [0.200, -0.465], [0.262, -0.590], [0.280, -0.710], [0.246, -0.835], [0.162, -0.932], [0, -0.958]]],
-  [0.450, -0.635, [[0, -0.288], [0.11, -0.302], [0.218, -0.395], [0.292, -0.530], [0.326, -0.670], [0.312, -0.812], [0.250, -0.926], [0.135, -0.974], [0, -0.988]]],
-  [0.300, -0.600, [[0, -0.208], [0.115, -0.225], [0.228, -0.325], [0.312, -0.475], [0.348, -0.630], [0.346, -0.798], [0.290, -0.920], [0.165, -0.980], [0, -0.996]]],
+  [0.600, -0.650, [[0, -0.362], [0.10, -0.378], [0.200, -0.465], [0.262, -0.590], [0.280, -0.710], [0.246, -0.830], [0.160, -0.905], [0, -0.926]]],
+  [0.450, -0.635, [[0, -0.288], [0.11, -0.302], [0.218, -0.395], [0.292, -0.530], [0.326, -0.670], [0.312, -0.812], [0.250, -0.908], [0.135, -0.944], [0, -0.956]]],
+  [0.300, -0.600, [[0, -0.208], [0.115, -0.225], [0.228, -0.325], [0.312, -0.475], [0.348, -0.630], [0.346, -0.798], [0.290, -0.908], [0.165, -0.961], [0, -0.975]]],
   [0.215, -0.560, [[0, -0.150], [0.115, -0.165], [0.228, -0.265], [0.328, -0.430], [0.366, -0.600], [0.364, -0.782], [0.310, -0.920], [0.185, -0.985], [0, -1.001]]],
   [0.140, -0.500, [[0, -0.035], [0.112, -0.050], [0.212, -0.140], [0.312, -0.330], [0.380, -0.530], [0.386, -0.737], [0.332, -0.908], [0.200, -0.993], [0, -1.011]]],
   [0.080, -0.430, [[0, 0.130], [0.122, 0.118], [0.222, 0.030], [0.305, -0.130], [0.376, -0.330], [0.410, -0.540], [0.402, -0.725], [0.345, -0.892], [0.205, -0.987], [0, -1.005]]],
@@ -91,7 +91,7 @@ const relief = (ax, y, z) =>
 export const CORNER = [0.396, -0.744, -0.075], TMJ = [0, -0.300, -0.740], JAW_OPEN = 0.060;
 // height of the closed lips along the muzzle: low at the front, lifting into a small natural smile
 const lipLine = pchip([-0.22, -0.085, 0.00, 0.10, 0.22, 0.36, 0.50, 0.62, 0.76], [-0.690, -0.728, -0.764, -0.802, -0.836, -0.858, -0.864, -0.852, -0.840]);
-export const lipY = (z, ax = 0) => lipLine(z) + (z > 0.25 ? sstep(0.25, 0.50, z) * (0.011 * Math.exp(-((ax / 0.04) ** 2)) * sstep(0.52, 0.64, z) + 0.034 * sstep(0.07, 0.27, ax)) : 0); // seen from the front the line dips under the nose and lifts toward both sides
+export const lipY = (z, ax = 0) => lipLine(z) + (z > 0.25 ? sstep(0.25, 0.50, z) * (0.012 * Math.exp(-((ax / 0.045) ** 2)) * sstep(0.50, 0.62, z) + 0.026 * sstep(0.10, 0.26, ax)) : 0); // seen from the front the lips are two soft lobes that part under the nose
 export const turnJaw = (y, z, a) => { const dy = y - TMJ[1], dz = z - TMJ[2], c = Math.cos(a), s = Math.sin(a); return [TMJ[1] + dy * c - dz * s, TMJ[2] + dy * s + dz * c]; };
 // How much a point of the sculpt follows the jaw. In front of the corner the lips part cleanly; toward the corner both lips
 // share the movement, so the mouth opens as a soft curve; behind it the cheek stretches, and the throat fades into the neck.
@@ -102,12 +102,12 @@ export function jawWeight(ax, y, z) {
   if (q <= 0) { const U = share(z), up = unturn(y, z, 0.5 * U, ax), lo = unturn(y, z, 1 - 0.5 * U, ax); return up + lo > 0 ? U * band(Math.max(0, up), 0.10) : (1 - U * (1 - band(Math.min(0, lo), 0.10))) * mix(1, fade, sstep(-1.05, -1.14, y)); }
   const mid = lipY(CORNER[2], ax) - 0.5 * JAW_OPEN * (CORNER[2] - TMJ[2]) + 0.42 * q, bw = 0.10 + 0.55 * q; return band(y - mid, bw) * fade;
 }
-const chinCap = ellipsoid(0, -0.900, 0.060, 0.44, 0.420, 0.632), throat = cone([0, -0.960, -0.120], [0, -1.150, -0.440], 0.120, 0.190);
+const chinCap = ellipsoid(0, -0.860, 0.060, 0.44, 0.300, 0.630), throat = cone([0, -0.960, -0.120], [0, -1.150, -0.440], 0.120, 0.190);
 const slim = pchip([0.0, 0.10, 0.20, 0.30, 0.45, 0.60, 0.70], [0, 0.09, 0.27, 0.42, 0.38, 0.20, 0.10]); // how much narrower the lower jaw is than the upper lips: from behind the canines it is a slender U (smiling photograph)
 const formClosed = (ax, y, z) => { // everything but the openings, mouth shut
   const nar = z > 0.0 && y < -0.70 ? 1 + slim(z) * (z > 0.42 ? mix(sstep(0.012, -0.034, y - lipY(z, ax)), sstep(-0.012, -0.085, y - lipY(z, ax)), sstep(0.42, 0.56, z)) : sstep(0.012, -0.034, y - lipY(z, ax))) : 1; // the lower jaw is narrower than the upper lips
   let d = LOFT(ax * nar, y, z) + coatDepth(ax, y, z) - relief(ax, y, z); if (z < -0.95) d = smax(d, -1.44 - z, 0.45); // rounded back of the skull
-  if (z > 0.35) { const cap = ellipsoid(0, -0.640, 0.300, 0.62, 0.50, 0.452)(ax, y, z); d = smax(d, cap, 0.10); }
+  if (z > 0.35) { const cap = ellipsoid(0, -0.625, 0.300, 0.385, 0.50, 0.456)(ax, y, z); d = smax(d, cap, 0.10); }
   if (z > -0.18 && y < -0.60) { // the upper lip hangs a little over the lower one, both with a soft rounded edge
     const s = y - lipY(z, ax), k = sstep(-0.12, 0.05, z); d += k * (0.007 * sstep(0.012, -0.020, s) * sstep(-0.22, -0.05, s) - 0.012 * Math.exp(-(((s - 0.040) / 0.040) ** 2)) - 0.010 * Math.exp(-(((s + 0.045) / 0.026) ** 2)) + 0.008 * Math.exp(-(((s + 0.100) / 0.030) ** 2)));
   }
@@ -135,7 +135,7 @@ const [e1, e2, e3] = (() => { // outward, up, forward
 export const EYE_AXES = [e1, e2, e3];
 export const eyeLocal = (ax, y, z) => { const a = ax - EYE.c[0], b = y - EYE.c[1], c = z - EYE.c[2]; return [a * e1[0] + b * e1[1] + c * e1[2], a * e2[0] + b * e2[1] + c * e2[2], a * e3[0] + b * e3[1] + c * e3[2]]; };
 // the opening between the lids, traced from the photos: nearly round, with small corners
-export const LID_LINE = [[0.1000, -0.0130], [0.0955, 0.0330], [0.0755, 0.0700], [0.0400, 0.0945], [-0.0030, 0.1025], [-0.0450, 0.0975], [-0.0790, 0.0750], [-0.0985, 0.0385], [-0.1045, -0.0030], [-0.1085, -0.0350], [-0.1140, -0.0545], [-0.1155, -0.0660], [-0.1095, -0.0745], [-0.0965, -0.0785], [-0.0740, -0.0840], [-0.0410, -0.0915], [-0.0010, -0.0940], [0.0390, -0.0865], [0.0710, -0.0680], [0.0915, -0.0430]];
+export const LID_LINE = [[0.0975, -0.0080], [0.0945, 0.0400], [0.0760, 0.0800], [0.0410, 0.1075], [-0.0020, 0.1165], [-0.0440, 0.1105], [-0.0770, 0.0865], [-0.0960, 0.0470], [-0.1010, 0.0020], [-0.1035, -0.0330], [-0.1075, -0.0560], [-0.1085, -0.0690], [-0.1030, -0.0785], [-0.0915, -0.0840], [-0.0710, -0.0915], [-0.0400, -0.1000], [-0.0010, -0.1030], [0.0390, -0.0945], [0.0710, -0.0735], [0.0905, -0.0440]];
 export const lidMargin = (ex, ey) => mix(mix(0.0110, 0.0062, sstep(-0.055, 0.045, ey)), 0.0080, sstep(-0.085, -0.118, ex)); // the lower lid shows a moist edge, the upper one a thin dark one
 export const openingField = outlineField(LID_LINE, -0.34, 0.34, -0.30, 0.30, 130);
 const [lidTop, lidLow] = (() => { const L = LID_LINE, m = L.reduce((b, p, i) => (p[0] < L[b][0] ? i : b), 0), up = L.slice(0, m + 1).reverse(), lo = [...L.slice(m), L[0]], f = (P) => { const X = [], Y = []; for (const [x, y] of P) if (!X.length || x > X[X.length - 1] + 1e-4) { X.push(x); Y.push(y); } return pchip(X, Y); }; return [f(up), f(lo)]; })();
@@ -198,7 +198,7 @@ export const noseFull = (() => { // broad on top, tapering to a rounded, fairly 
 })();
 const noseFront = (x, y) => { let z = 1.02; for (let k = 0; k < 60; k++) { const d = noseFull(x, y, z); if (d < 0.0004) break; z -= Math.max(0.0008, d * 0.7); if (z < 0.6) break; } return z; };
 export const noseField = (() => { // nostrils: a round opening that curls out and back as a slit under the wing, and the centre groove
-  const on = (x, y, dz) => [x, y, noseFront(x, y) + dz], hole = ellipsoid(0.088, -0.640, noseFront(0.088, -0.640) - 0.012, 0.0300, 0.0250, 0.075), path = [on(0.092, -0.652, -0.008), on(0.122, -0.670, -0.006), on(0.150, -0.666, -0.004), on(0.170, -0.644, -0.002), on(0.180, -0.618, 0.004)], r = [0.0215, 0.0185, 0.0150, 0.0110, 0.0060], seg = path.slice(1).map((p, i) => cone(path[i], p, r[i], r[i + 1])), gr = cone([0, -0.600, noseFront(0, -0.600) + 0.001], [0, -0.785, 0.832], 0.0042, 0.0085);
+  const on = (x, y, dz) => [x, y, noseFront(x, y) + dz], hole = ellipsoid(0.088, -0.640, noseFront(0.088, -0.640) - 0.012, 0.0340, 0.0350, 0.085), path = [on(0.092, -0.652, -0.008), on(0.122, -0.670, -0.006), on(0.150, -0.666, -0.004), on(0.170, -0.644, -0.002), on(0.180, -0.618, 0.004)], r = [0.0245, 0.0205, 0.0165, 0.0120, 0.0065], seg = path.slice(1).map((p, i) => cone(path[i], p, r[i], r[i + 1])), gr = cone([0, -0.600, noseFront(0, -0.600) + 0.001], [0, -0.785, 0.832], 0.0042, 0.0085);
   return (ax, y, z) => { let c = hole(ax, y, z); for (const f of seg) c = smin(c, f(ax, y, z), 0.016); return smax(smax(noseFull(ax, y, z), -c, 0.020), -gr(ax, y, z), 0.016); };
 })();
 export const philtrum = cone([0, -0.745, 0.785], [0, -0.795, 0.735], 0.0050, 0.0022);

@@ -42,7 +42,7 @@ const LOOK = {
 };
 const post = makePost(renderer, W, H);
 dog.setEnv(makeEnv(renderer, 'night'), 1);
-L.key.userData.soft = 0.60; L.key.userData.n = 4; for (const k of ['room', 'sconceA', 'sconceB', 'porch']) Object.assign(L[k].userData, { soft: 0.05, n: 1 });
+L.key.userData.soft = 0.60; L.key.userData.n = 4; L.garage.userData.soft = 0.32; L.garage.userData.n = 3; for (const k of ['room', 'sconceA', 'sconceB', 'porch']) Object.assign(L[k].userData, { soft: 0.05, n: 1 });
 const furPass = Object.assign(new FurPass(renderer, W, H, post.target), { edges: true }), follow = followThrough(dog, TL.pose, DURATION); furLook.wind = [0.8, 0.4, 0.8];
 
 const ambient = new Ambient(renderer, scene), seen = {};
