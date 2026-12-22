@@ -7,6 +7,7 @@ import { makeEnv } from './env.js';
 import { FurPass, furLook } from './fur.js';
 import { EU, HO, EYE } from './head.js';
 import SOL from '../measure/solution.json';
+import BODYCAM from '../measure/body.json';
 const Q = new URLSearchParams(location.search), r = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); r.setSize(900, 900); document.body.appendChild(r.domElement);
 r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = true;
 const sc = new THREE.Scene(); sc.background = new THREE.Color('#a9acb0').addScalar(0.035); const cam = new THREE.PerspectiveCamera(28, 1, 0.05, 80);
@@ -37,4 +38,8 @@ window.photo = (name, [x0, y0, x1, y1], w, ss = 1, lt = [2.6, 5, 5], look = fals
   cam.fov = (2 * Math.atan(c.size[1] / 2 / c.f) * 180) / Math.PI; cam.aspect = c.size[0] / c.size[1]; cam.setViewOffset(c.size[0], c.size[1], x0, y0, x1 - x0, y1 - y0); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
   if (look) for (const [k, S] of [['L', 1], ['R', -1]]) { const v = cam.position.clone().applyMatrix4(headM.clone().invert()).sub(new THREE.Vector3(HO[0] + S * EYE.c[0] * EU, HO[1] + EYE.c[1] * EU, HO[2] + EYE.c[2] * EU)), lim = (a, m) => Math.max(-m, Math.min(m, a)), rx = lim(Math.atan2(v.y, Math.hypot(v.x, v.z)), 0.22), ry = lim(Math.atan2(v.x, v.z), 0.40); if (S > 0) poseDog(dog, { lookX: 0, lookY: 0, ...state, ...(state.lookX === undefined ? { lookX: ry * 1.2, lookY: rx * 1.7 } : {}) }); } // she glances at whoever holds the camera
   const ax = (x, y, z) => new THREE.Vector3(x, y, z).applyQuaternion(q); light(ax(...lt).normalize(), ax(-3, 1, 1.5), eu2world([0, 0, -0.3])); return snap(w, h, ss, 0.94); };
+// the standing photographs: camera in body coordinates
+window.bodyPhoto = (name, [x0, y0, x1, y1], w, ss = 1, lt = [1, 4, 3]) => {
+  floor.visible = true; const c = BODYCAM.cams[name], h = Math.round((w * (y1 - y0)) / (x1 - x0)), v = new THREE.Vector3(...c.rotvec), a = v.length(), q = new THREE.Quaternion().setFromAxisAngle(v.normalize(), a).invert(); cam.up.set(0, 1, 0); cam.quaternion.copy(q); cam.position.copy(new THREE.Vector3(...c.t).negate().applyQuaternion(q));
+  cam.fov = (2 * Math.atan(c.size[1] / 2 / c.f) * 180) / Math.PI; cam.aspect = c.size[0] / c.size[1]; cam.setViewOffset(c.size[0], c.size[1], x0, y0, x1 - x0, y1 - y0); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); const ax = (x, y, z) => new THREE.Vector3(x, y, z).applyQuaternion(q); light(ax(...lt).normalize(), ax(-3, 1, 1.5), new THREE.Vector3(0, 0.3, -0.1)); return snap(w, h, ss, 0.94); };
 window.ready = true;

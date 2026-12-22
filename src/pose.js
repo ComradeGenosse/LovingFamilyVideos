@@ -60,6 +60,7 @@ export function poseBones(dog, s0) { // skeleton only; returns what the skin nee
     // when the heel lifts the ankle moves around the toes
     const toe = (c, paw, q) => { const dz = c[1] - (paw + 0.03), dy = c[0], ca = Math.cos(q), sa = Math.sin(q); return [dy * ca - dz * sa, paw + 0.03 + dy * sa + dz * ca]; };
     const [fy, fz] = toe(LF.c, LF.paw, f[3]), [hy, hz] = toe(LH.c, LH.paw, h[3]);
+    { const r = b['sh' + k].userData.rest, g = b['hp' + k].userData.rest; b['sh' + k].position.set(r.x, r.y - 0.55 * Math.abs(f[2]) ** 1.5, r.z + 0.40 * f[2]); b['hp' + k].position.set(g.x, g.y, g.z + 0.14 * h[2]); } // the shoulder blade glides along the ribs with every stride
     solveLeg(b['sh' + k], b['el' + k], b['wr' + k], LF, new THREE.Vector3(sg * LF.x + f[0], fy + f[1], fz + f[2]), -1, f[3], proxy(b.chest));
     solveLeg(b['hp' + k], b['kn' + k], b['hk' + k], LH, new THREE.Vector3(sg * LH.x + h[0], hy + h[1], hz + h[2]), 1, h[3], proxy(b.hips));
   }

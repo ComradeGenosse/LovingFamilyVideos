@@ -17,30 +17,30 @@ export const LEG = { front: { x: 0.088, a: [0.255, 0.165], b: [0.15, 0.135], c: 
 export const G = {
   // long, low and sturdy: one deep barrel from the shoulders to the rump
   torso: [
-    [ellipsoid(0, 0.322, 0.105, 0.140, 0.146, 0.165), 0.05], [ellipsoid(0, 0.320, -0.030, 0.137, 0.132, 0.20), 0.08],
-    [ellipsoid(0, 0.324, -0.170, 0.128, 0.121, 0.16), 0.08], [ellipsoid(0, 0.320, -0.285, 0.142, 0.138, 0.122), 0.08],
-    ...two(0.076, 0.372, 0.100, 0.078, 0.092, 0.100, 0.09),       // shoulder blades, carrying the line of the neck into the back
-    [ellipsoid(0, 0.332, 0.190, 0.116, 0.122, 0.092), 0.09],      // forechest: a shallow keel, not a ball
+    [ellipsoid(0, 0.314, 0.100, 0.130, 0.150, 0.165), 0.05], [ellipsoid(0, 0.306, -0.030, 0.134, 0.150, 0.20), 0.08],
+    [ellipsoid(0, 0.311, -0.170, 0.127, 0.139, 0.16), 0.08], [ellipsoid(0, 0.322, -0.285, 0.137, 0.134, 0.120), 0.08],
+    ...two(0.070, 0.366, 0.100, 0.070, 0.092, 0.098, 0.09),       // shoulder blades, carrying the line of the neck into the back
+    [ellipsoid(0, 0.338, 0.186, 0.100, 0.118, 0.086), 0.09], [ellipsoid(0, 0.292, 0.205, 0.046, 0.082, 0.062), 0.08],      // forechest: narrow, with the keel of the breastbone in front
   ],
   // short thick neck, as wide as the skull, set low between the shoulders
   neck: [
-    [cone([0, 0.400, 0.110], [0, 0.552, 0.250], 0.130, 0.096), 0.08], [ellipsoid(0, 0.425, 0.225, 0.114, 0.112, 0.088), 0.10],
+    [cone([0, 0.396, 0.112], [0, HO[1] - 0.050, HO[2] - 0.158], 0.126, 0.093), 0.08], [ellipsoid(0, 0.432, 0.232, 0.104, 0.108, 0.084), 0.10],
   ],
-  tail: [[ellipsoid(0, 0.374, -0.398, 0.036, 0.036, 0.044), 0.04]],
+  tail: [[ellipsoid(0, 0.362, -0.396, 0.026, 0.034, 0.030), 0.04]], // docked: hardly more than the start of a tail, under a tuft of hair
 };
 export const LEGS = {};
 for (const [s, S] of [['L', 1], ['R', -1]]) {
   const fx = S * LEG.front.x, hx = S * HIND.x, P = (x, a) => [x, a[0], a[1]];
-  LEGS['sh' + s] = [[ellipsoid(S * 0.084, 0.250, 0.150, 0.060, 0.092, 0.076), 0.05], [cone(P(fx, LEG.front.a), P(fx, LEG.front.b), 0.056, 0.047), 0.04]];
-  LEGS['el' + s] = [[cone(P(fx, LEG.front.b), P(fx, LEG.front.c), 0.047, 0.039), 0.03]];
-  LEGS['wr' + s] = [[ellipsoid(fx, 0.034, 0.196, 0.044, 0.033, 0.056), 0.03]];
-  LEGS['hp' + s] = [[ellipsoid(S * 0.086, 0.232, -0.268, 0.066, 0.108, 0.098), 0.05]];
-  LEGS['kn' + s] = [[cone(P(hx, HIND.b), P(hx, HIND.c), 0.052, 0.035), 0.04]];
-  LEGS['hk' + s] = [[cone(P(hx, HIND.c), [hx, 0.04, -0.318], 0.035, 0.034), 0.03], [ellipsoid(hx, 0.033, -0.288, 0.042, 0.032, 0.054), 0.03]];
+  LEGS['sh' + s] = [[ellipsoid(S * 0.082, 0.256, 0.146, 0.052, 0.088, 0.070), 0.05], [cone(P(fx, LEG.front.a), P(fx, LEG.front.b), 0.050, 0.038), 0.04]];
+  LEGS['el' + s] = [[cone(P(fx, LEG.front.b), P(fx, LEG.front.c), 0.0365, 0.0255), 0.03], [ellipsoid(fx, 0.152, 0.112, 0.022, 0.026, 0.020), 0.03]]; // with the point of the elbow behind
+  LEGS['wr' + s] = [[cone([fx, 0.056, 0.172], [fx, 0.030, 0.190], 0.0245, 0.0235), 0.02], [ellipsoid(fx, 0.0265, 0.200, 0.0300, 0.0260, 0.0400), 0.02]];
+  LEGS['hp' + s] = [[ellipsoid(S * 0.084, 0.224, -0.274, 0.064, 0.116, 0.100), 0.05]];
+  LEGS['kn' + s] = [[cone(P(hx, HIND.b), P(hx, HIND.c), 0.046, 0.0215), 0.04]];
+  LEGS['hk' + s] = [[cone(P(hx, HIND.c), [hx, 0.030, -0.312], 0.0225, 0.0225), 0.02], [ellipsoid(hx, 0.0255, -0.291, 0.0280, 0.0250, 0.0400), 0.02]];
   for (const i of [-1.5, -0.5, 0.5, 1.5]) { // toes
     const zz = 0.010 * (1.5 - Math.abs(i));
-    LEGS['wr' + s].push([ellipsoid(fx + i * 0.0205, 0.024, 0.236 + zz, 0.0135, 0.021, 0.019), 0.007]);
-    LEGS['hk' + s].push([ellipsoid(hx + i * 0.0195, 0.024, -0.250 + zz, 0.0130, 0.020, 0.019), 0.007]);
+    LEGS['wr' + s].push([ellipsoid(fx + i * 0.0152, 0.0200, 0.229 + 0.8 * zz, 0.0102, 0.0185, 0.0170), 0.0055]);
+    LEGS['hk' + s].push([ellipsoid(hx + i * 0.0144, 0.0195, -0.262 + 0.8 * zz, 0.0098, 0.0175, 0.0165), 0.0055]);
   }
 }
 export const headM = (x, y, z) => headField((x - HO[0]) / EU, (y - HO[1]) / EU, (z - HO[2]) / EU) * EU;
@@ -55,13 +55,13 @@ export function trunkSdf(x, y, z) { // everything but the head
   return smin(d, evalGroup(G.neck, x, y, z), 0.11);
 }
 export function bodySdf(x, y, z) {
-  if (z > 0.430) return headM(x, y, z);
-  const d = trunkSdf(x, y, z); return y < 0.33 || z < 0.06 ? d : smin(d, headM(x, y, z), 0.046 - 0.042 * sstep(0.27, 0.40, z)); // the chin stays free, the skull melts into the neck
+  if (z > HO[2] + 0.022) return headM(x, y, z);
+  const d = trunkSdf(x, y, z); return y < 0.33 || z < 0.06 ? d : smin(d, headM(x, y, z), 0.046 - 0.042 * sstep(HO[2] - 0.138, HO[2] - 0.008, z)); // the chin stays free, the skull melts into the neck
 }
 
 /* ------------------------------------------------------------- meshing -- */
 // Different parts need different detail: about 6 mm on the back, 1 mm around the eyes.
-const collarSide = (y, z) => (y - 0.452) * 0.738 + (z - 0.182) * 0.674; // the coarse/fine seam lies under the collar
+const collarSide = (y, z) => (y - 0.480) * 0.738 + (z - 0.224) * 0.674; // the coarse/fine seam lies under the collar
 const toE = (x, y, z) => [Math.abs(x) / EU, (y - HO[1]) / EU, (z - HO[2]) / EU];
 const boxes = { // in eye units, grown by e
   eye: (x, y, z, e) => Math.abs(x - 0.365) < 0.285 + e && Math.abs(y + 0.055) < 0.275 + e && z > -0.27 - e && z < 0.33 + e,
@@ -70,8 +70,8 @@ const boxes = { // in eye units, grown by e
 };
 const m2e = (b) => b.map((v, i) => (i === 0 ? v * EU : HO[i] + v * EU)), side = (S, a, b) => (S > 0 ? [a, b] : [-b, -a]);
 export const PARTS = [
-  { name: 'body', min: [-0.21, -0.01, -0.50 - LO], max: [0.21, 0.64, 0.36], h: 0.0060, eps: 0.003, own: (x, y, z, e) => collarSide(y, z) < e * 0.004 },
-  { name: 'skull', min: [-0.21, 0.28, -0.03], max: [0.21, 0.76, 0.56], h: 0.0033, eps: 0.0022, own: (x, y, z, e) => { if (collarSide(y, z) < -e * 0.004) return false; const p = toE(x, y, z); return !boxes.eye(...p, -0.015 * e) && !boxes.ear(...p, -0.022 * e) && !boxes.muzzle(...p, -0.015 * e); } },
+  { name: 'body', min: [-0.21, -0.01, -0.50 - LO], max: [0.21, 0.68, 0.42], h: 0.0060, eps: 0.003, own: (x, y, z, e) => collarSide(y, z) < e * 0.004 },
+  { name: 'skull', min: [-0.21, 0.31, 0.02], max: [0.21, 0.80, 0.62], h: 0.0033, eps: 0.0022, own: (x, y, z, e) => { if (collarSide(y, z) < -e * 0.004) return false; const p = toE(x, y, z); return !boxes.eye(...p, -0.015 * e) && !boxes.ear(...p, -0.022 * e) && !boxes.muzzle(...p, -0.015 * e); } },
   { name: 'muzzle', min: m2e([-0.90, -1.13, -0.45]), max: m2e([0.90, -0.46, 0.82]), h: 0.0017, eps: 0.0009, own: (x, y, z, e) => { const p = toE(x, y, z); return boxes.muzzle(...p, 0.012 * e) && lipNearness(...p) > 0.055 - 0.014 * e; } },
   { name: 'lips', min: m2e([-0.62, -1.13, -0.45]), max: m2e([0.62, -0.56, 0.82]), h: 0.00098, eps: 0.0006, own: (x, y, z, e) => { const p = toE(x, y, z); return boxes.muzzle(...p, 0.012 * e) && p[0] < 0.58 && lipNearness(...p) < 0.055 + 0.008 * e; } },
   ...[1, -1].flatMap((S) => { const [a0, a1] = side(S, 0.22, 1.42), [b0, b1] = side(S, 0.05, 0.69), n = S > 0 ? 'L' : 'R'; return [

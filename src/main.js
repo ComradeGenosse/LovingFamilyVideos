@@ -51,9 +51,9 @@ export function renderAt(t) {
   dog.root.visible = !(i === 0 && t < 1.3);
   if (dog.root.visible) poseDog(dog, TL.pose(t));
   L.key.intensity = look.key; { const k = i === 2 ? (t - CUTS[2]) / (CUTS[3] - CUTS[2]) : 0; L.key.position.set(look.at[0] - 1.7 * k, look.at[1], z + look.at[2]); } // key swings round with the camera
-  L.key.target.position.set(0, 0.42, z); L.key.castShadow = look.key > 0; L.key.visible = look.key > 0;
+  L.key.target.position.set(0, 0.49 * DOG_SCALE, z); L.key.castShadow = look.key > 0; L.key.visible = look.key > 0;
   L.hemi.intensity = look.hemi; L.moon.intensity = look.moon || 0.38; L.moon.color.set(i ? '#8ea6e6' : '#b3b9da');
-  const near = i === 4 || i === 1; furPass.prepare(scene, cam, dog, { stride: i === 0 ? 12 : i === 4 ? draft : draft * 2, time: t, lag: follow(t), focusAt: near ? new THREE.Vector3(0, 0.46, 0.24).applyMatrix4(dog.root.matrixWorld) : null, focusR: near ? 0.42 : 0.62 });
+  const near = i === 4 || i === 1; furPass.prepare(scene, cam, dog, { stride: i === 0 ? 12 : i === 4 ? draft : draft * 2, time: t, lag: follow(t), focusAt: near ? new THREE.Vector3(0, 0.49, 0.28).applyMatrix4(dog.root.matrixWorld) : null, focusR: near ? 0.42 : 0.62 });
   renderer.setRenderTarget(post.target); renderer.clear(); renderer.render(scene, cam); furPass.render(cam, dog);
   post.render({ fur: furPass, focus: c.focus, blur: c.blur, near: cam.near, far: cam.far, exposure: look.exp, fade: TL.fade(t), seed: (Math.round(t * FPS) * 17.13) % 97 });
   current = t;

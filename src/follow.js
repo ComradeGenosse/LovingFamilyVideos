@@ -5,7 +5,7 @@ import { poseBones } from './pose.js';
 import { HO, EU } from './head.js';
 // parts of the coat (numbered as in coat.js): the bone they ride on, a point on it, how fast and how loosely they swing
 const PARTS = [
-  ['head', [0, 0.60, 0.42], 34, 0.42, 0.35], ['neck', [0.11, 0.49, 0.20], 15, 0.20, 1.0], ['neck', [-0.11, 0.49, 0.20], 14.2, 0.20, 1.0], ['chest', [0, 0.33, 0.26], 13.4, 0.18, 1.0],
+  ['head', [0, HO[1], HO[2] + 0.01], 34, 0.42, 0.35], ['neck', [0.11, 0.51, 0.24], 15, 0.20, 1.0], ['neck', [-0.11, 0.51, 0.24], 14.2, 0.20, 1.0], ['chest', [0, 0.33, 0.26], 13.4, 0.18, 1.0],
   ['spine', [0, 0.45, -0.08], 22, 0.32, 0.6], ['hips', [0, 0.30, -0.40], 14.6, 0.19, 1.1], ['chest', [0, 0.20, 0.0], 18, 0.28, 0.7], ['earTipL', [HO[0] + 0.12, HO[1] + 0.16, HO[2] - 0.12], 30, 0.35, 0.4],
 ];
 export function followThrough(dog, pose, seconds, hz = 120) {

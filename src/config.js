@@ -15,8 +15,8 @@ export const COAT = {
   white: '#efece8', ticking: '#b9ada0', skin: '#d8b0a6', noseBlack: '#141213', lip: '#1d1717',
   lidSkin: '#4d3d38', earSkin: '#e8c0b2', mouth: '#8e625f', tongue: '#d4918f', eyeWarm: '#2b150c',
 };
-export const DOG_SCALE = 0.86;
+export const DOG_SCALE = 0.66;             // makes her about 30 cm tall at the shoulder, like a real Pembroke; the house is in true metres
 export const FUR = { density: 420000, width: 0.00033 }; // strands per square metre on the body (the face gets several times more), half width of the longest hairs (m)
 
-// Metres added to her back between the ribs and the hips. 0 = the approved proportions. After a change: npm run build
-export const BODY = { longer: 0 };
+// Metres added to her back between the ribs and the hips, fitted to the standing photographs (measure/bodycam.py). 0 = the earlier, shorter build. After a change: npm run build
+export const BODY = { longer: 0.19 };

@@ -18,7 +18,7 @@ export function groups(x, y, z) {
   const d = { neck: evalGroup(G.neck, x, y, z) };
   if (y < 0.62) { d.torso = evalGroup(G.torso, x, y, z); d.tail = evalGroup(G.tail, x, y, z); }
   if (y < 0.44) for (const k in LEGS) d[k] = evalGroup(LEGS[k], x, y, z);
-  if (y > 0.34 && z > 0.08) { const [hx, hy, hz] = H.toEU(x, y, z), ax = Math.abs(hx); d.head = H.skullForm(ax, hy, hz) * EU; if (hy > -0.12 && hz < 0) d[hx > 0 ? 'earL' : 'earR'] = H.earSheet(ax, hy, hz) * EU; }
+  if (y > 0.36 && z > 0.12) { const [hx, hy, hz] = H.toEU(x, y, z), ax = Math.abs(hx); d.head = H.skullForm(ax, hy, hz) * EU; if (hy > -0.12 && hz < 0) d[hx > 0 ? 'earL' : 'earR'] = H.earSheet(ax, hy, hz) * EU; }
   return d;
 }
 export function soften(d, tau) { let m = 9, s = 0; const w = {}; for (const k in d) m = Math.min(m, d[k]); for (const k in d) { const v = Math.exp(-(d[k] - m) / tau); if (v > 0.004) { w[k] = v; s += v; } } for (const k in w) w[k] /= s; return w; }
@@ -65,8 +65,8 @@ const growth = (th, hz) => { const [a, b] = flow(th, hz), e = 0.012, p = H.loftP
 
 /* ------------------------------------------------------------ whole dog -- */
 const earGrad = (ax, y, z) => { const e = 0.004, a = H.earCoords(ax + e, y, z), b = H.earCoords(ax - e, y, z), c = H.earCoords(ax, y + e, z), d = H.earCoords(ax, y - e, z), f = H.earCoords(ax, y, z + e), g = H.earCoords(ax, y, z - e), G3 = (i) => { const v = [a[i] - b[i], c[i] - d[i], f[i] - g[i]], l = Math.hypot(...v) || 1; return v.map((q) => q / l); }; return { s: G3(0), v: G3(1), rim: G3(3) }; };
-export const NECK = { A: [0, 0.400, 0.110], B: [0, 0.556, 0.262] };
-export const alongNeck = (y, z) => ((y - 0.400) * 0.156 + (z - 0.110) * 0.152) / (0.156 ** 2 + 0.152 ** 2);
+export const NECK = { A: [0, 0.400, 0.110], B: [0, H.HO[1] - 0.044, H.HO[2] - 0.146] };
+export const alongNeck = (y, z) => { const b = NECK.B[1] - NECK.A[1], c = NECK.B[2] - NECK.A[2]; return ((y - NECK.A[1]) * b + (z - NECK.A[2]) * c) / (b * b + c * c); };
 
 // returns tan and white hair colours, the share of white hairs, fur length/density/lift and the comb direction
 export function coat(x, y, z, n) {
@@ -80,17 +80,17 @@ export function coat(x, y, z, n) {
   /* body: red-tan back, light band behind the shoulder, cream trousers, white underneath */
   const jb = 0.006 * n1 + 0.003 * n2, top = sstep(0.385, 0.455, y + jb), withers = Math.exp(-(((z - 0.040) / 0.075) ** 2)) * sstep(0.375, 0.475, y + jb), spine = top * sstep(-0.36, -0.20, z) * sstep(0.12, 0.04, z), low = sstep(0.345, 0.235, y + jb), rear = sstep(-0.315, -0.395, z + jb);
   let body = lerp3(C.orange, C.redLight, clamp(0.26 + 0.34 * low + 0.10 * n1)); body = lerp3(body, C.redDeep, clamp(0.17 * withers + 0.14 * spine * (1 + 0.6 * n1) + 0.10 * nz(x, y * 1.6 + 0.3 * z, z * 0.45, 95)));
-  body = lerp3(body, C.cream, 0.36 * Math.exp(-(((z - (0.020 - (0.45 - y) * 0.20) + jb) / 0.022) ** 2)) * sstep(0.27, 0.33, y) * sstep(0.455, 0.42, y)); body = lerp3(body, C.cream, clamp(0.22 * low * sstep(0.27, 0.215, y) + 0.80 * rear * sstep(0.41, 0.34, y)));
+  body = lerp3(body, C.cream, 0.30 * Math.exp(-(((z - (0.045 - (0.45 - y) * 0.26) + 0.6 * jb) / 0.013) ** 2)) * sstep(0.27, 0.34, y) * sstep(0.450, 0.40, y)); body = lerp3(body, C.cream, clamp(0.22 * low * sstep(0.27, 0.215, y) + 0.80 * rear * sstep(0.41, 0.34, y)));
   // on her left the white collar reaches back to the middle of the shoulder; on the right the tan comes forward over it
-  const side = sstep(-0.075, 0.075, x), edge = mix(0.165 - 0.05 * sstep(0.40, 0.47, y), 0.084 - 0.012 * sstep(0.38, 0.46, y) + 0.020 * sstep(0.29, 0.20, y), side), wBody = Math.max(sstep(0.212, 0.188, y + j * 1.3), sstep(edge - 0.012, edge + 0.016, z + j * 1.5 + 0.05 * Math.max(0, 0.05 - Math.abs(x))));
-  put(torso, body, C.white, wBody, mix(0.0195, 0.036, Math.max(sstep(0.16, 0.24, z), sstep(-0.33, -0.41, z))) + 0.006 * sstep(0.24, 0.18, y), 1.45, mix(0.32, 0.60, Math.max(sstep(0.10, 0.22, z), 0.7 * sstep(-0.33, -0.41, z))), z > 0.12 ? [x * 1.2, -1, -0.30] : [0, -0.45, -1]);
+  const side = sstep(-0.075, 0.075, x), edge = mix(0.222 - 0.115 * sstep(0.37, 0.47, y), 0.084 - 0.012 * sstep(0.38, 0.46, y) + 0.020 * sstep(0.29, 0.20, y), side), wBody = Math.max(sstep(0.176, 0.150, y + j * 1.3) * sstep(-0.02, 0.08, z), sstep(edge - 0.012, edge + 0.016, z + j * 1.5 + 0.05 * Math.max(0, 0.05 - Math.abs(x))));
+  put(torso, body, C.white, wBody, mix(0.0195, 0.036, Math.max(sstep(0.16, 0.24, z), sstep(-0.33, -0.41, z))) + 0.022 * sstep(0.235, 0.165, y) * sstep(0.10, 0.02, z), 1.45, mix(0.32, 0.60, Math.max(sstep(0.10, 0.22, z), 0.7 * sstep(-0.33, -0.41, z))), z > 0.12 ? [x * 1.2, -1, -0.30] : [0, -0.45 - 1.6 * sstep(0.24, 0.17, y), -1]);
   put(tail, lerp3(lerp3(C.redLight, C.cream, 0.35), lerp3(C.cream, C.white, 0.55), sstep(0.412, 0.378, y + j)), C.white, 0, 0.034, 1.3, 0.55, [0, -0.6, -1]);
   /* neck: a full white collar that starts right behind the cheeks and runs onto the shoulders */
   const back = sstep(0.05, 0.75, n[1] * 0.70 - n[2] * 0.72);
-  { const e2 = mix(edge, 0.115, back); put(neck, lerp3(C.red, C.redDeep, 0.2), C.white, sstep(e2 - 0.012, e2 + 0.016, z + j * 1.5), mix(0.041, 0.027, back), mix(3.0, 3.6, back), mix(0.62, 0.25, back), [x * 1.5, -0.85, -0.42]); }
+  { const e2 = mix(edge, 0.075, back); put(neck, lerp3(C.red, C.redDeep, 0.2), C.white, sstep(e2 - 0.012, e2 + 0.016, z + j * 1.5), mix(0.041, 0.027, back), mix(3.0, 3.6, back), mix(0.62, 0.25, back), [x * 1.5, -0.85, -0.42]); }
   /* legs */
-  { const wf = Math.max(sstep(0.245, 0.215, y + j * 1.2), wBody), sl = [0, -1, -0.12]; put(front, body, C.white, wf, mix(0.009, 0.026, sstep(0.10, 0.25, y)), 1.2, 0.5, sl); put(paw, body, C.white, 1, 0.0062, 2.2, 0.35, [0, -0.35, 0.8]);
-    put(thigh, lerp3(lerp3(body, C.redLight, 0.40), C.cream, 0.40 * sstep(0.22, 0.12, y + j)), C.white, 0, mix(0.0175, 0.036, sstep(-0.29, -0.37, z)), 1.4, mix(0.34, 0.55, sstep(-0.29, -0.37, z)), [0, -0.9, -0.5]); put(shin, lerp3(C.redLight, C.cream, 0.3), C.white, sstep(0.128, 0.098, y + j), 0.014, 1.2, 0.45, [0, -1, -0.12]); put(foot, C.redLight, C.white, 1, 0.0062, 2.2, 0.35, [0, -0.35, 0.8]); }
+  { const wf = Math.max(sstep(mix(0.185, 0.235, side), mix(0.155, 0.205, side), y + j * 1.2), wBody), sl = [0, -1, -0.12]; put(front, body, C.white, wf, mix(0.009, 0.026, sstep(0.10, 0.25, y)), 1.2, 0.5, sl); put(paw, body, C.white, 1, 0.0062, 2.2, 0.35, [0, -0.35, 0.8]);
+    put(thigh, lerp3(lerp3(body, C.redLight, 0.40), C.cream, 0.40 * sstep(0.22, 0.12, y + j)), C.white, 0, mix(0.0175, 0.050, sstep(-0.29, -0.36, z)), 1.4, mix(0.34, 0.50, sstep(-0.29, -0.37, z)), [0, -0.9 - 0.8 * sstep(-0.30, -0.36, z), -0.5]); put(shin, lerp3(C.redLight, C.cream, 0.3), C.white, sstep(0.096, 0.070, y + j), mix(0.0060, 0.0170, sstep(0.078, 0.150, y)), 1.5, 0.34, [0, -1, -0.22]); put(foot, lerp3(C.redLight, C.cream, 0.3), C.white, sstep(0.096, 0.070, y + j), 0.0060, 2.4, 0.30, [0, -0.35, 0.8]); }
 
   /* head */
   if (head > 0) {

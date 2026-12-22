@@ -8,7 +8,7 @@ export function kf(keys, t) { if (t <= keys[0][0]) return keys[0][1]; for (let i
 const pulse = (t, c, w) => { const x = Math.abs(t - c) / w; return x >= 1 ? 0 : 1 - ease(x); };
 
 /* ---------------- gait: a bouncy trot-walk locked to the music ---------------- */
-const RAMP = 0.42, STRIDE = 0.205, DUTY = 0.56, CAD = BPM / 60, T0 = beat(11);
+const RAMP = 0.42, STRIDE = 0.262, DUTY = 0.56, CAD = BPM / 60, T0 = beat(11);
 export const SPEED = (CAD * STRIDE * DOG_SCALE) / DUTY;                      // chosen so planted paws do not slide
 const ramp = (t) => { const a = T0 - RAMP / 2, b = WALK.stop; const up = clamp((t - a) / RAMP), dn = clamp((b + 0.5 - t) / 0.5); return Math.min(ease(up), ease(dn)); };
 const N = 2400, DT = DURATION / N, travel = new Float64Array(N + 1); for (let i = 1; i <= N; i++) travel[i] = travel[i - 1] + ramp((i - 0.5) * DT) * DT;
@@ -107,13 +107,13 @@ const CK = DOG_SCALE / 0.98, v3 = (a, b, u) => a.map((x, i) => mix(x, b[i], u));
 export function camera(t) {
   const i = shotAt(t), u = (t - CUTS[i]) / (CUTS[i + 1] - CUTS[i]), z = dogZ(t), e = ease(u), so = u * u * (3 - 2 * u); let c;
   if (i === 0) c = { pos: v3([-1.9, 1.65, 12.0], [-0.75, 1.15, 7.4], mix(u, so, 0.7)), at: v3([-1.9, 3.45, 0], [-0.25, 1.75, 0], mix(u, so, 0.7)), fov: 40, blur: 0, focus: 12 };
-  else if (i === 1) c = { pos: v3([0.62, 0.20, 2.0], [0.30, 0.50, 1.95], so), at: v3([0.02, 0.30, -0.9], [0.0, 0.50, -0.55], so), fov: 31, blur: 0.8 };
-  else if (i === 2) { const a = mix(0.55, -0.42, mix(u, so, 0.6)), r = mix(1.95, 1.72, u); c = { pos: [Math.sin(a) * r, mix(0.36, 0.56, so), z + 0.2 + Math.cos(a) * r], at: [0, mix(0.47, 0.52, u), z + 0.10], fov: 33, blur: 1 }; }
-  else if (i === 3) { const a = mix(1.32, 1.02, so), r = 2.35; c = { pos: [Math.sin(a) * r, mix(0.28, 0.36, u), z + Math.cos(a) * r + 0.05], at: [0, 0.45, z + 0.06], fov: 29, blur: 1 }; }
-  else c = { pos: v3([0.72, 0.64, z + 2.85], [0.18, 0.78, z + 1.74], kf([[C[4], 0], [13.9, 1]], t)), at: v3([0, 0.50, z + 0.15], [0.0, 0.600, z + 0.33], kf([[C[4], 0], [13.6, 1]], t)), fov: 21, blur: 1.25 };
+  else if (i === 1) c = { pos: v3([0.62, 0.20, 2.05], [0.30, 0.52, 2.05], so), at: v3([0.02, 0.32, -0.9], [0.0, 0.53, -0.55], so), fov: 31, blur: 0.8 };
+  else if (i === 2) { const a = mix(0.55, -0.42, mix(u, so, 0.6)), r = mix(1.95, 1.72, u); c = { pos: [Math.sin(a) * r, mix(0.36, 0.56, so), z + 0.2 + Math.cos(a) * r], at: [0, mix(0.49, 0.54, u), z + 0.10], fov: 33, blur: 1 }; }
+  else if (i === 3) { const a = mix(1.32, 1.02, so), r = 2.62; c = { pos: [Math.sin(a) * r, mix(0.28, 0.36, u), z + Math.cos(a) * r + 0.02], at: [0, 0.44, z - 0.02], fov: 29, blur: 1 }; }
+  else c = { pos: v3([0.72, 0.66, z + 2.95], [0.18, 0.80, z + 1.86], kf([[C[4], 0], [13.9, 1]], t)), at: v3([0, 0.52, z + 0.15], [0.0, 0.632, z + 0.38], kf([[C[4], 0], [13.6, 1]], t)), fov: 21, blur: 1.25 };
   if (i > 0) { const zc = i === 1 ? WALK.fromZ : z, f = (p) => [p[0] * CK, p[1] * CK, zc + (p[2] - zc) * CK]; c.pos = f(c.pos); c.at = f(c.at); } // framing scales with the dog
-  if (i > 0) c.focus = Math.hypot(c.pos[0], c.pos[1] - 0.60 * CK, c.pos[2] - (z + 0.42 * CK)); // on the eyes
-  if (i === 3) c.focus = 2.25 * CK;
+  if (i > 0) c.focus = Math.hypot(c.pos[0], c.pos[1] - 0.64 * CK, c.pos[2] - (z + 0.48 * CK)); // on the eyes
+  if (i === 3) c.focus = 2.50 * CK;
   const n = (k) => Math.sin(t * 1.7 + k) * 0.5 + Math.sin(t * 2.9 + k * 2.1) * 0.3; const h = i === 0 ? 0.006 : 0.0035; c.pos = [c.pos[0] + n(0) * h, c.pos[1] + n(2) * h, c.pos[2]];
   return c;
 }
