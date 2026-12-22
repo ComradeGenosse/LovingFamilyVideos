@@ -14,6 +14,8 @@ for k in range(400):
     v=D*sg[...,None]*conf[...,None]; s=np.stack([wrap(v[...,i],1.5+3*(k<150)) for i in (0,1)],-1)+pr*.10; n=np.sign((D*s).sum(-1)); n[n==0]=1; ch=(n!=sg).sum(); sg=n
     if ch==0 and k>150: break
 V=D*sg[...,None]*conf[...,None]*1.0+pr*(1-conf[...,None]); V=np.stack([wrap(V[...,i],1.6) for i in (0,1)],-1); V/=np.linalg.norm(V,axis=-1,keepdims=True)+1e-6
+# both sides grow alike: combine what was measured on her left and right, each side counting by how clear its photographs were
+cw=np.maximum(wrap(conf,3.0),.04)[...,None]; mir=V[:,::-1]*np.array([-1,1],np.float32); mw=cw[:,::-1]; both=(V*cw+mir*mw)/(cw+mw); V=V*.25+both*.75; V=np.stack([wrap(V[...,i],1.2) for i in (0,1)],-1); V/=np.linalg.norm(V,axis=-1,keepdims=True)+1e-6
 c=S['cams']['grass']; im=cv2.imread(U+F['grass']); o=cv2.resize(im[0:540,160:700],(1300,1300),interpolation=cv2.INTER_CUBIC); W3=eT*V[...,:1]+eB*V[...,1:]; cam=-Ro.from_rotvec(c['rotvec']).inv().apply(c['t']); L=cam-P; L/=np.linalg.norm(L,axis=2,keepdims=True); nv=(N*L).sum(2); k=1300/540
 for j in range(4,NZ,5):
     for i in range(0,NT,4):

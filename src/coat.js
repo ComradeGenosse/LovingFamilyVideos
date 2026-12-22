@@ -32,7 +32,8 @@ function face(hx, hy, hz, n1, n2, E) { // E: place relative to the nearer eye
   t = lerp3(t, C.redDeep, 0.26 * sstep(0.25, 0.60, hy) * sstep(-0.35, -0.8, hz));                       // richer over the crown
   t = lerp3(t, C.redDeep, 0.10 * bump((ax - 0.78) / 0.13, (hy - 0.06) / 0.20) * sstep(-0.48, -0.70, hz) + 0.08 * bump((ax - 0.62) / 0.16, (hy - 0.26) / 0.16)); // and at the temples, below the ears
   t = lerp3(t, C.cream, 0.32 * sstep(-0.10, -0.65, hy) * sstep(0.25, -0.15, hz));                        // paler cheeks
-  t = lerp3(t, C.cream, 0.50 * pale(th, hz));
+  { // paler areas, measured on the photographs; toward the temples both sides are averaged and the borders kept soft, because room light had drawn edges there
+    const P = (a, b) => 0.5 * (pale(a, b) + pale(-a, b)), wide = (2 * P(th, hz) + P(th + 0.20, hz) + P(th - 0.20, hz) + P(th, hz + 0.12) + P(th, hz - 0.12) + P(th + 0.32, hz - 0.10) + P(th - 0.32, hz - 0.10) + P(th + 0.32, hz + 0.10) + P(th - 0.32, hz + 0.10)) / 10; t = lerp3(t, C.cream, 0.50 * mix(pale(th, hz), wide, mix(0.35, 1, sstep(0.34, 0.56, ax) * sstep(0.02, -0.28, hz)))); }
   // fine differences measured on the photographs: over the head, and close to each eye
   const near = E ? sstep(0.350, 0.225, Math.max(Math.abs(E.ex), Math.abs(E.ey))) * sstep(-0.10, 0.02, E.ez) : 0, side = sstep(0.55, 0.72, ax) * sstep(-0.25, -0.50, hz), q = tint(th, hz).map((v) => Math.max(mix(-1, -0.10, side), Math.min(v, mix(0.10, 0.30, sstep(-0.40, -0.10, hz))))), m = (q[0] + q[1] + q[2]) / 3, k = 0.75 * sstep(-1.05, -0.80, hz) * (1 - near); let d = q.map((v) => (m * 0.90 + (v - m) * 0.55) * k);
   if (near > 0) { const e = eyeTint(hx > 0 ? 'L' : 'R', E.ex, E.ey); if (e) { const l = (e[0] + e[1] + e[2]) / 3; d = d.map((v, i) => v + near * clamp(l * mix(mix(0.86, 0.50, sstep(-0.12, -0.20, E.ey)), 0.62, sstep(0.10, 0.15, E.ey)) + (e[i] - l) * 0.45, -1.7, 0.22)); } }
@@ -129,7 +130,7 @@ export function coat(x, y, z, n) {
   const long = sstep(0.012, 0.030, len), ruffy = clamp(neck + 0.5 * torso + tail), leg = clamp(front + paw + thigh + shin + foot);
   const region = ear > 0.5 ? 7 : neck > 0.45 || (head > 0.45 && len > 0.018) ? (x > 0 ? 1 : 2) : head > 0.45 ? 0 : z > 0.13 ? 3 : z < -0.22 ? 5 : y < 0.27 ? 6 : 4;
   return { tan: T, white: Wc, W: clamp(W), len, dens: bare ? 0 : dens, lift, comb, skin, lit, thin, calm: ear, soft: clamp(neck + 0.6 * torso),
-    wet, clump: mix(0.27, mix(0.56, 0.54, clamp(W)), sstep(0.010, 0.026, len)) * (1 - 0.55 * ear) + 0.25 * wispy, curl: 0.030 * ruffy + 0.018 * leg, occ: mix(0.19, 0.46, sstep(0.010, 0.026, len)) * (1 - 0.62 * ear) * (1 - 0.42 * clamp(W)) * (1 - 0.50 * root), fly: (0.012 - 0.004 * long + 0.05 * wispy) * (1 - 0.7 * ear), dark: (0.035 + 0.02 * head + 0.09 * torso) * (1 - W) + 0.55 * shade, gloss: mix(0.55, 0.42, clamp(W)) * (1 - 0.55 * ear), reg: region, flex: mix(0.25, 1, long), wide: 1, mixw: 0.70 };
+    wet, clump: mix(0.27, mix(0.56, 0.54, clamp(W)), sstep(0.010, 0.026, len)) * (1 - 0.55 * ear) + 0.25 * wispy, curl: 0.030 * ruffy + 0.018 * leg, occ: mix(0.18, 0.38, sstep(0.010, 0.026, len)) * (1 - 0.62 * ear) * (1 - 0.30 * clamp(W)) * (1 - 0.45 * root), fly: (0.012 - 0.004 * long + 0.05 * wispy) * (1 - 0.7 * ear), dark: (0.035 + 0.02 * head + 0.09 * torso) * (1 - W) + 0.55 * shade, gloss: mix(0.55, 0.42, clamp(W)) * (1 - 0.55 * ear), reg: region, flex: mix(0.25, 1, long), wide: 1, mixw: 0.70 };
 }
 
 /* ------------------------------------------------------- skin weights -- */
