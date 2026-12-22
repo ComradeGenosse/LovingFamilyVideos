@@ -79,7 +79,7 @@ export const skinLook = { uRim: { value: 0.0 }, uRimColor: { value: new THREE.Co
 // inside the mouth only lights that can be blocked by the lips count fully; the small lamps cast no shadows and would shine through the cheeks
 export const sheltered = (m, k = 0.10) => { const f = m.onBeforeCompile, id = `sheltered ${k} ${f || ''}`, at = 'getPointLightInfo( pointLight, geometryPosition, directLight );'; m.onBeforeCompile = (s, r) => { if (f) f.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace(at, `${at} directLight.color *= ${k.toFixed(3)};`)); }; m.customProgramCacheKey = () => id; return m; };
 export function skinMaterials() {
-  const dry = new THREE.MeshBasicMaterial({ vertexColors: true, shadowSide: THREE.FrontSide }), moist = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.60, specularIntensity: 0.45, clearcoat: 0.16, clearcoatRoughness: 0.34, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }); // dry skin arrives already lit (light_skin in fur.c)
+  const dry = new THREE.MeshBasicMaterial({ vertexColors: true, shadowSide: THREE.FrontSide }); dry.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = clamp(diffuseColor.rgb, 0.0, 2.0);'); }; const  moist = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.60, specularIntensity: 0.45, clearcoat: 0.16, clearcoatRoughness: 0.34, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }); // dry skin arrives already lit (light_skin in fur.c)
   moist.onBeforeCompile = (s) => { s.vertexShader = 'attribute vec3 aAlb;\n' + s.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n vColor = vec4(aAlb, 1.0);'); };
   return { dry, moist: sheltered(moist) };
 }
@@ -98,7 +98,7 @@ export class FurPass { // lays the drawn hair over what three.js rendered: rgb =
     const LIN = 'uniform float near,far; float lin(float d){ return near*far/(far-d*(far-near)); }\n';
     this.mz = mat(LIN + 'uniform highp sampler2D tD; void main(){ gl_FragColor=vec4(lin(texture2D(tD,v).x),0.,0.,1.); }', { tD: target.depthTexture, near: 0.1, far: 100 });
     const T = (f) => { const t = new THREE.DataTexture(new Float32Array(4), 1, 1, f, THREE.FloatType); t.needsUpdate = true; return t; }; this.tH = T(THREE.RGBAFormat); this.tZ = T(THREE.RedFormat);
-    this.mc = mat('uniform highp sampler2D tC,tZ,tH,tHZ; uniform float on; void main(){ vec4 c=texture2D(tC,v); float z=texture2D(tZ,v).x; if(on>.5){ vec4 h=texture2D(tH,v); float hz=texture2D(tHZ,v).x; c.rgb=c.rgb*(1.-h.a)+h.rgb; if(h.a>.3) z=min(z,hz); } gl_FragColor=vec4(c.rgb,z); }', { tC: target.texture, tZ: this.zt.texture, tH: this.tH, tHZ: this.tZ, on: 1 });
+    this.mc = mat('uniform highp sampler2D tC,tZ,tH,tHZ; uniform float on; void main(){ vec4 c=texture2D(tC,v); c.rgb=c.r+c.g+c.b<1e5? max(c.rgb,0.) : vec3(0.); float z=texture2D(tZ,v).x; if(on>.5){ vec4 h=texture2D(tH,v); float hz=texture2D(tHZ,v).x; c.rgb=c.rgb*(1.-h.a)+h.rgb; if(h.a>.3) z=min(z,hz); } gl_FragColor=vec4(c.rgb,z); }', { tC: target.texture, tZ: this.zt.texture, tH: this.tH, tHZ: this.tZ, on: 1 });
   }
   dispose() { for (const t of [this.zt, this.out, this.et, this.tH, this.tZ]) t.dispose(); }
   pass(m, rt) { this.quad.material = m; this.r.setRenderTarget(rt); this.r.render(this.sc, this.cam); }
