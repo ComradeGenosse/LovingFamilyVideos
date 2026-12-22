@@ -266,7 +266,11 @@ API int draw(const Strand *S, int K, const f32 *P, const f32 *N, f32 *key, u32 *
       // light bounces between pale hairs, which lifts the shadows inside white fur
       f32 mb = 1.f + 0.24f * lum * lum; col[j] = wasm_f32x4_make((r * C0 * mb + sr) * ipi, (g * C1 * mb + sg) * ipi, (b * C2 * mb + sb) * ipi, 1.f);
     }
-    for (int j = 0; j < m; j++) stroke(sp[j], sp[j + 1], col[j], col[j + 1]);
+    if (s->seg > 6) { // whiskers and other long single hairs: a smooth curve through the joints
+      for (int j = 0; j < m; j++) { const f32 *a = sp[j ? j - 1 : 0], *b = sp[j], *d = sp[j + 1], *e = sp[j + 2 <= m ? j + 2 : m]; f32 A[5], B[5]; v128_t ca = col[j]; for (int q = 0; q < 5; q++) A[q] = b[q];
+        for (int i = 1; i <= 4; i++) { f32 t = i * 0.25f, t2 = t * t, t3 = t2 * t; for (int q = 0; q < 5; q++) B[q] = q < 2 ? 0.5f * (2.f * b[q] + (d[q] - a[q]) * t + (2.f * a[q] - 5.f * b[q] + 4.f * d[q] - e[q]) * t2 + (3.f * (b[q] - d[q]) + e[q] - a[q]) * t3) : mix(b[q], d[q], t);
+          v128_t cb = wasm_f32x4_add(wasm_f32x4_mul(col[j], wasm_f32x4_splat(1.f - t)), wasm_f32x4_mul(col[j + 1], wasm_f32x4_splat(t))); stroke(A, B, ca, cb); for (int q = 0; q < 5; q++) A[q] = B[q]; ca = cb; } }
+    } else for (int j = 0; j < m; j++) stroke(sp[j], sp[j + 1], col[j], col[j + 1]);
   }
   return n;
 }

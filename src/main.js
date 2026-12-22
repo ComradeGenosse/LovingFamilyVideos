@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import './shadows.js';
 import { buildDog } from './dog.js';
 import { FurPass, furLook } from './fur.js';
 import { followThrough } from './follow.js';
@@ -53,8 +54,8 @@ export function renderAt(t) {
   L.key.target.position.set(0, 0.42, z); L.key.castShadow = look.key > 0; L.key.visible = look.key > 0;
   L.hemi.intensity = look.hemi; L.moon.intensity = look.moon || 0.38; L.moon.color.set(i ? '#8ea6e6' : '#b3b9da');
   const near = i === 4 || i === 1; furPass.prepare(scene, cam, dog, { stride: i === 0 ? 12 : i === 4 ? draft : draft * 2, time: t, lag: follow(t), focusAt: near ? new THREE.Vector3(0, 0.46, 0.24).applyMatrix4(dog.root.matrixWorld) : null, focusR: near ? 0.42 : 0.62 });
-  renderer.setRenderTarget(post.target); renderer.clear(); renderer.render(scene, cam); const lit = furPass.render(cam, dog);
-  post.render({ source: lit.texture, focus: c.focus, blur: c.blur, near: cam.near, far: cam.far, exposure: look.exp, fade: TL.fade(t), seed: (Math.round(t * FPS) * 17.13) % 97 });
+  renderer.setRenderTarget(post.target); renderer.clear(); renderer.render(scene, cam); furPass.render(cam, dog);
+  post.render({ fur: furPass, focus: c.focus, blur: c.blur, near: cam.near, far: cam.far, exposure: look.exp, fade: TL.fade(t), seed: (Math.round(t * FPS) * 17.13) % 97 });
   current = t;
 }
 window.renderFrame = (f) => { renderAt(f / FPS); return renderer.domElement.toDataURL('image/jpeg', 0.96); };

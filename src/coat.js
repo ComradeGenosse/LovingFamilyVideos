@@ -98,7 +98,7 @@ export function coat(x, y, z, n) {
     }
     if (hy < -0.44 && hz > -0.72) {
       const m = H.mouthField(ax, hy, hz), form = H.headForm(ax, hy, hz), inside = m < 0.014 && form < -0.020;
-      if (inside) { bare = 1; wet = 1; const back = sstep(0.05, -0.45, hz), deep = sstep(-0.028, -0.075, form + 0.012 * n2); skin = lerp3([0.0130, 0.0095, 0.0100], [0.088, 0.031, 0.031], deep * (0.75 + 0.25 * n1)).map((v) => v * mix(1, 0.22, back)); } // black at the lips, mauve-pink further in, dark at the back
+      if (inside) { bare = 1; wet = 1; const back = sstep(0.05, -0.45, hz), deep = sstep(-0.028, -0.075, form + 0.012 * n2); skin = lerp3([0.0130, 0.0095, 0.0100], lerp3([0.100, 0.026, 0.037], [0.030, 0.014, 0.019], sstep(0.10, 0.55, n1 + 0.4 * n2)), deep).map((v) => v * mix(1, 0.20, back)); } // black at the lips, mauve-pink further in, dark at the back
       else if (hz > H.CORNER[2] - 0.05) { // pigmented lips: a thin dark edge above, a broader one below, with short dark hairs mixed into the fur beside it
         const up = s > -0.01, fr = sstep(0.36, 0.58, hz) * sstep(0.26, 0.14, ax), near = sstep(0.10, 0.0, Math.abs(hz - H.CORNER[2])), side = sstep(0.13, 0.24, ax) * (1 - near), wd = (up ? 0.0085 + 0.008 * near : mix(0.012, 0.028, fr)) * (1 - 0.45 * side), g = m + 0.0045 * n2 + 0.0030 * n1, lp = sstep(wd + 0.004, wd - 0.004, g), haze = sstep(wd + (up ? mix(0.026, 0.060, fr) : 0.026), wd, g + 0.012 * n2);
         for (let i = 0; i < 3; i++) { T[i] = mix(T[i], C.lip[i] + 0.012, 0.34 * haze * head); Wc[i] = mix(Wc[i], C.smoke[i] * 0.55, (up ? 0.42 * fr + 0.16 : 0.24) * haze * head); }

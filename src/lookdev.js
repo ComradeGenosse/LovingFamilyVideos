@@ -1,5 +1,6 @@
 // Character viewer: Prana alone in plain, colourless studio light (open lookdev.html)
 import * as THREE from 'three';
+import './shadows.js';
 import { buildDog } from './dog.js';
 import { poseDog } from './pose.js';
 import { makeEnv } from './env.js';

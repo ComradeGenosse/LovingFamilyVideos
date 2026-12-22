@@ -74,10 +74,12 @@ export function longHairs(sf, L) {
 
 /* ------------------------------------------------------ skin materials -- */
 export const skinLook = { uRim: { value: 0.0 }, uRimColor: { value: new THREE.Color(1.0, 0.72, 0.42) } };
+// inside the mouth only lights that can be blocked by the lips count fully; the small lamps cast no shadows and would shine through the cheeks
+export const sheltered = (m, k = 0.10) => { const f = m.onBeforeCompile, id = `sheltered ${k} ${f || ''}`, at = 'getPointLightInfo( pointLight, geometryPosition, directLight );'; m.onBeforeCompile = (s, r) => { if (f) f.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace(at, `${at} directLight.color *= ${k.toFixed(3)};`)); }; m.customProgramCacheKey = () => id; return m; };
 export function skinMaterials() {
   const dry = new THREE.MeshBasicMaterial({ vertexColors: true, shadowSide: THREE.FrontSide }), moist = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.60, specularIntensity: 0.45, clearcoat: 0.16, clearcoatRoughness: 0.34, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }); // dry skin arrives already lit (light_skin in fur.c)
   moist.onBeforeCompile = (s) => { s.vertexShader = 'attribute vec3 aAlb;\n' + s.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n vColor = vec4(aAlb, 1.0);'); };
-  return { dry, moist };
+  return { dry, moist: sheltered(moist) };
 }
 
 /* -------------------------------------------------- drawing the strands -- */

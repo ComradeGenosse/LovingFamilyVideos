@@ -118,9 +118,10 @@ const outerForm = (ax, y, z) => { const w = jawWeight(ax, y, z); if (w < 1e-4) r
 const lipGap = (ax, y, z) => { const U = share(z), up = unturn(y, z, 0.5 * U, ax), lo = unturn(y, z, 1 - 0.5 * U, ax); return [up, lo]; }; // height above the upper lip edge, above the lower lip edge
 export const lipNearness = (ax, y, z) => { const [up, lo] = lipGap(ax, y, z); return Math.hypot(up < 0 && lo > 0 ? 0 : Math.min(Math.abs(up), Math.abs(lo)), Math.max(0, CORNER[2] - z)); }; // 0 between the lips
 export function mouthField(ax, y, z) { // negative in the gap between the lips and in the mouth itself
-  if (z < -0.70 || y > -0.44 || y < -1.10) return 9; const [up, lo] = lipGap(ax, y, z), g = Math.max(up, -lo) + 0.004, e = CORNER[2] - z, gap = e > -0.02 ? Math.hypot(Math.max(0, g + 0.012), Math.max(0, e + 0.012)) - 0.012 : g;
-  const [b, c] = turnJaw(y, z, -JAW_OPEN), dd = up > -0.02 ? formClosed(ax, y, z) : formLower(ax, b, c), w = 0.072, roof = up - 0.135 + 1.5 * ax * ax, floor = -lo - 0.120 + 0.9 * ax * ax;
-  return Math.min(gap, smax(smax(smax(dd + w, roof, 0.06), floor, 0.06), -0.52 - z, 0.10));
+  if (z < -0.70 || y > -0.44 || y < -1.10) return 9; const [up, lo] = lipGap(ax, y, z), g = Math.max(up, -lo) + 0.004, [b, c] = turnJaw(y, z, -JAW_OPEN), k = sstep(0.030, -0.075, up), dd = k <= 0 ? formClosed(ax, y, z) : k >= 1 ? formLower(ax, b, c) : mix(formClosed(ax, y, z), formLower(ax, b, c), k);
+  const e = CORNER[2] - z - 1.35 * clamp(-dd - 0.006, 0, 0.09), gap = e > -0.02 ? Math.hypot(Math.max(0, g + 0.012), Math.max(0, e + 0.012)) - 0.012 : g; // the slit runs further back the deeper it goes, so the corner of the mouth is a thin fold
+  const w = 0.072, roof = up - 0.135 + 1.5 * ax * ax, floor = -lo - 0.120 + 0.9 * ax * ax;
+  return smin(gap, smax(smax(smax(dd + w, roof, 0.06), floor, 0.06), -0.52 - z, 0.10), 0.030); // the lips round over on the inside
 }
 // moves a point of the closed mouth inward until it lies at least m below the skin (keeps gums and teeth behind the lips)
 export function tuck(lower, x, y, z, m) { const f = lower ? formLower : formClosed; let ax = Math.abs(x); for (let k = 0; k < 6; k++) { const d = f(ax, y, z); if (d < -m) break; const e = 0.004, gx = f(ax + e, y, z) - f(Math.abs(ax - e), y, z), gz = f(ax, y, z + e) - f(ax, y, z - e), l = Math.hypot(gx, gz) || 1; ax = Math.max(0, ax - (gx / l) * (d + m) * 0.8); z -= (gz / l) * (d + m) * 0.8; } return [x < 0 ? -ax : ax, z]; }
@@ -137,7 +138,7 @@ export const LID_LINE = [[0.0993, -0.0208], [0.0928, 0.0246], [0.0714, 0.0605], 
 export const lidMargin = (ex, ey) => mix(mix(0.0135, 0.0070, sstep(-0.055, 0.045, ey)), 0.0095, sstep(-0.085, -0.135, ex)); // the lower lid shows a moist edge, the upper one a thin dark one
 export const openingField = outlineField(LID_LINE, -0.34, 0.34, -0.30, 0.30, 130);
 const lidTop = pchip([-0.1295, -0.1258, -0.1155, -0.1081, -0.1052, -0.0866, -0.0511, -0.0072, 0.0361, 0.0714, 0.0928, 0.0993], [-0.0728, -0.0605, -0.0416, -0.0113, 0.035, 0.0709, 0.0914, 0.0931, 0.085, 0.0605, 0.0246, -0.0208]), lidLow = pchip([-0.1295, -0.123, -0.1072, -0.0811, -0.0439, -0.003, 0.0379, 0.0705, 0.0909, 0.0993], [-0.0728, -0.0813, -0.0822, -0.085, -0.0907, -0.0926, -0.085, -0.0671, -0.0454, -0.0208]);
-export const LID = { top: lidTop, low: lidLow, meet: (ex) => mix(lidLow(ex), lidTop(ex), 0.22) }; // closed lids meet low, as in the sleeping photo
+export const LID = { top: lidTop, low: lidLow, meet: (ex) => mix(lidLow(ex), lidTop(ex), 0.17) }; // closed lids meet low, as in the sleeping photo
 
 // folds and hollows around the eye, traced on the photographs (eye-local coordinates): the pouch below it, the crease
 // running back from the outer corner, the knot of the brow over the inner corner, and the fine creases of the lids
@@ -214,13 +215,16 @@ export function headField(x, y, z) {
 }
 // eyelids: how far (radians, around the eye's own axis) each point of skin turns to shut the eye; + = upper lid, - = lower lid
 const LX = [LID_LINE.reduce((m, p) => Math.min(m, p[0]), 9), LID_LINE.reduce((m, p) => Math.max(m, p[0]), -9)];
-const lidTurnAt = (() => { // turn needed at every place along the lids, tabulated
-  const N = 160, U = new Float32Array(N + 1), D = new Float32Array(N + 1), R = EYE.r + 0.012; for (let i = 0; i <= N; i++) { const X = mix(LX[0], LX[1], i / N), el = (h) => Math.atan2(h, Math.sqrt(Math.max(0.0022, R * R - X * X - h * h))), m = el(LID.meet(X)); U[i] = el(lidTop(X)) - m; D[i] = m - el(lidLow(X)); }
-  const at = (T, x) => { const u = ((x - LX[0]) / (LX[1] - LX[0])) * N; if (u <= 0 || u >= N) return 0; const i = u | 0; return mix(T[i], T[i + 1], u - i); };
-  return (upper, x, spread) => { const T = upper ? U : D; let s = 0; for (let k = -4; k <= 4; k++) s += at(T, x + (k / 4) * spread) * (5 - Math.abs(k)); return s / 25; }; // away from the lid edge neighbouring skin moves together, so it folds softly
+const lidRing = (() => { // points spaced evenly around the opening, each with the turn it needs to reach the line where the closed lids meet
+  const P = smoothLoop(LID_LINE, 14, true), n = P.length, L = [0]; for (let i = 0; i < n; i++) { const q = P[(i + 1) % n]; L.push(L[i] + Math.hypot(q[0] - P[i][0], q[1] - P[i][1])); }
+  const K = 260, len = L[n], X = new Float32Array(K), Y = new Float32Array(K), T = new Float32Array(K), R = EYE.r + 0.012; let j = 0;
+  for (let i = 0; i < K; i++) { const l = (i / K) * len; while (L[j + 1] < l) j++; const t = (l - L[j]) / (L[j + 1] - L[j] || 1), a = P[j % n], b = P[(j + 1) % n], x = mix(a[0], b[0], t), y = mix(a[1], b[1], t), el = (h) => Math.atan2(h, Math.sqrt(Math.max(0.0022, R * R - x * x - h * h))); X[i] = x; Y[i] = y; T[i] = el(y) - el(LID.meet(clamp(x, LX[0], LX[1]))); }
+  return { K, step: len / K, X, Y, T };
 })();
 export function lidAngle(ax, y, z) {
   if (z < -0.30 || Math.abs(y) > 0.36 || ax > 0.72 || ax < 0.05) return 0; const [ex, ey, ez] = eyeLocal(ax, y, z); if (ez < -0.03 || Math.hypot(ex, ey, ez) > 0.32) return 0; const op = Math.max(0, openingField(ex, ey)); if (op > 0.17) return 0;
-  const w = sstep(0.17, 0.0, op), X = clamp(ex, LX[0], LX[1]), up = ey > LID.meet(X); return (up ? 1 : -1) * lidTurnAt(up, ex, 0.004 + 0.95 * op) * w;
+  const { K, step, X, Y, T } = lidRing; let at = 0, best = 9; for (let i = 0; i < K; i++) { const d = (X[i] - ex) ** 2 + (Y[i] - ey) ** 2; if (d < best) { best = d; at = i; } }
+  const n = Math.max(1, Math.round((0.006 + 1.05 * op) / step)); let v = 0, w = 0; for (let k = -n; k <= n; k++) { const q = 1 - Math.abs(k) / (n + 1); v += T[(at + k + K * 2) % K] * q; w += q; } // away from the edge neighbouring skin moves together, so it folds softly
+  return (v / w) * sstep(0.17, 0.0, op);
 }
 export const eyeBall = (ax, y, z) => { const [ex, ey, ez] = eyeLocal(ax, y, z); return [ex, ey, ez, Math.hypot(ex, ey, ez) - EYE.r]; };
