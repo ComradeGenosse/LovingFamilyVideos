@@ -33,7 +33,7 @@ const EYE_FRAG = `
   // white of the eye: creamy grey, pinker and darker toward the corners, with a few fine vessels
   float eVein = smoothstep(0.80, 0.97, 1.0 - abs(eNoise(vec2(atan(eP.y, eP.x) * 7.0 + 2.0 * eNoise(eP.xy * 14.0), eR * 9.0)) * 2.0 - 1.0)) * smoothstep(0.80, 0.98, eR);
   vec3 eWhite = mix(vec3(0.260, 0.215, 0.215), vec3(0.120, 0.070, 0.070), smoothstep(0.84, 1.0, eR)); eWhite = mix(eWhite, vec3(0.26, 0.070, 0.060), 0.40 * eVein);
-  float eIn = smoothstep(LIMBUS + 0.030, LIMBUS - 0.035, eR) * step(0.0, eP.z); diffuseColor.rgb = mix(eWhite * 0.62, eIris * 0.66, eIn);
+  float eIn = smoothstep(LIMBUS + 0.030, LIMBUS - 0.035, eR) * step(0.0, eP.z); diffuseColor.rgb = mix(eWhite * 0.62, eIris * 1.15, eIn);
   diffuseColor.rgb *= mix(1.0, 0.28, smoothstep(0.075, 0.0, abs(eR - LIMBUS)));
 `;
 export function makeEyes(attach) {

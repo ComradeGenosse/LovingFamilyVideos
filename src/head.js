@@ -90,7 +90,7 @@ const relief = (ax, y, z) =>
 // the rest pose turns the jaw back up by JAW_OPEN and the lips meet.
 export const CORNER = [0.396, -0.744, -0.075], TMJ = [0, -0.300, -0.740], JAW_OPEN = 0.060;
 // height of the closed lips along the muzzle: low at the front, lifting into a small natural smile
-const lipLine = pchip([-0.22, -0.085, 0.00, 0.10, 0.22, 0.36, 0.50, 0.62, 0.76], [-0.690, -0.730, -0.768, -0.810, -0.848, -0.872, -0.874, -0.856, -0.842]);
+const lipLine = pchip([-0.22, -0.085, 0.00, 0.10, 0.22, 0.36, 0.50, 0.62, 0.76], [-0.690, -0.728, -0.764, -0.802, -0.836, -0.858, -0.864, -0.852, -0.840]);
 export const lipY = (z, ax = 0) => lipLine(z) + (z > 0.25 ? sstep(0.25, 0.50, z) * (0.011 * Math.exp(-((ax / 0.04) ** 2)) * sstep(0.52, 0.64, z) + 0.034 * sstep(0.07, 0.27, ax)) : 0); // seen from the front the line dips under the nose and lifts toward both sides
 export const turnJaw = (y, z, a) => { const dy = y - TMJ[1], dz = z - TMJ[2], c = Math.cos(a), s = Math.sin(a); return [TMJ[1] + dy * c - dz * s, TMJ[2] + dy * s + dz * c]; };
 // How much a point of the sculpt follows the jaw. In front of the corner the lips part cleanly; toward the corner both lips
@@ -102,11 +102,12 @@ export function jawWeight(ax, y, z) {
   if (q <= 0) { const U = share(z), up = unturn(y, z, 0.5 * U, ax), lo = unturn(y, z, 1 - 0.5 * U, ax); return up + lo > 0 ? U * band(Math.max(0, up), 0.10) : (1 - U * (1 - band(Math.min(0, lo), 0.10))) * mix(1, fade, sstep(-1.05, -1.14, y)); }
   const mid = lipY(CORNER[2], ax) - 0.5 * JAW_OPEN * (CORNER[2] - TMJ[2]) + 0.42 * q, bw = 0.10 + 0.55 * q; return band(y - mid, bw) * fade;
 }
-const chinCap = ellipsoid(0, -0.900, 0.060, 0.44, 0.420, 0.598), throat = cone([0, -0.960, -0.120], [0, -1.150, -0.440], 0.120, 0.190);
+const chinCap = ellipsoid(0, -0.900, 0.060, 0.44, 0.420, 0.632), throat = cone([0, -0.960, -0.120], [0, -1.150, -0.440], 0.120, 0.190);
+const slim = pchip([0.0, 0.10, 0.20, 0.30, 0.45, 0.60, 0.70], [0, 0.09, 0.27, 0.42, 0.38, 0.20, 0.10]); // how much narrower the lower jaw is than the upper lips: from behind the canines it is a slender U (smiling photograph)
 const formClosed = (ax, y, z) => { // everything but the openings, mouth shut
-  const nar = z > -0.05 && y < -0.70 ? 1 + sstep(-0.012, -0.085, y - lipY(z, ax)) * (0.130 * sstep(-0.05, 0.25, z) + 0.220 * sstep(0.28, 0.56, z)) : 1; // the lower jaw is narrower than the upper lips
+  const nar = z > 0.0 && y < -0.70 ? 1 + slim(z) * (z > 0.42 ? mix(sstep(0.012, -0.034, y - lipY(z, ax)), sstep(-0.012, -0.085, y - lipY(z, ax)), sstep(0.42, 0.56, z)) : sstep(0.012, -0.034, y - lipY(z, ax))) : 1; // the lower jaw is narrower than the upper lips
   let d = LOFT(ax * nar, y, z) + coatDepth(ax, y, z) - relief(ax, y, z); if (z < -0.95) d = smax(d, -1.44 - z, 0.45); // rounded back of the skull
-  if (z > 0.35) { const cap = ellipsoid(0, -0.655, 0.300, 0.62, 0.62, 0.450)(ax, y, z); d = smax(d, cap, 0.10); }
+  if (z > 0.35) { const cap = ellipsoid(0, -0.640, 0.300, 0.62, 0.50, 0.452)(ax, y, z); d = smax(d, cap, 0.10); }
   if (z > -0.18 && y < -0.60) { // the upper lip hangs a little over the lower one, both with a soft rounded edge
     const s = y - lipY(z, ax), k = sstep(-0.12, 0.05, z); d += k * (0.007 * sstep(0.012, -0.020, s) * sstep(-0.22, -0.05, s) - 0.012 * Math.exp(-(((s - 0.040) / 0.040) ** 2)) - 0.010 * Math.exp(-(((s + 0.045) / 0.026) ** 2)) + 0.008 * Math.exp(-(((s + 0.100) / 0.030) ** 2)));
   }

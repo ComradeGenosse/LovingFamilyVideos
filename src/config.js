@@ -13,7 +13,7 @@ export const WALK = { start: 4.95, stop: 11.55, fromZ: -1.0 };
 export const COAT = {
   red: '#c18a5b', redDeep: '#99623b', redLight: '#d6ab7e', cream: '#e8d3b5', smoke: '#8d7c6e', orange: '#c98f64', sand: '#cfa98a', pink: '#dfbdb4', earOut: '#d3925e', earIn: '#d99c69',
   white: '#efece8', ticking: '#b9ada0', skin: '#d8b0a6', noseBlack: '#141213', lip: '#1d1717',
-  lidSkin: '#4d3d38', earSkin: '#e8c0b2', mouth: '#8e625f', tongue: '#d4918f', eyeWarm: '#2b150c',
+  lidSkin: '#4d3d38', earSkin: '#e8c0b2', mouth: '#8e625f', tongue: '#bd8283', eyeWarm: '#2b150c',
 };
 export const DOG_SCALE = 0.66;             // makes her about 30 cm tall at the shoulder, like a real Pembroke; the house is in true metres
 export const FUR = { density: 420000, width: 0.00033 }; // strands per square metre on the body (the face gets several times more), half width of the longest hairs (m)
