@@ -11,7 +11,7 @@ export const NEUTRAL = {
   earL: 0, earR: 0, earTipL: 0, earTipR: 0, earOutL: 0, earOutR: 0, earYawL: 0, earYawR: 0, shift: 0, tongue: 0, tongueSway: 0, tail: 0, tagX: 0, tagZ: 0,
   feet: null, // {FL,FR,HL,HR}: [dx, dy, dz, pawPitch] offsets from the rest stance
 };
-export const LID_REST = [0.10, 0.16]; // how far her lids sit over the eyes when she is at ease: upper, lower
+export const LID_REST = [0.19, 0.18]; // how far her lids sit over the eyes when she is at ease: upper, lower
 const M = new THREE.Matrix4(), T = new THREE.Vector3();
 const ang = (y, z) => Math.atan2(z, -y);
 
