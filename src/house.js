@@ -2,6 +2,7 @@
 // garage door, z=0 is the plane of the garage doors, +z runs down the driveway.
 import * as THREE from 'three';
 import { rng, noise3, clamp, mix, sstep } from './sdf.js';
+import { grounded } from './ambient.js';
 
 const R = rng(2024), col = (h) => new THREE.Color(h);
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...o });
@@ -176,7 +177,7 @@ export function buildHouse() {
   for (const x of [-1.62, 4.88]) { globe(x, 1.93, 0.24, 0.062, 1.1); box(0.13, 0.26, 0.035, x, 2.0, 0.09, dark); box(0.025, 0.025, 0.16, x, 2.14, 0.17, dark); const c = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.09, 24), dark); c.position.set(x, 2.08, 0.24); H.add(c); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.035, 0.03, 20), dark); b.position.set(x, 1.84, 0.24); H.add(b); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.785; box(0.008, 0.22, 0.008, x + Math.cos(a) * 0.075, 1.95, 0.24 + Math.sin(a) * 0.075, dark); } }
 
   /* ----------------------------------------------------------- grounds -- */
-  const conc = grain(std('#8b857b', { roughness: 0.88 }), 1.6, 0.16), slab = (xa, xb, za, zb, y = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(xb - xa, 0.12, zb - za, 1, 1, 1), conc); m.position.set((xa + xb) / 2, y - 0.06, (za + zb) / 2); m.receiveShadow = true; H.add(m); };
+  const conc = grounded(grain(std('#8b857b', { roughness: 0.88 }), 1.6, 0.16)), slab = (xa, xb, za, zb, y = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(xb - xa, 0.12, zb - za, 1, 1, 1), conc); m.position.set((xa + xb) / 2, y - 0.06, (za + zb) / 2); m.receiveShadow = true; H.add(m); };
   // driveway cast in slabs with real expansion joints
   const jx = [-1.95, 1.6, 5.35], jz = [0.0, 2.9, 5.9, 8.9, 11.9, 14.9]; for (let i = 0; i < 2; i++) for (let k = 0; k < 5; k++) slab(jx[i] + 0.006, jx[i + 1] - 0.006, jz[k] + 0.006, jz[k + 1] - 0.006); box(7.4, 0.1, 15, 1.7, -0.065, 7.4, std('#2e2b28')); slab(GX[0], GX[1], -5.7, -0.004, 0.0);
   slab(-9.5, -2.0, 1.55, 2.45); slab(-7.95, -6.9, 1.1, 1.55);

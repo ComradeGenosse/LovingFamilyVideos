@@ -7,6 +7,7 @@ import { buildHouse } from './house.js';
 import { makePost } from './post.js';
 import { poseDog } from './pose.js';
 import { makeEnv } from './env.js';
+import { Ambient, blend, clearGround } from './ambient.js';
 import * as TL from './timeline.js';
 import { WIDTH, HEIGHT, FPS, DURATION, DOG_SCALE, SHOTS, CUTS } from './config.js';
 
@@ -41,19 +42,28 @@ const LOOK = {
 };
 const post = makePost(renderer, W, H);
 dog.setEnv(makeEnv(renderer, 'night'), 1);
+L.key.userData.soft = 0.60; L.key.userData.n = 4; for (const k of ['room', 'sconceA', 'sconceB', 'porch']) Object.assign(L[k].userData, { soft: 0.05, n: 1 });
 const furPass = Object.assign(new FurPass(renderer, W, H, post.target), { edges: true }), follow = followThrough(dog, TL.pose, DURATION); furLook.wind = [0.8, 0.4, 0.8];
+
+const ambient = new Ambient(renderer, scene), seen = {};
+// how the lamps stand at time t of shot i
+function lights(i, t, z) {
+  const look = LOOK[SHOTS[i]]; L.key.intensity = look.key; { const k = i === 2 ? (t - CUTS[2]) / (CUTS[3] - CUTS[2]) : 0; L.key.position.set(look.at[0] - 1.7 * k, look.at[1], z + look.at[2]); } // key swings round with the camera
+  L.key.target.position.set(0, 0.49 * DOG_SCALE, z); L.key.castShadow = look.key > 0; L.key.visible = look.key > 0; L.hemi.intensity = look.hemi; L.moon.intensity = look.moon || 0.38; L.moon.color.set(i ? '#8ea6e6' : '#b3b9da'); house.door(TL.doorOpen(t), TL.doorShake(t)); return look;
+}
+// light from the set itself, looked at from her place twice a second and blended in between
+function around(i, t) {
+  const step = 0.5, u = (t - CUTS[i]) / step, k = Math.floor(u), at = (q) => { const key = `${i}:${q}`; if (!seen[key]) { const tq = Math.min(CUTS[i + 1] - 1e-3, CUTS[i] + q * step), z = TL.dogZ(tq), v = dog.root.visible; lights(i, tq, z); dog.root.visible = false; clearGround(); seen[key] = ambient.look([0, 0.42 * DOG_SCALE, z + 0.1]); dog.root.visible = v; } return seen[key]; };
+  return blend(at(k), at(k + 1), u - k);
+}
 
 let current = -1, draft = +(Q.get('draft') || 1); // draft: draw only every n-th hair (while playing live)
 export function renderAt(t) {
-  const i = TL.shotAt(t), look = LOOK[SHOTS[i]], c = TL.camera(t), z = TL.dogZ(t);
+  const i = TL.shotAt(t), c = TL.camera(t), z = TL.dogZ(t);
   cam.position.set(...c.pos); cam.fov = c.fov; cam.lookAt(...c.at); cam.updateProjectionMatrix();
-  house.door(TL.doorOpen(t), TL.doorShake(t));
-  dog.root.visible = !(i === 0 && t < 1.3);
+  dog.root.visible = !(i === 0 && t < 1.3); const dome = dog.root.visible && i ? around(i, t) : null, look = lights(i, t, z); clearGround();
   if (dog.root.visible) poseDog(dog, TL.pose(t));
-  L.key.intensity = look.key; { const k = i === 2 ? (t - CUTS[2]) / (CUTS[3] - CUTS[2]) : 0; L.key.position.set(look.at[0] - 1.7 * k, look.at[1], z + look.at[2]); } // key swings round with the camera
-  L.key.target.position.set(0, 0.49 * DOG_SCALE, z); L.key.castShadow = look.key > 0; L.key.visible = look.key > 0;
-  L.hemi.intensity = look.hemi; L.moon.intensity = look.moon || 0.38; L.moon.color.set(i ? '#8ea6e6' : '#b3b9da');
-  const near = i === 4 || i === 1; furPass.prepare(scene, cam, dog, { stride: i === 0 ? 12 : i === 4 ? draft : draft * 2, time: t, lag: follow(t), focusAt: near ? new THREE.Vector3(0, 0.49, 0.28).applyMatrix4(dog.root.matrixWorld) : null, focusR: near ? 0.42 : 0.62 });
+  const near = i === 4 || i === 1; furPass.prepare(scene, cam, dog, { stride: i === 0 ? 12 : i === 4 ? draft : draft * 2, time: t, lag: follow(t), focusAt: near ? new THREE.Vector3(0, 0.49, 0.28).applyMatrix4(dog.root.matrixWorld) : null, focusR: near ? 0.42 : 0.62, dome });
   renderer.setRenderTarget(post.target); renderer.clear(); renderer.render(scene, cam); furPass.render(cam, dog);
   post.render({ fur: furPass, focus: c.focus, blur: c.blur, near: cam.near, far: cam.far, exposure: look.exp, fade: TL.fade(t), seed: (Math.round(t * FPS) * 17.13) % 97 });
   current = t;

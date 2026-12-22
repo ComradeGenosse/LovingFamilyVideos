@@ -6,6 +6,7 @@ import { weights } from './coat.js';
 import { lidAngle, jawWeight, toEU, hp, EU, EYE, EYE_AXES, TMJ } from './head.js';
 import { bodySdf } from './body.js';
 import { FUR } from './config.js';
+import { shadeGround } from './ambient.js';
 
 const E = { ...new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob(WASM), (c) => c.charCodeAt(0))), {}).exports }; if (typeof window !== 'undefined') { window.furE = E; window.furWrap = (w) => { for (const k of ['curves', 'deep_body', 'deep_hair', 'floor_light', 'light_skin', 'draw', 'clear', 'finish', 'deform']) E[k] = w(k); }; } // furWrap: for timing
 const f32 = (p, n) => new Float32Array(E.memory.buffer, p, n), i32 = (p, n) => new Int32Array(E.memory.buffer, p, n), u32 = (p, n) => new Uint32Array(E.memory.buffer, p, n), u8 = (p, n) => new Uint8Array(E.memory.buffer, p, n);
@@ -18,7 +19,7 @@ export class Surface {
   // skin parts from the sculpt, with what grows on them (dress.js)
   addSkin(parts) {
     const cat = (T, k, off) => { const o = new T(parts.reduce((s, p) => s + p[k].length, 0)); let n = 0, v = 0; for (const p of parts) { if (off) for (let i = 0; i < p[k].length; i++) o[n + i] = p[k][i] + v; else o.set(p[k], n); n += p[k].length; v += p.position.length / 3; } return o; };
-    this.coatF = cat(Float32Array, 'F'); this.own = cat(Uint8Array, 'own'); this.wetV = cat(Float32Array, 'wet'); this.thinV = cat(Float32Array, 'thin'); const col = cat(Float32Array, 'color'); this.albedo = col;
+    this.trunk = parts[0].index.length / 3; this.coatF = cat(Float32Array, 'F'); this.own = cat(Uint8Array, 'own'); this.wetV = cat(Float32Array, 'wet'); this.thinV = cat(Float32Array, 'thin'); const col = cat(Float32Array, 'color'); this.albedo = col;
     return this.add({ name: 'skin', position: cat(Float32Array, 'position'), normal: cat(Float32Array, 'normal'), index: cat(Uint32Array, 'index', true), color: col.slice(), extra: { aAlb: [col, 3] }, si: cat(Uint8Array, 'si'), sw: cat(Float32Array, 'sw'), jaws: cat(Float32Array, 'jaw'), lids: cat(Float32Array, 'lid') });
   }
   // any other piece; bone: follows that bone only, jaw / lid: constant or function of the point (defaults follow the skin)
@@ -104,7 +105,7 @@ export class FurPass { // lays the drawn hair over what three.js rendered: rgb =
   // before three.js renders: work out how light reaches the coat and shines through the ears.
   // dome: soft light from all round, [{ d: direction it comes from, c: colour x solid angle }] (ambient.js); every direction casts its own shadows.
   // A lamp with userData.soft = radius in metres is treated as a glowing disc of that size.
-  prepare(scene, cam, dog, { stride = 1, time = 0, lag = null, deepRes = 1536, softRes = 640, focusAt = null, focusR = 0.62, dome = null } = {}) {
+  prepare(scene, cam, dog, { stride = 1, time = 0, lag = null, deepRes = 1536, softRes = 560, focusAt = null, focusR = 0.62, dome = null } = {}) {
     const { W, H } = this, S = dog && dog.surface; this.on = !!(S && dog.root.visible && S.K); if (!this.on) return; scene.updateMatrixWorld(); cam.updateMatrixWorld();
     if (W * H > pool.n) Object.assign(pool, { n: W * H, fb: E.alloc(W * H * 16), fz: E.alloc(W * H * 4), f0: E.alloc(W * H * 4), sz: E.alloc(W * H * 4) }); if (S.nv > pool.nv) Object.assign(pool, { nv: S.nv, tmp: E.alloc(S.nv * 12) });
     const sc = dog.root.scale.x, c = focusAt || new THREE.Vector3(0, 0.36, 0).applyMatrix4(dog.root.matrixWorld), R = focusR * sc, sky = new THREE.Color(0, 0, 0), gnd = new THREE.Color(0, 0, 0), a = new THREE.Vector3(), b = new THREE.Vector3(), lights = [], maps = [], soft = (d, r) => maps.push({ d, soft: r }) - 1;
@@ -118,12 +119,12 @@ export class FurPass { // lays the drawn hair over what three.js rendered: rgb =
     });
     if (dome) for (const { d, c: q } of dome) { const e = new THREE.Vector3(...d); lights.push([0, 0, 0, 0, ...d, ...q, 0, 0, 0, 0, soft(e, 0.022 * sc), 0.30]); }
     // reserve first: growing the memory would detach every view of it
-    maps.forEach((m, i) => { const res = m.soft ? softRes : deepRes, o = pool.deep[i]; if (!o || o.res < res) pool.deep[i] = { res, at: E.alloc(E.deep_bytes(res)) }; m.res = res; }); const every = stride * (S.K > 7e5 ? 3 : 1), need = Math.ceil(S.K / every) * 84 + S.n1 * 64; if (need > pool.curves) { pool.curves = need; pool.cv = E.alloc(need); } if (!pool.floor) { pool.floor = E.alloc(FLOOR * FLOOR * 4); pool.floorT = E.alloc(FLOOR * FLOOR * 4); }
+    maps.forEach((m, i) => { const res = m.soft ? softRes : deepRes, o = pool.deep[i]; if (!o || o.res < res) pool.deep[i] = { res, at: E.alloc(E.deep_bytes(res)) }; m.res = res; }); const every = stride * (S.K > 7e5 ? 3 : 1), need = Math.ceil(S.K / every) * 84 + S.n1 * 64; if (need > pool.curves) { pool.curves = need; pool.cv = E.alloc(need); } if (!pool.floor) { pool.floor = E.alloc(FLOOR * FLOOR * 4); pool.floorT = E.alloc(FLOOR * FLOOR * 8); pool.floor2 = E.alloc(FLOOR * FLOOR * 8); }
     const f = f32(E.frame(), E.frame_size() >> 2), fi = i32(E.frame(), E.frame_size() >> 2), vp = new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), cp = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld);
     f.set(vp.elements, 0); f.set([cp.x, cp.y, cp.z, cam.projectionMatrix.elements[5] * H * 0.5], 16); fi[20] = W; fi[21] = H; f[22] = cam.near; f[23] = sc; f32(E.lights(), 48 * 16).set(lights.slice(0, 48).flat());
     f.set([sky.r, sky.g, sky.b, 0, gnd.r, gnd.g, gnd.b, 0, 0, 1, 0, 0, 0, 0, 0, 0], 24); fi[40] = Math.min(48, lights.length); fi[41] = stride; f[42] = Math.sqrt(stride); f[43] = time; f.fill(0, 44, 428); if (lag) f.set(lag, 44); f.set(furLook.wind, 428); f[431] = furLook.gloss; f[432] = furLook.through; f[433] = 17 / sc; f[434] = 0.0012 * sc; f[435] = 0.0009 * sc;
     const fs = 2.1 * sc, g0 = dog.root.position; fi[436] = 0; fi[437] = FLOOR; f.set([g0.x - fs / 2, g0.z - fs / 2 - 0.05 * sc, fs, g0.y], 438); f.set(furLook.pass, 442);
-    const nc = E.curves(S.S, S.K, S.p.pos, S.p.nor, every, pool.cv); maps.forEach((m, i) => this.deep(i, m, c, R, S, nc)); this.floor = dome ? { size: fs, x: f[438], z: f[439], n: FLOOR, at: pool.floor } : null; if (dome) { E.floor_light(pool.floor, pool.floorT); fi[436] = pool.floor; }
+    const nc = E.curves(S.S, S.K, S.p.pos, S.p.nor, every, pool.cv); maps.forEach((m, i) => this.deep(i, m, c, R, S, nc)); if (dome) { E.floor_light(pool.floor, pool.floor2, pool.floorT); fi[436] = pool.floor; shadeGround(f32(pool.floor2, FLOOR * FLOOR * 2), FLOOR, f[438], f[439], fs); }
     const g = S.gl, at = S.pieces[0].mesh.geometry.attributes.color; E.light_skin(g.n, g.alb, g.thin, S.p.pos, S.p.nor, g.out); at.array.set(f32(g.out, g.n * 3)); at.needsUpdate = true;
   }
   // how much of every pixel the collar, tag, nose, claws and eyes fill; post.js uses it to draw their outlines smoothly against the coat
@@ -144,6 +145,6 @@ export class FurPass { // lays the drawn hair over what three.js rendered: rgb =
     const m = pool, t = Math.abs(d.y) > 0.95 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0), D = E.deep(i), q = f32(D, 24), qi = i32(D, 24); let ax, mm, X, Y, Z, Wr;
     if (soft || l.isDirectionalLight) { ax = d.clone().negate(); const u = t.clone().cross(ax).normalize(), v = ax.clone().cross(u), k = res / (2 * R); X = [u.x * k, u.y * k, u.z * k, -u.dot(c) * k + res / 2]; Y = [v.x * k, v.y * k, v.z * k, -v.dot(c) * k + res / 2]; Wr = [0, 0, 0, 1]; Z = [ax.x, ax.y, ax.z, -ax.dot(c) + 4 * R]; mm = 1 / k; }
     else { ax = c.clone().sub(p); const dist = ax.length(); ax.normalize(); const u = t.clone().cross(ax).normalize(), v = ax.clone().cross(u), k = (res / 2) / Math.tan(Math.asin(Math.min(0.95, R / dist))), row = (e) => { const w = e.clone().multiplyScalar(k).addScaledVector(ax, res / 2); return [w.x, w.y, w.z, -w.dot(p)]; }; X = row(u); Y = row(v); Wr = Z = [ax.x, ax.y, ax.z, -ax.dot(p)]; mm = dist / k; }
-    q.set([...X, ...Y, ...Wr, ...Z], 0); qi[16] = res; const n = res * res, b = m.deep[i].at; qi[17] = b; qi[18] = b + n * 4; qi[19] = b + n * 8; q[20] = mm; q[21] = soft; E.deep_body(i, S.p.pos, S.nv, S.p.tri, S.pieces[0].tn, m.tmp); E.deep_hair(i, m.cv, nc, soft ? 2 : 1);
+    q.set([...X, ...Y, ...Wr, ...Z], 0); qi[16] = res; const n = res * res, b = m.deep[i].at; qi[17] = b; qi[18] = b + n * 4; qi[19] = b + n * 8; q[20] = mm; q[21] = soft; E.deep_body(i, S.p.pos, soft ? S.pieces[0].n : S.nv, S.p.tri, soft ? S.trunk : S.pieces[0].tn, m.tmp); E.deep_hair(i, m.cv, nc, soft ? 4 : 1);
   }
 }
