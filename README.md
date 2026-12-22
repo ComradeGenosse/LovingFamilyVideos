@@ -14,6 +14,7 @@ Open `index.html` in Chrome (double-click works). While it plays, her fur is dra
 | what each expression does to her face (grin, brows, cheeks, lips, nostrils) | `src/face.js` |
 | head shape, ears, eyelids, mouth (measured from her photos) | `src/head.js` |
 | neck, chest, body, legs | `src/body.js` |
+| the length of her back (0 = approved proportions, 0.12 = closer to her photos) | `BODY.longer` in `src/config.js` |
 | what grows where: fur length, direction, colour | `src/coat.js` |
 | face markings, fur direction and fine colours, read off the photos | `src/markings.js`, `src/detail.js` (made by `measure/`) |
 | how strands are shaped, shaded and shadowed | `native/fur.c` (then `npm run native`) |
@@ -33,6 +34,7 @@ Needs Node 20+, FFmpeg, and Python 3 with numpy and scipy (Python is for the mus
     npm run build                      # after any change in src/ (re-sculpts Prana if her shape changed)
     npm run native                     # only after a change in native/fur.c; needs clang and lld
     npm run preview -- 0,90,240,420    # still frames into frames/
+    node scripts/views.mjs             # Prana alone from the directions of the newer photos, into frames/
     npm run render                     # the whole film -> out/Prana_Steps_Out_1080p.mp4
     npm run render -- --frames 345-449 --name closeup    # only some frames, with their sound
     npm run render -- --minutes 9      # stop after nine minutes; run it again to carry on
