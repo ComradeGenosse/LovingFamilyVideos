@@ -4,14 +4,14 @@ import { clamp, mix } from './sdf.js';
 import { coat, weights, lerp3 } from './coat.js';
 import { lidAngle, jawWeight, toEU } from './head.js';
 import { bodySdf } from './body.js';
-export const FN = 24; // numbers per point handed to the fur engine, see native/fur.c
+export const FN = 25; // numbers per point handed to the fur engine, see native/fur.c
 const occlusion = (p, n) => { let o = 0, w = 1; for (const d of [0.010, 0.024, 0.050, 0.090]) { o += w * clamp((d - bodySdf(p[0] + n[0] * d, p[1] + n[1] * d, p[2] + n[2] * d)) / d); w *= 0.72; } return clamp(1 - 0.42 * o, 0.22, 1); };
 export function dressPart({ position: P, normal: N, index: I }, own, NAMES, nearCollar) {
   const n = P.length / 3, F = new Float32Array(n * FN), color = new Float32Array(n * 3), wet = new Float32Array(n), thin = new Float32Array(n), si = new Uint8Array(n * 4), sw = new Float32Array(n * 4), jaw = new Float32Array(n), lid = new Float32Array(n), mine = new Uint8Array(I.length / 3);
   for (let i = 0; i < n; i++) {
     const p = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], nn = [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]], q = coat(...p, nn), ao = mix(occlusion(p, nn), 1, Math.min(0.85, 0.24 * q.soft + 0.16 * q.calm + 0.55 * q.lit)), base = q.skin || lerp3(q.tan, q.white, q.W), o = i * FN, h = toEU(...p), ax = Math.abs(h[0]);
-    for (let c = 0; c < 3; c++) { color[i * 3 + c] = base[c] * mix(ao, 1, 0.22) * (q.skin ? 1 : 0.80); F[o + c] = q.tan[c] * mix(ao, 1, 0.25); F[o + 3 + c] = q.white[c] * mix(ao, 1, 0.25); F[o + 10 + c] = q.comb[c]; }
-    F[o + 6] = q.W; F[o + 7] = q.len * nearCollar(p, nn); F[o + 8] = q.dens; F[o + 9] = q.lift; F[o + 13] = q.clump; F[o + 14] = q.curl; F[o + 15] = q.calm; F[o + 16] = q.occ; F[o + 17] = q.fly; F[o + 18] = q.dark; F[o + 19] = q.gloss; F[o + 20] = q.reg; F[o + 21] = q.flex; F[o + 22] = q.wide; F[o + 23] = q.mixw;
+    for (let c = 0; c < 3; c++) { color[i * 3 + c] = base[c] * mix(ao, 1, 0.22) * (q.skin ? 1 : 0.80); F[o + c] = q.tan[c] * mix(ao, 1, 0.80); F[o + 3 + c] = q.white[c] * mix(ao, 1, 0.80); F[o + 10 + c] = q.comb[c]; }
+    F[o + 6] = q.W; F[o + 7] = q.len * nearCollar(p, nn); F[o + 8] = q.dens; F[o + 9] = q.lift; F[o + 13] = q.clump; F[o + 14] = q.curl; F[o + 15] = q.calm; F[o + 16] = q.occ; F[o + 17] = q.fly; F[o + 18] = q.dark; F[o + 19] = q.gloss; F[o + 20] = q.reg; F[o + 21] = q.flex; F[o + 22] = q.wide; F[o + 23] = q.mixw; F[o + 24] = q.band || 0;
     wet[i] = q.wet || 0; thin[i] = q.thin || 0; jaw[i] = jawWeight(ax, h[1], h[2]); lid[i] = lidAngle(ax, h[1], h[2]); weights(...p, NAMES).forEach(([b, w], e) => { si[i * 4 + e] = b; sw[i * 4 + e] = w; });
   }
   for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3; mine[t / 3] = own((P[a] + P[b] + P[c]) / 3, (P[a + 1] + P[b + 1] + P[c + 1]) / 3, (P[a + 2] + P[b + 2] + P[c + 2]) / 3) ? 1 : 0; }

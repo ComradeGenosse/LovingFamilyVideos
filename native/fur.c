@@ -94,8 +94,8 @@ typedef struct {
 } Strand; // 88 bytes
 API u32 strand_size(void) { return sizeof(Strand); }
 
-// per-vertex coat description, 24 floats: tan3 white3 W len dens lift comb3 clump curl calm occ fly dark gloss reg flex wide mixw
-enum { F_TAN = 0, F_WHITE = 3, F_W = 6, F_LEN, F_DENS, F_LIFT, F_COMB, F_CLUMP = 13, F_CURL, F_CALM, F_OCC, F_FLY, F_DARK, F_GLOSS, F_REG, F_FLEX, F_WIDE, F_MIX, F_N };
+// per-vertex coat description, 25 floats: tan3 white3 W len dens lift comb3 clump curl calm occ fly dark gloss reg flex wide mixw band (band: dark roots and pale tips, as on her back)
+enum { F_TAN = 0, F_WHITE = 3, F_W = 6, F_LEN, F_DENS, F_LIFT, F_COMB, F_CLUMP = 13, F_CURL, F_CALM, F_OCC, F_FLY, F_DARK, F_GLOSS, F_REG, F_FLEX, F_WIDE, F_MIX, F_BAND, F_N };
 API u32 coat_floats(void) { return F_N; }
 API f32 grow_area(const f32 *P, const u32 *T, int nt, const u8 *own, const f32 *F, f32 *cdf) { double tot = 0; for (int t = 0; t < nt; t++) { if (own[t]) { u32 a = T[t * 3], b = T[t * 3 + 1], c = T[t * 3 + 2]; V3 p = ld(P, a), n = cross(sub(ld(P, b), p), sub(ld(P, c), p)); tot += 0.5 * sq(dot(n, n)) * mn(F[a * F_N + F_DENS], mn(F[b * F_N + F_DENS], F[c * F_N + F_DENS])); } cdf[t] = (f32)tot; } return (f32)tot; }
 
@@ -133,9 +133,9 @@ API int grow(const f32 *P, const f32 *N, const u32 *T, int nt, const f32 *F, con
     S.wa = f[F_CURL] * len * (0.5f + 0.7f * lr); S.wp = 6.283f * (lq + 0.12f * rnd());
     // colour: every hair is either tan or white near a marking, some fall in between; darker guard hairs and pale undercoat are mixed through
     f32 mixw = f[F_MIX] * ss(0.f, 0.09f, f[F_W]) * ss(1.f, 0.91f, f[F_W]), wq = f[F_W] + mixw * (rnd() - 0.5f) + 0.30f * mixw * noise(p.x * 160, p.y * 160, p.z * 160) + 0.16f * mixw * (lr - 0.5f), ww = ss(0.36f, 0.64f, wq); if (rnd() < 0.18f) ww = ss(0.05f, 0.95f, wq);
-    f32 tone = (1.f - 0.07f * (1 - 0.6f * calm) + 0.14f * (1 - 0.6f * calm) * rnd()) * mix(1.f, 0.90f + 0.20f * u01(hs(L1.id + 11)), 1 - 0.5f * calm) * (0.96f + 0.08f * sr), gu = rnd(), dark = f[F_DARK], cr[3], ct[3];
-    for (int k = 0; k < 3; k++) { f32 tn = f[F_TAN + k], wh = f[F_WHITE + k], rt = tn, tp = tn; static const f32 pale[3] = {0.90f, 0.74f, 0.56f}, deep[3] = {0.22f, 0.10f, 0.05f};
-      if (gu < 0.16f * (1.f - calm) * sat(1.f - 2.2f * dark + 0.22f)) { rt = mix(tn, pale[k], 0.30f); tp = mix(tn, pale[k], 0.28f); } else if (gu > 1.f - dark * (1.f - ww)) { rt = tn * 0.72f; tp = mix(tn, deep[k], 0.62f); } else { rt = tn * 0.90f; tp = mix(tn * 1.05f, pale[k], 0.10f); }
+    f32 bd = f[F_BAND] * (1.f - ww), lt = u01(hs(L1.id + 11)), tone = (1.f - 0.07f * (1 - 0.6f * calm) + 0.14f * (1 - 0.6f * calm) * rnd()) * mix(1.f, 0.90f + 0.20f * lt, 1 - 0.5f * calm) * mix(1.f, 0.78f + 0.44f * lt, bd * bd) * (0.96f + 0.08f * sr), gu = rnd(), dark = f[F_DARK], cr[3], ct[3];
+    for (int k = 0; k < 3; k++) { f32 tn = f[F_TAN + k], wh = f[F_WHITE + k], rt = tn, tp = tn; static const f32 pale[3] = {0.88f, 0.66f, 0.41f}, deep[3] = {0.22f, 0.10f, 0.05f};
+      if (gu < 0.16f * (1.f - calm) * sat(1.f - 2.2f * dark + 0.22f)) { rt = mix(tn, pale[k], 0.30f); tp = mix(tn, pale[k], 0.28f); } else if (gu > 1.f - dark * (1.f - ww)) { rt = tn * 0.72f; tp = mix(tn, deep[k], 0.62f); } else { rt = tn * mix(0.90f, 0.62f, bd); tp = mix(tn * 1.05f, pale[k], mix(0.08f, 0.50f * (0.55f + 0.60f * lt), bd)); }
       cr[k] = mix(rt, wh * 0.95f, ww) * tone; ct[k] = mix(tp, wh * 1.02f, ww) * mix(tone, 1.f, 0.5f * ww); }
     for (int k = 0; k < 3; k++) { S.root[k] = enc(cr[k]); S.tip[k] = enc(ct[k]); }
     S.root[3] = (u8)(255.f * (fly ? 0.62f : 0.94f)); S.tip[3] = (u8)(255.f * sat(f[F_GLOSS] * (0.7f + 0.6f * rnd())));

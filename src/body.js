@@ -25,9 +25,9 @@ export const G = {
   // short thick neck, as wide as the skull, set low between the shoulders
   neck: [
     [cone([0, 0.396, 0.112], [0, HO[1] - 0.058, HO[2] - 0.166], 0.127, 0.105), 0.08], ...two(0.036, HO[1] - 0.092, HO[2] - 0.192, 0.086, 0.084, 0.070, 0.06), [ellipsoid(0, 0.424, 0.236, 0.108, 0.104, 0.092), 0.10],
-    [ellipsoid(0, HO[1] - 0.146, HO[2] - 0.080, 0.086, 0.078, 0.096), 0.08],      // full under the chin: the ruff hides the throat
+    [ellipsoid(0, HO[1] - 0.150, HO[2] - 0.084, 0.058, 0.076, 0.094), 0.09],      // full under the chin: the ruff hides the throat
   ],
-  tail: [[ellipsoid(0, 0.362, -0.396, 0.026, 0.034, 0.030), 0.04]], // docked: hardly more than the start of a tail, under a tuft of hair
+  tail: [[ellipsoid(0, 0.366, -0.386, 0.022, 0.032, 0.024), 0.04]], // docked: hardly more than the start of a tail, under a tuft of hair
 };
 export const LEGS = {};
 for (const [s, S] of [['L', 1], ['R', -1]]) {
@@ -45,6 +45,9 @@ for (const [s, S] of [['L', 1], ['R', -1]]) {
   }
 }
 export const headM = (x, y, z) => headField((x - HO[0]) / EU, (y - HO[1]) / EU, (z - HO[2]) / EU) * EU;
+// the muscles and folds that show through a short coat: the groove behind the shoulder blade, the hollow in front of the thigh, the last ribs
+const line = (y, z, y0, z0, y1, z1, w) => { const a = y1 - y0, b = z1 - z0, t = Math.min(1, Math.max(0, ((y - y0) * a + (z - z0) * b) / (a * a + b * b))), q = Math.hypot(y - y0 - a * t, z - z0 - b * t) / w; return Math.exp(-q * q); };
+const folds = (ax, y, z) => { if (ax < 0.03 || y < 0.12 || y > 0.50) return 0; const k = sstep(0.03, 0.075, ax); return k * (-0.0075 * line(y, z, 0.425, 0.040, 0.235, 0.062, 0.017) + 0.0050 * line(y, z, 0.415, 0.090, 0.270, 0.110, 0.028) - 0.0085 * line(y, z, 0.350, -0.185, 0.190, -0.196, 0.022) + 0.0040 * line(y, z, 0.330, -0.140, 0.230, -0.120, 0.030)); };
 export function trunkSdf(x, y, z) { // everything but the head
   let d = 9; z = modelled(z);
   if (y < 0.62) d = smin(evalGroup(G.torso, x, y, z), evalGroup(G.tail, x, y, z), 0.04);
@@ -53,7 +56,7 @@ export function trunkSdf(x, y, z) { // everything but the head
     d = smin(d, smin(smin(evalGroup(LEGS['sh' + s], x, y, z), evalGroup(LEGS['el' + s], x, y, z), 0.03), evalGroup(LEGS['wr' + s], x, y, z), 0.025), 0.055);
     d = smin(d, smin(smin(evalGroup(LEGS['hp' + s], x, y, z), evalGroup(LEGS['kn' + s], x, y, z), 0.04), evalGroup(LEGS['hk' + s], x, y, z), 0.025), 0.045);
   }
-  return smin(d, evalGroup(G.neck, x, y, z), 0.11);
+  return smin(d, evalGroup(G.neck, x, y, z), 0.11) - folds(Math.abs(x), y, z);
 }
 export function bodySdf(x, y, z) {
   if (z > HO[2] + 0.022) return headM(x, y, z);
