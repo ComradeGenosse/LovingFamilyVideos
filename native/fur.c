@@ -204,7 +204,7 @@ IN f32 reach(const Deep *d, V3 p, f32 jx, f32 jy, f32 kap, f32 slack, f32 sleek)
   for (int k = 0; k < 4; k++) { int i = (int)(x + (ox[k] + jx * 0.6f) * rad), j = (int)(y + (oy[k] + jy * 0.6f) * rad); if (i < 0 || j < 0 || i >= R || j >= R) { lit += 1; continue; } lit += sat(1.f - (z - d->body[j * R + i] - slack) / (0.0030f * Fr.scale)); } lit *= 0.25f; if (lit <= 0.f) return 0.f;
   f32 tr = 0, sp = 1.1f + sleek * 0.0032f * Fr.scale / d->mm; for (int e = 0; e < 4; e++) { // average over a few neighbours, so light changes from lock to lock rather than from hair to hair
     int i = (int)(x + (ox[e] * 2.4f + jx) * sp), j = (int)(y + (oy[e] * 2.4f + jy) * sp); if (i < 0 || j < 0 || i >= R || j >= R) { tr += 1; continue; } int g = j * R + i; f32 dz = z - d->near[g]; if (dz <= 0) { tr += 1; continue; } const f32 *l = d->lay + g * NLAY; f32 od = 0, a = 0; for (int k = 0; k < NLAY; k++) { if (dz >= LAYER[k]) { od += l[k]; a = LAYER[k]; } else { od += l[k] * (dz - a) / (LAYER[k] - a); break; } } tr += exp_(-kap * od); }
-  return lit * mix(tr * 0.25f, 1.f, 0.55f * sleek);
+  return lit * mix(tr * 0.25f, 1.f, 0.64f * sleek);
 }
 
 /* ------------------------------------------------------------- drawing -- */
@@ -251,10 +251,10 @@ API int draw(const Strand *S, int K, const f32 *P, const f32 *N, f32 *key, u32 *
     // light it at each joint
     u32 h = hs(order[o] + 77u); f32 jx = u01(h) * 2.f - 1.f, jy = u01(hs(h)) * 2.f - 1.f; V3 V = norm(sub(cam, c.p[0])), Nn = c.N, Nl = norm(mad(mad(Nn, c.S, s->ns), c.T, s->nt)); f32 gl = s->tip[3] * 0.00392157f * Fr.gloss, oc = s->occ * 0.00392157f, cr[3], ct[3]; for (int e = 0; e < 3; e++) { f32 a = s->root[e] * 0.00392157f, b = s->tip[e] * 0.00392157f; cr[e] = a * a; ct[e] = b * b; }
     v128_t col[8]; f32 hh = 0.5f + 0.5f * dot(Nl, up);
-    f32 sleek = ss(0.0100f, 0.0170f, s->len); V3 Ld[16]; f32 Lr[16], Lm[16], Sh[3][3], Kp[3]; int nl = Fr.nl; f32 l0 = 0.4f * cr[0] + 0.5f * cr[1] + 0.1f * cr[2], l1 = 0.4f * ct[0] + 0.5f * ct[1] + 0.1f * ct[2], kf = s->reg == 7 ? 0.32f : 1.f; for (int e = 0; e < 3; e++) Kp[e] = mix(0.50f, 0.24f, sat(mix(l0, l1, e * 0.5f) * 1.4f)) * kf;
+    f32 sleek = mx(s->reg < 3 ? 0.50f : 0.f, ss(0.0100f, 0.0170f, s->len)); V3 Ld[16]; f32 Lr[16], Lm[16], Sh[3][3], Kp[3]; int nl = Fr.nl; f32 l0 = 0.4f * cr[0] + 0.5f * cr[1] + 0.1f * cr[2], l1 = 0.4f * ct[0] + 0.5f * ct[1] + 0.1f * ct[2], kf = s->reg == 7 ? 0.32f : 1.f; for (int e = 0; e < 3; e++) Kp[e] = mix(0.50f, 0.24f, sat(mix(l0, l1, e * 0.5f) * 1.4f)) * kf;
     for (int l = 0; l < nl; l++) { const Light *q = Li + l; Lr[l] = fall(q, c.p[0], &Ld[l]); Lm[l] = Lr[l] * mx(q->r, mx(q->g, q->b)); if (Lm[l] < 0.006f) { Lr[l] = 0; continue; } if (q->deep >= 0) for (int e = 0; e < 3; e++) Sh[(int)q->deep][e] = reach(&Dp[(int)q->deep], mad(c.p[e == 2 ? m : e ? (m + 1) / 2 : 0], Nn, 0.0015f * k), jx, jy, Kp[e], 0.0035f * k + c.L * 0.10f, sleek); }
     for (int j = 0; j <= m; j++) {
-      f32 u = (f32)j / m, open = mix(1.f - oc, 1.f, sat(1.15f * u * (2.f - u))), r = 0, g = 0, b = 0, sr = 0, sg = 0, sb = 0, C0 = mix(cr[0], ct[0], u), C1 = mix(cr[1], ct[1], u), C2 = mix(cr[2], ct[2], u); V3 t = c.t[j]; { f32 M1 = 1.f / mx(0.02f, mx(C0, mx(C1, C2))), z = 0.40f * (1.f - open); C0 *= mix(1.f, C0 * M1, z); C1 *= mix(1.f, C1 * M1, z); C2 *= mix(1.f, C2 * M1, z); } // light that has bounced around deep in the coat comes out richer in colour
+      f32 u = (f32)j / m, open = mix(1.f - oc, 1.f, sat(1.15f * u * (2.f - u))), r = 0, g = 0, b = 0, sr = 0, sg = 0, sb = 0, C0 = mix(cr[0], ct[0], u), C1 = mix(cr[1], ct[1], u), C2 = mix(cr[2], ct[2], u); V3 t = c.t[j]; { f32 M1 = 1.f / mx(0.02f, mx(C0, mx(C1, C2))), z = 0.28f * (1.f - open); C0 *= mix(1.f, C0 * M1, z); C1 *= mix(1.f, C1 * M1, z); C2 *= mix(1.f, C2 * M1, z); } // light that has bounced around deep in the coat comes out richer in colour
       f32 am = open * open; r = mix(Fr.ground[0], Fr.sky[0], hh) * am; g = mix(Fr.ground[1], Fr.sky[1], hh) * am; b = mix(Fr.ground[2], Fr.sky[2], hh) * am; f32 lum = 0.4f * C0 + 0.5f * C1 + 0.1f * C2; 
       for (int l = 0; l < nl; l++) {
         const Light *q = Li + l; if (Lr[l] < 1e-5f) continue; V3 d = Ld[l]; f32 nd = dot(Nl, d), md = dot(Nn, d), tl = dot(t, d), sn = sq(mx(0.f, 1.f - tl * tl)), sh, wr = q->wrap; if (md < -0.75f && q->deep < 0) continue;
