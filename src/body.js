@@ -1,11 +1,18 @@
 // Prana from the neck down (metres, facing +Z, paws on y = 0), joined to the measured head.
 import { smin, smax, sstep, ellipsoid, cone, surfaceNets, trim, relax } from './sdf.js';
 import { EU, HO, headField, lipNearness } from './head.js';
+import { BODY } from './config.js';
 
 const two = (cx, cy, cz, rx, ry, rz, k) => [[ellipsoid(cx, cy, cz, rx, ry, rz), k], [ellipsoid(-cx, cy, cz, rx, ry, rz), k]];
 export const evalGroup = (g, x, y, z) => { let d = 9; for (const [f, k] of g) d = smin(d, f(x, y, z), k); return d; };
 
-export const LEG = { front: { x: 0.088, a: [0.255, 0.165], b: [0.15, 0.135], c: [0.058, 0.172], paw: 0.20 }, hind: { x: 0.092, a: [0.27, -0.275], b: [0.165, -0.232], c: [0.082, -0.325], paw: -0.29 } };
+// everything below is modelled with the approved back; a longer one is stretched between the ribs and the hips only
+const Z0 = -0.010, Z1 = -0.200, LO = BODY.longer;
+export const stretched = (z) => (!LO || z >= Z0 ? z : z <= Z1 ? z - LO : Z0 + ((z - Z0) * (Z1 - LO - Z0)) / (Z1 - Z0)); // modelled place -> place on the finished dog
+export const modelled = (z) => (!LO || z >= Z0 ? z : z <= Z1 - LO ? z + LO : Z0 + ((z - Z0) * (Z1 - Z0)) / (Z1 - LO - Z0)); // and back
+
+const HIND = { x: 0.092, a: [0.27, -0.275], b: [0.165, -0.232], c: [0.082, -0.325], paw: -0.29 }, back = ([y, z]) => [y, stretched(z)];
+export const LEG = { front: { x: 0.088, a: [0.255, 0.165], b: [0.15, 0.135], c: [0.058, 0.172], paw: 0.20 }, hind: { x: HIND.x, a: back(HIND.a), b: back(HIND.b), c: back(HIND.c), paw: stretched(HIND.paw) } };
 
 export const G = {
   // long, low and sturdy: one deep barrel from the shoulders to the rump
@@ -23,13 +30,13 @@ export const G = {
 };
 export const LEGS = {};
 for (const [s, S] of [['L', 1], ['R', -1]]) {
-  const fx = S * LEG.front.x, hx = S * LEG.hind.x, P = (x, a) => [x, a[0], a[1]];
+  const fx = S * LEG.front.x, hx = S * HIND.x, P = (x, a) => [x, a[0], a[1]];
   LEGS['sh' + s] = [[ellipsoid(S * 0.084, 0.250, 0.150, 0.060, 0.092, 0.076), 0.05], [cone(P(fx, LEG.front.a), P(fx, LEG.front.b), 0.056, 0.047), 0.04]];
   LEGS['el' + s] = [[cone(P(fx, LEG.front.b), P(fx, LEG.front.c), 0.047, 0.039), 0.03]];
   LEGS['wr' + s] = [[ellipsoid(fx, 0.034, 0.196, 0.044, 0.033, 0.056), 0.03]];
   LEGS['hp' + s] = [[ellipsoid(S * 0.086, 0.232, -0.268, 0.066, 0.108, 0.098), 0.05]];
-  LEGS['kn' + s] = [[cone(P(hx, LEG.hind.b), P(hx, LEG.hind.c), 0.052, 0.035), 0.04]];
-  LEGS['hk' + s] = [[cone(P(hx, LEG.hind.c), [hx, 0.04, -0.318], 0.035, 0.034), 0.03], [ellipsoid(hx, 0.033, -0.288, 0.042, 0.032, 0.054), 0.03]];
+  LEGS['kn' + s] = [[cone(P(hx, HIND.b), P(hx, HIND.c), 0.052, 0.035), 0.04]];
+  LEGS['hk' + s] = [[cone(P(hx, HIND.c), [hx, 0.04, -0.318], 0.035, 0.034), 0.03], [ellipsoid(hx, 0.033, -0.288, 0.042, 0.032, 0.054), 0.03]];
   for (const i of [-1.5, -0.5, 0.5, 1.5]) { // toes
     const zz = 0.010 * (1.5 - Math.abs(i));
     LEGS['wr' + s].push([ellipsoid(fx + i * 0.0205, 0.024, 0.236 + zz, 0.0135, 0.021, 0.019), 0.007]);
@@ -38,7 +45,7 @@ for (const [s, S] of [['L', 1], ['R', -1]]) {
 }
 export const headM = (x, y, z) => headField((x - HO[0]) / EU, (y - HO[1]) / EU, (z - HO[2]) / EU) * EU;
 export function trunkSdf(x, y, z) { // everything but the head
-  let d = 9;
+  let d = 9; z = modelled(z);
   if (y < 0.62) d = smin(evalGroup(G.torso, x, y, z), evalGroup(G.tail, x, y, z), 0.04);
   if (y < 0.44) for (const s of ['L', 'R']) {
     const S = s === 'L' ? 1 : -1; if (S * x < -0.03) continue;
@@ -63,7 +70,7 @@ const boxes = { // in eye units, grown by e
 };
 const m2e = (b) => b.map((v, i) => (i === 0 ? v * EU : HO[i] + v * EU)), side = (S, a, b) => (S > 0 ? [a, b] : [-b, -a]);
 export const PARTS = [
-  { name: 'body', min: [-0.21, -0.01, -0.50], max: [0.21, 0.64, 0.36], h: 0.0060, eps: 0.003, own: (x, y, z, e) => collarSide(y, z) < e * 0.004 },
+  { name: 'body', min: [-0.21, -0.01, -0.50 - LO], max: [0.21, 0.64, 0.36], h: 0.0060, eps: 0.003, own: (x, y, z, e) => collarSide(y, z) < e * 0.004 },
   { name: 'skull', min: [-0.21, 0.28, -0.03], max: [0.21, 0.76, 0.56], h: 0.0033, eps: 0.0022, own: (x, y, z, e) => { if (collarSide(y, z) < -e * 0.004) return false; const p = toE(x, y, z); return !boxes.eye(...p, -0.015 * e) && !boxes.ear(...p, -0.022 * e) && !boxes.muzzle(...p, -0.015 * e); } },
   { name: 'muzzle', min: m2e([-0.90, -1.13, -0.45]), max: m2e([0.90, -0.46, 0.82]), h: 0.0017, eps: 0.0009, own: (x, y, z, e) => { const p = toE(x, y, z); return boxes.muzzle(...p, 0.012 * e) && lipNearness(...p) > 0.055 - 0.014 * e; } },
   { name: 'lips', min: m2e([-0.62, -1.13, -0.45]), max: m2e([0.62, -0.56, 0.82]), h: 0.00098, eps: 0.0006, own: (x, y, z, e) => { const p = toE(x, y, z); return boxes.muzzle(...p, 0.012 * e) && p[0] < 0.58 && lipNearness(...p) < 0.055 + 0.008 * e; } },

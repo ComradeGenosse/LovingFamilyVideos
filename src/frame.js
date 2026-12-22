@@ -1,13 +1,13 @@
 // Prana's skeleton (resting joint positions, facing +Z, +X is her left) and where her collar sits.
 import * as H from './head.js';
 import { hp } from './head.js';
-import { LEG } from './body.js';
+import { LEG, stretched } from './body.js';
 import { mix, sstep } from './sdf.js';
 const earAt = (S, v) => hp([S * (H.EAR.O[0] + H.EAR.V[0] * v), H.EAR.O[1] + H.EAR.V[1] * v, H.EAR.O[2] + H.EAR.V[2] * v - 0.10]);
 export const JOINTS = {
-  hips: [null, [0, 0.315, -0.26]], spine: ['hips', [0, 0.325, -0.08]], chest: ['spine', [0, 0.325, 0.10]],
+  hips: [null, [0, 0.315, stretched(-0.26)]], spine: ['hips', [0, 0.325, stretched(-0.08)]], chest: ['spine', [0, 0.325, 0.10]],
   neck: ['chest', [0, 0.425, 0.135]], head: ['neck', hp([0, -0.15, -1.08])], jaw: ['head', hp(H.TMJ)],
-  earL: ['head', earAt(1, 0)], earR: ['head', earAt(-1, 0)], earTipL: ['earL', earAt(1, 0.50)], earTipR: ['earR', earAt(-1, 0.50)], tail: ['hips', [0, 0.375, -0.385]],
+  earL: ['head', earAt(1, 0)], earR: ['head', earAt(-1, 0)], earTipL: ['earL', earAt(1, 0.50)], earTipR: ['earR', earAt(-1, 0.50)], tail: ['hips', [0, 0.375, stretched(-0.385)]],
 };
 for (const [s, S] of [['L', 1], ['R', -1]]) {
   JOINTS['sh' + s] = ['chest', [S * LEG.front.x, ...LEG.front.a]]; JOINTS['el' + s] = ['sh' + s, [S * LEG.front.x, ...LEG.front.b]]; JOINTS['wr' + s] = ['el' + s, [S * LEG.front.x, ...LEG.front.c]];

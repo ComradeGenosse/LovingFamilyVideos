@@ -1,7 +1,7 @@
 // What grows where: colour, markings, fur length, how flat it lies and which way it is combed.
 import * as H from './head.js';
 import { EU } from './head.js';
-import { G, LEGS, evalGroup } from './body.js';
+import { G, LEGS, evalGroup, modelled } from './body.js';
 import { white, pale } from './markings.js';
 import { flow, tint, eyeTint } from './detail.js';
 import { COAT } from './config.js';
@@ -43,6 +43,7 @@ function face(hx, hy, hz, n1, n2, E) { // E: place relative to the nearer eye
   t = t.map((v, i) => v * Math.exp(d[i]));
   const orangeK = clamp(Math.max(sstep(-0.26, -0.60, hz) * sstep(0.12, 0.42, hy), sstep(-0.66, -0.90, hz + 0.08 * n1))); // sandy face, deep orange from the crown and the ears back (measured against her white fur)
   t = lerp3(lerp3(t, C.sand, 0.12 * (1 - orangeK)), lerp3(C.orange, C.redDeep, clamp(0.14 + 0.16 * n1 + 0.40 * bump(hx / 0.30, (hz + 0.86) / 0.30))), 0.90 * orangeK);
+  t = [t[0], t[1] * mix(0.975, 1, orangeK), t[2] * mix(0.86, 1, orangeK)]; // a golden tan, not beige
   t = lerp3(t, C.smoke, 0.55 * Math.max(blob(hx, hy, hz, [-0.80, 0.0, -0.60], 0.022), blob(hx, hy, hz, [-0.70, -0.55, -0.45], 0.020), blob(hx, hy, hz, [0.79, -0.04, -0.56], 0.022))); // little cheek moles
   const jr = 1 + 1.6 * sstep(-0.35, -0.75, hz); const low = 1 - 0.040 * sstep(1.45, 1.90, Math.abs(th)) * sstep(0.10, -0.10, hz) * sstep(-1.0, -0.8, hz); let W = white(th * low + j1 * 0.6 * jr, hz + j1 * 0.5 * jr);
   const s = hy - H.lipY(hz, ax); if (hz > -0.05) W = Math.max(W, sstep(-0.045, -0.085, s + j1 * 0.5) * sstep(-0.02, 0.10, hz)); // white chin
@@ -68,6 +69,7 @@ export const alongNeck = (y, z) => ((y - 0.400) * 0.156 + (z - 0.110) * 0.152) /
 
 // returns tan and white hair colours, the share of white hairs, fur length/density/lift and the comb direction
 export function coat(x, y, z, n) {
+  z = modelled(z);
   const w = soften(groups(x, y, z), 0.009), S = (...k) => k.reduce((s, i) => s + (w[i] || 0), 0), n1 = nz(x, y, z, 26), n2 = nz(x + 5, y, z, 74), j = 0.011 * n1 + 0.006 * n2, sg = x >= 0 ? 1 : -1;
   const [hx, hy, hz] = H.toEU(x, y, z), ax = Math.abs(hx), head = S('head'), ear = S('earL', 'earR'), neck = S('neck'), torso = S('torso'), tail = S('tail');
   const front = S('shL', 'shR', 'elL', 'elR'), paw = S('wrL', 'wrR'), thigh = S('hpL', 'hpR'), shin = S('knL', 'knR'), foot = S('hkL', 'hkR');
@@ -78,8 +80,8 @@ export function coat(x, y, z, n) {
   const jb = 0.006 * n1 + 0.003 * n2, top = sstep(0.385, 0.455, y + jb), withers = Math.exp(-(((z - 0.040) / 0.075) ** 2)) * sstep(0.375, 0.475, y + jb), spine = top * sstep(-0.36, -0.20, z) * sstep(0.12, 0.04, z), low = sstep(0.345, 0.235, y + jb), rear = sstep(-0.315, -0.395, z + jb);
   let body = lerp3(C.orange, C.redLight, clamp(0.26 + 0.34 * low + 0.10 * n1)); body = lerp3(body, C.redDeep, clamp(0.17 * withers + 0.14 * spine * (1 + 0.6 * n1) + 0.10 * nz(x, y * 1.6 + 0.3 * z, z * 0.45, 95)));
   body = lerp3(body, C.cream, 0.36 * Math.exp(-(((z - (0.020 - (0.45 - y) * 0.20) + jb) / 0.022) ** 2)) * sstep(0.27, 0.33, y) * sstep(0.455, 0.42, y)); body = lerp3(body, C.cream, clamp(0.22 * low * sstep(0.27, 0.215, y) + 0.80 * rear * sstep(0.41, 0.34, y)));
-  // her left shoulder is white right down the leg; on the right the tan comes forward over the shoulder
-  const side = sstep(-0.075, 0.075, x), edge = mix(0.165 - 0.05 * sstep(0.40, 0.47, y), 0.045 + 0.03 * sstep(0.38, 0.46, y), side), wBody = Math.max(sstep(0.212, 0.188, y + j * 1.3), sstep(edge - 0.012, edge + 0.016, z + j * 1.5 + 0.05 * Math.max(0, 0.05 - Math.abs(x))));
+  // on her left the white collar reaches back to the middle of the shoulder; on the right the tan comes forward over it
+  const side = sstep(-0.075, 0.075, x), edge = mix(0.165 - 0.05 * sstep(0.40, 0.47, y), 0.084 - 0.012 * sstep(0.38, 0.46, y) + 0.020 * sstep(0.29, 0.20, y), side), wBody = Math.max(sstep(0.212, 0.188, y + j * 1.3), sstep(edge - 0.012, edge + 0.016, z + j * 1.5 + 0.05 * Math.max(0, 0.05 - Math.abs(x))));
   put(torso, body, C.white, wBody, mix(0.0195, 0.036, Math.max(sstep(0.16, 0.24, z), sstep(-0.33, -0.41, z))) + 0.006 * sstep(0.24, 0.18, y), 1.45, mix(0.32, 0.60, Math.max(sstep(0.10, 0.22, z), 0.7 * sstep(-0.33, -0.41, z))), z > 0.12 ? [x * 1.2, -1, -0.30] : [0, -0.45, -1]);
   put(tail, lerp3(lerp3(C.redLight, C.cream, 0.35), lerp3(C.cream, C.white, 0.55), sstep(0.412, 0.378, y + j)), C.white, 0, 0.034, 1.3, 0.55, [0, -0.6, -1]);
   /* neck: a full white collar that starts right behind the cheeks and runs onto the shoulders */
@@ -146,11 +148,12 @@ export function coat(x, y, z, n) {
   const long = sstep(0.012, 0.030, len), ruffy = clamp(neck + 0.5 * torso + tail), leg = clamp(front + paw + thigh + shin + foot);
   const region = ear > 0.5 ? 7 : neck > 0.45 || (head > 0.45 && len > 0.018) ? (x > 0 ? 1 : 2) : head > 0.45 ? 0 : z > 0.13 ? 3 : z < -0.22 ? 5 : y < 0.27 ? 6 : 4;
   return { tan: T, white: Wc, W: clamp(W), len, dens: bare ? 0 : dens, lift, comb, skin, lit, thin, calm: Math.max(ear * (1 - 0.8 * woolly), 0.62 * torso + 0.50 * neck * back + 0.55 * thigh + 0.3 * front), soft: clamp(neck + 0.6 * torso),
-    wet, clump: mix(0.22, mix(0.54, 0.52, clamp(W)), sstep(0.012, 0.027, len)) * (1 - 0.55 * ear) * (1 - 0.48 * clamp(torso + thigh) - 0.36 * neck * back) + 0.25 * wispy, curl: 0.018 * ruffy + 0.018 * leg + 0.10 * woolly, occ: mix(0.18, 0.38, sstep(0.010, 0.026, len)) * (1 - 0.62 * ear) * (1 - 0.30 * clamp(W)) * (1 - 0.45 * root), fly: (0.012 - 0.004 * long + 0.05 * wispy) * (1 - 0.7 * ear), dark: (0.035 + 0.02 * head + 0.09 * torso) * (1 - W) + 0.55 * shade, gloss: mix(0.55, 0.42, clamp(W)) * (1 - 0.55 * ear), reg: region, flex: mix(0.25, 1, long), wide: 1, mixw: mix(0.70, 1.0, head) };
+    wet, clump: mix(0.22, mix(0.54, 0.52, clamp(W)), sstep(0.012, 0.027, len)) * (1 - 0.55 * ear) * (1 - 0.48 * clamp(torso + thigh) - 0.36 * neck * back) + 0.25 * wispy, curl: 0.018 * ruffy + 0.018 * leg + 0.10 * woolly, occ: mix(0.18, 0.38, sstep(0.010, 0.026, len)) * (1 - 0.62 * ear) * (1 - 0.30 * clamp(W)) * (1 - 0.45 * root), fly: (0.012 - 0.004 * long + 0.05 * wispy) * (1 - 0.7 * ear), dark: (0.035 + 0.02 * head + (0.05 + 0.17 * top) * torso) * (1 - W) + 0.55 * shade, gloss: mix(0.55, 0.42, clamp(W)) * (1 - 0.55 * ear), reg: region, flex: mix(0.25, 1, long), wide: 1, mixw: mix(0.70, 1.0, head) };
 }
 
 /* ------------------------------------------------------- skin weights -- */
 export function weights(x, y, z, NAMES) {
+  z = modelled(z);
   const w = soften(groups(x, y, z), 0.013), o = {}, add = (b, v) => { if (v > 0) o[b] = (o[b] || 0) + v; }, [hx, hy, hz] = H.toEU(x, y, z), ax = Math.abs(hx);
   for (const k in w) {
     if (k === 'torso') { const a = sstep(-0.02, -0.24, z), c = sstep(-0.10, 0.12, z) * (1 - a); add('hips', w[k] * a); add('chest', w[k] * c); add('spine', w[k] * (1 - a - c)); }

@@ -17,3 +17,6 @@ export const COAT = {
 };
 export const DOG_SCALE = 0.86;
 export const FUR = { density: 420000, width: 0.00033 }; // strands per square metre on the body (the face gets several times more), half width of the longest hairs (m)
+
+// Metres added to her back between the ribs and the hips. 0 = the approved proportions. After a change: npm run build
+export const BODY = { longer: 0 };

@@ -2,6 +2,7 @@
 // mixes of several controls, so the whole face takes part. x > 0 is her left. p = resting place on the head.
 import * as H from './head.js';
 import { clamp, mix, sstep } from './sdf.js';
+import { modelled } from './body.js';
 
 const g = (x, y, z, cx, cy, cz, rx, ry, rz) => { const a = (x - cx) / rx, b = (y - cy) / ry, c = (z - cz) / rz, q = a * a + b * b + c * c; return q > 6 ? 0 : Math.exp(-q) - 0.0025; };
 const K = H.CORNER, V = (k, v) => (k <= 0 ? null : v.map((q) => q * k)), sum = (...L) => { let o = null; for (const v of L) if (v) o = o ? [o[0] + v[0], o[1] + v[1], o[2] + v[2]] : v.slice(); return o; };
@@ -49,7 +50,7 @@ const both = {
   throat: (x, y, z, j) => V(g(x, y, z, 0, -1.060, -0.300, 0.34, 0.16, 0.42), [0, -0.050, 0.010]),
   scrunch: (x, y, z, j, n) => { if (!notNose(n) || z < 0.05 || z > 0.6 || y < -0.62) return null; const k = g(x, y, z, 0, -0.33, 0.30, 0.22, 0.20, 0.24); return V(k, [0, 0.010 * Math.cos(z * 46), 0.006 * Math.cos(z * 46)]); },
 };
-both.ribs = (x, y, z) => { const X = x * H.EU, Y = H.HO[1] + y * H.EU, Zz = H.HO[2] + z * H.EU; if (Zz > 0.24 || Zz < -0.36 || Y > 0.52 || Y < 0.12) return null; const k = Math.exp(-(((Zz + 0.045) / 0.135) ** 2)) * sstep(0.50, 0.40, Y) * sstep(0.14, 0.22, Y); return V(k, [(X / 0.13) * 0.055, -0.030 * sstep(0.34, 0.20, Y) + 0.012 * sstep(0.34, 0.46, Y), 0]); };
+both.ribs = (x, y, z) => { const X = x * H.EU, Y = H.HO[1] + y * H.EU, Zz = modelled(H.HO[2] + z * H.EU); if (Zz > 0.24 || Zz < -0.36 || Y > 0.52 || Y < 0.12) return null; const k = Math.exp(-(((Zz + 0.045) / 0.135) ** 2)) * sstep(0.50, 0.40, Y) * sstep(0.14, 0.22, Y); return V(k, [(X / 0.13) * 0.055, -0.030 * sstep(0.34, 0.20, Y) + 0.012 * sstep(0.34, 0.46, Y), 0]); };
 both.bib = (x, y, z) => { const Y = H.HO[1] + y * H.EU, Zz = H.HO[2] + z * H.EU; return V(Math.exp(-(((Zz - 0.20) / 0.10) ** 2) - ((Y - 0.34) / 0.11) ** 2), [0, 0.016, 0.034]); };
 const lowS = (y, z, x) => { const [b, c] = H.turnJaw(y, z, -H.JAW_OPEN); return b - H.lipY(c, Math.abs(x)); };
 export const CONTROLS = {};
