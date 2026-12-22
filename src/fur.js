@@ -51,6 +51,7 @@ export class Surface {
     const g = this.pieces[0], a = E.mark(), F = put(this.coatF), own = put(this.own), cdf = E.alloc(g.tn * 4), tri = this.p.tri, tot = E.grow_area(this.p.rest, tri, g.tn, own, F, cdf), K = Math.round(tot * density), S = E.strand_size(), tmp = E.alloc(K * S), n = E.grow(this.p.rest, this.p.nrest, tri, g.tn, F, cdf, tot, K, 11, FUR.width, tmp), keep = new Uint8Array(E.memory.buffer, tmp, n * S).slice(); E.release(a);
     const x = extra ? extra(this) : new Uint8Array(0); this.K = n + x.length / S; this.S = E.alloc(this.K * S); u8(this.S, n * S).set(keep); if (x.length) u8(this.S + n * S, x.length).set(x); this.n1 = x.length / S; this.key = E.alloc(this.K * 4); this.order = E.alloc(this.K * 4); this.coatF = null; return n;
   }
+  point(i) { return f32(this.p.pos + i * 12, 3); } // where a point of skin is now
   // bones: three.js skeleton; face: {control: weight}; jaw: radians the lower jaw turns down from where it was sculpted; lids: 0 open … 1 shut
   pose(skeleton, face, jaw, lids, scale) {
     const nb = skeleton.bones.length, B = f32(this.p.bones, nb * 12), m = new THREE.Matrix4(); for (let b = 0; b < nb; b++) { m.multiplyMatrices(skeleton.bones[b].matrixWorld, skeleton.boneInverses[b]); const e = m.elements; B.set([e[0], e[4], e[8], e[12], e[1], e[5], e[9], e[13], e[2], e[6], e[10], e[14]], b * 12); }

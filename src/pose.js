@@ -50,7 +50,6 @@ export function poseBones(dog, s0) { // skeleton only; returns what the skin nee
   }
   dog.setTongue(s.tongue, s.tongueSway, clamp(s.jaw * 2.6)); dog.pupil.value = s.pupil;
   { const o = Math.max(0, s.neckPitch - 0.27), h = dog.tag.userData.home || (dog.tag.userData.home = dog.tag.position.clone()); dog.tag.position.set(h.x, h.y + 0.05 * o, h.z + 0.17 * o); } // keep the tag on top of the coat when the head drops
-  { const c = dog.root.userData.collar, h = dog.root.userData.collarHome, o = clamp(0.9 * s.jaw + 1.6 * Math.max(0, s.headPitch + 0.22)) * 0.0085; c.position.set(h.x, h.y - 0.5 * o, h.z + 0.86 * o); } // the band rides forward when throat and chin press down on it
   dog.tag.rotation.set(s.tagX, 0, s.tagZ);
   /* legs, solved in root space so planted paws stay planted */
   const keep = dog.root.matrix.clone(); dog.root.updateMatrixWorld(true);
@@ -71,5 +70,14 @@ export function poseBones(dog, s0) { // skeleton only; returns what the skin nee
 }
 export function poseDog(dog, s0) {
   const { s, jaw, lids, S } = poseBones(dog, s0), face = muscles(s); if (s.face) for (const k in s.face) face[k] = (face[k] || 0) + s.face[k];
-  dog.surface.pose(dog.skeleton, face, jaw, lids, S);
+  dog.surface.pose(dog.skeleton, face, jaw, lids, S); restBand(dog);
+}
+// The collar rides on the neck. When her throat moves (lifting the head, opening the mouth) the skin pushes the front of
+// the band forward: measured on the posed skin itself, so it can neither sink in nor float.
+const B0 = new THREE.Matrix4(), q0 = new THREE.Vector3(), OUT = [0, -0.503, 0.864];
+function restBand(dog) {
+  const { band: b, skeleton: k, tag } = dog, c = dog.root.userData.collar, h = dog.root.userData.collarHome, need = []; if (!b.id.length) return;
+  B0.multiplyMatrices(k.bones[b.bone].matrixWorld, k.boneInverses[b.bone]).invert();
+  b.id.forEach((i, j) => { q0.fromArray(dog.surface.point(i)).applyMatrix4(B0); const r = b.r[j], u = b.u[j]; need.push(((q0.x - r[0]) * u.x + (q0.y - r[1]) * u.y + (q0.z - r[2]) * u.z - b.room[j] + 0.0036) / Math.max(0.5, OUT[1] * u.y + OUT[2] * u.z)); });
+  need.sort((a, d) => a - d); const o = clamp(need[Math.floor(need.length * 0.90)], 0, 0.024); c.position.set(h.x, h.y + OUT[1] * o, h.z + OUT[2] * o); c.updateMatrixWorld(true); tag.position.y += OUT[1] * o; tag.position.z += OUT[2] * o; tag.updateMatrixWorld(true); dog.bandOut = o;
 }
