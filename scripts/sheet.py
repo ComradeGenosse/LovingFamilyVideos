@@ -19,26 +19,35 @@ class Sheet:
     def put(s, im, x, y, label=None, size=27): s.im.paste(im, (x, y)); label and s.d.text((x + 2, y + im.size[1] + 10), label, font=font(size), fill=SOFT)
     def text(s, x, y, t, size=30, bold=False, fill=INK): s.d.text((x, y), t, font=font(size, bold), fill=fill)
     def save(s, n): s.im.save(f'{OUT}/{n}', quality=93, subsampling=0); print(n, s.im.size, os.path.getsize(f'{OUT}/{n}') // 1024, 'KB')
-def main_sheet():
-    C, G, X, Y = 860, 24, 60, 232; s = Sheet(X * 2 + 3 * C + 2 * G, Y + 3 * (C + G + 8) + 40, 'Prana, revised model', 'Neutral white light, no film lighting. Left column: her photos.')
-    for i, t in enumerate(('Photo', 'Mouth closed', 'Mouth relaxed open')): s.text(X + i * (C + G) + 2, Y - 50, t, 32, True)
-    rows = (('front', 'grass', (175, 0, 725, 550)), ('q34', 'office', (545, 262, 1005, 722)), ('side', 'sleep', (868, 545, 1428, 1105)))
-    for j, (k, n, box) in enumerate(rows):
-        y = Y + j * (C + G + 8)
-        for i, im in enumerate((photo(n, box, C), shot(f's_{k}_closed', C), shot(f's_{k}_open', C))): s.put(im, X + i * (C + G), y)
-    s.save('Prana_1_comparison_sheet.jpg')
+def ck(n, size): im = Image.open(f'frames/ck1/{n}.jpg'); return im if im.size[0] == size else im.resize((size, round(size * im.size[1] / im.size[0])), Image.LANCZOS)
+def main_sheet(): # front, three-quarter and side: photo, then checkpoint beside now
+    C, G, B, X, Y = 700, 10, 46, 60, 268; xs = [X, X + C + B, X + 2 * C + B + G, X + 3 * C + 2 * B + G, X + 4 * C + 2 * B + 2 * G]; s = Sheet(xs[-1] + C + X, Y + 3 * (C + 16) + 44, 'Prana: checkpoint beside this pass', 'Same cameras, same neutral white light, no film lighting. Her photos are on the left.')
+    for x, t in ((xs[0], 'Photo'), (xs[1], 'Mouth closed'), (xs[3], 'Mouth open')): s.text(x + 2, Y - 92, t, 34, True)
+    for i in (1, 3): s.text(xs[i] + 2, Y - 42, 'Checkpoint', 27, fill=SOFT); s.text(xs[i + 1] + 2, Y - 42, 'Now', 27, True)
+    for j, (k, n, box) in enumerate((('front', 'grass', (175, 0, 725, 550)), ('q34', 'office', (545, 262, 1005, 722)), ('side', 'sleep', (868, 545, 1428, 1105)))):
+        y = Y + j * (C + 16)
+        for x, im in zip(xs, (photo(n, box, C), ck(f'c_{k}_closed', C), shot(f's_{k}_closed', C), ck(f'c_{k}_open', C), shot(f's_{k}_open', C))): s.put(im, x, y)
+    s.save('Prana_1_checkpoint_vs_now.jpg')
+def film_sheet(): # the film's own pixels, never enlarged
+    C, G, B, X, Y = 900, 8, 48, 60, 236; s = Sheet(X * 2 + 4 * C + 2 * G + B, Y + 2 * (C + 78), 'At playback size', 'The film\'s own pixels, cut from 1920 x 1080 frames and not enlarged. View at 100% to see what the video will show.')
+    for i, (f, x0, y0, t) in enumerate(((268, 560, 90, '8.9 s'), (330, 510, 90, '11.0 s'), (388, 510, 90, '12.9 s'), (425, 540, 110, '14.2 s'))):
+        x = X + (i % 2) * (2 * C + G + B); y = Y + (i // 2) * (C + 78); box = (x0, y0, x0 + C, y0 + C); s.put(Image.open(f'frames/ck1/p_{f}.jpg').crop(box), x, y, f'Checkpoint, {t}'); s.put(Image.open(f'frames/p_{f}.jpg').crop(box), x + C + G, y, 'Now, same frame')
+    s.save('Prana_2_film_frames_at_playback_size.jpg')
 def match_sheet():
-    C, G, X, Y = 560, 14, 60, 190; W = X * 2 + 4 * C + 2 * G + 44; s = Sheet(W, Y + 4 * (C + 62) + 30, 'Same camera, photo beside model', 'Each render uses the lens and viewpoint worked out from that photo. The light is neutral, so compare shape and markings, not brightness.')
-    names = (('grass', 'On the grass (main reference)'), ('shark', 'Looking up'), ('office', 'Three-quarter'), ('ball', 'Three-quarter, head low'), ('profile', 'Her right side, from below'), ('sofa', 'From above'), ('cute', 'Colorful cushion'), ('smile', 'Open mouth'))
-    for i, (n, t) in enumerate(names):
-        x = X + (i % 2) * (2 * C + G + 44); y = Y + (i // 2) * (C + 62); a, b = photo(n, None, C), shot(f's_ph_{n}', C); h = min(C, a.size[1]); s.put(a.crop((0, 0, C, h)), x, y, t, 25); s.put(b.crop((0, 0, C, h)), x + C + G, y)
-    s.save('Prana_2_same_camera.jpg')
+    C, G, B, X, Y = 600, 8, 44, 60, 200; s = Sheet(X * 2 + 4 * C + 2 * G + B, Y + 4 * (C + 62) + 20, 'Same camera: photo beside model', 'Each render uses the lens and viewpoint worked out from that photo. The light is neutral, so compare shape, markings and expression, not brightness.')
+    for i, (n, t) in enumerate((('smile', 'Her open grin'), ('cute', 'Colorful cushion: the lopsided closed smile'), ('grass', 'On the grass'), ('office', 'Three-quarter'), ('ball', 'Three-quarter, head low'), ('sofa', 'From above'), ('shark', 'Looking up'), ('profile', 'Her right side, from below'))):
+        x = X + (i % 2) * (2 * C + G + B); y = Y + (i // 2) * (C + 62); a, b = photo(n, None, C), shot(f's_ph_{n}', C); h = min(C, a.size[1]); s.put(a.crop((0, 0, C, h)), x, y, t, 25); s.put(b.crop((0, 0, C, h)), x + C + G, y)
+    s.save('Prana_3_photo_beside_model.jpg')
 def detail_sheet():
-    C, G, X, Y = 640, 20, 60, 232; W = X * 2 + 4 * C + 3 * G; H1 = C + 86; s = Sheet(W, Y + 2 * H1 + 560, 'Details, build and film light', 'Top: photo beside model, same camera. Middle: whole body, neutral light. Bottom: the 11-second frame, previous version and now.')
-    C3 = (W - 2 * X - 5 * G) // 6; y = Y - 50; s.text(X, y, 'Ear', 32, True); s.text(X + 2 * (C3 + G), y, 'Eye', 32, True); s.text(X + 4 * (C3 + G), y, 'Muzzle and nose', 32, True); y = Y
-    for i, im in enumerate((photo('grass', (478, 0, 678, 200), C3), shot('s_ear', C3), photo('office', (674, 462, 794, 582), C3), shot('s_eye', C3), photo('grass', (330, 285, 545, 500), C3), shot('s_muzzle', C3))): s.put(im, X + i * (C3 + G), y)
-    y = Y + C3 + 34
-    for i, n in enumerate(('front', 'q34', 'side', 'right')): s.put(shot(f's_body_{n}', C), X + i * (C + G), y)
-    y += C + 34; w = (W - 2 * X - G) // 2; h = round(w * 9 / 16); a = Image.open('frames/v2/f_11.0.png').convert('RGB').resize((w, h), Image.LANCZOS); b = Image.open('frames/p_330.jpg').resize((w, h), Image.LANCZOS)
-    need = y + h + 80; full = Image.new('RGB', (W, need), BG); full.paste(s.im.crop((0, 0, W, min(need, s.im.size[1]))), (0, 0)); s.im = full; s.d = ImageDraw.Draw(full); s.put(a, X, y, 'Previous version, 11 s'); s.put(b, X + w + G, y, 'Now, same frame'); s.save('Prana_3_details_body_film.jpg')
-if __name__ == '__main__': main_sheet(); match_sheet(); detail_sheet()
+    C, G, L, X, Y = 560, 14, 190, 60, 250; W = X * 2 + L + 6 * C + 5 * G; E = (W - 2 * X - 6 * G) // 7; s = Sheet(W, Y + 3 * (C + G) + 150 + E + 70, 'Close-ups and expressions', 'Top: photo, checkpoint and now. Bottom: one resting face and what her facial controls do with it.')
+    cols = (('Eye', 'office', (645, 435, 815, 605), 'eye'), ('Nose', 'grass', (318, 270, 558, 510), 'nose'), ('Ear', 'grass', (478, 0, 678, 200), 'ear'), ('Cheek fur, tan into white', 'ball', (1400, 450, 1640, 690), 'blend'), ('Open mouth', 'smile', (470, 470, 850, 850), 'mouth'), ('Open mouth from the side', None, None, 'jaw'))
+    for j, t in enumerate(('Photo', 'Checkpoint', 'Now')): s.text(X, Y + j * (C + G) + 6, t, 30, True)
+    for i, (t, n, box, k) in enumerate(cols):
+        x = X + L + i * (C + G); s.text(x + 2, Y - 50, t, 30, True)
+        if n: s.put(photo(n, box, C), x, Y)
+        else: s.d.rectangle((x, Y, x + C - 1, Y + C - 1), fill=(222, 222, 219)); s.text(x + 34, Y + C // 2 - 44, 'None of the photos shows\nher open mouth from the side', 28, fill=SOFT)
+        s.put(ck(f'c_d_{k}', C), x, Y + C + G); s.put(shot(f's_d_{k}', C), x, Y + 2 * (C + G))
+    y = Y + 3 * (C + G) + 76; s.text(X, y - 50, 'Expressions', 30, True)
+    for i, (n, t) in enumerate((('rest', 'At rest'), ('half', 'Halfway through a blink'), ('blink', 'Eyes closed'), ('curious', 'Curious'), ('sniff', 'Sniffing'), ('content', 'Content, mouth closed'), ('grin', 'Grin'))): s.put(shot(f's_ex_{n}', E), X + i * (E + G), y, t, 25)
+    s.save('Prana_4_closeups_and_expressions.jpg')
+if __name__ == '__main__': main_sheet(); film_sheet(); match_sheet(); detail_sheet()
