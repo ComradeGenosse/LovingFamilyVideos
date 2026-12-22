@@ -1,0 +1,71 @@
+import * as THREE from 'three';
+import { buildDog, furUniforms } from './dog.js';
+import { buildHouse } from './house.js';
+import { makePost } from './post.js';
+import { poseDog } from './pose.js';
+import { makeEnv } from './env.js';
+import * as TL from './timeline.js';
+import { WIDTH, HEIGHT, FPS, DURATION, DOG_SCALE, SHOTS, CUTS } from './config.js';
+
+const Q = new URLSearchParams(location.search), scale = +(Q.get('scale') || 1), W = Math.round(WIDTH * scale), H = Math.round(HEIGHT * scale);
+const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+renderer.setSize(W, H, false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.localClippingEnabled = true; renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.shadowMap.autoUpdate = true;
+document.getElementById('stage').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, WIDTH / HEIGHT, 0.08, 120);
+const house = buildHouse(); scene.add(house.group);
+const dog = buildDog(); dog.root.scale.setScalar(DOG_SCALE); scene.add(dog.root);
+
+/* lighting: warm practicals against a blue night */
+const L = {};
+L.hemi = new THREE.HemisphereLight('#5a6ea8', '#7d6450', 0.42);
+L.moon = new THREE.DirectionalLight('#8ea6e6', 0.38); L.moon.position.set(6, 9, 10);
+L.garage = new THREE.SpotLight('#ffc288', 62, 16, 1.30, 0.35, 1.6); L.garage.position.set(0.0, 2.45, -3.0); L.garage.target.position.set(0, 0.1, 0.6); L.garage.castShadow = true; L.garage.shadow.mapSize.set(2048, 2048); L.garage.shadow.camera.near = 0.25; L.garage.shadow.camera.far = 14; L.garage.shadow.bias = -0.0006; L.garage.shadow.normalBias = 0.012; L.garage.shadow.radius = 3;
+L.room = new THREE.PointLight('#ffbe7c', 9, 4.4, 1.3); L.room.position.set(0.7, 2.1, -3.9);
+L.sconceA = new THREE.PointLight('#ffb066', 7, 7.5, 1.7); L.sconceA.position.set(-1.62, 1.95, 0.55);
+L.sconceB = new THREE.PointLight('#ffb066', 7, 7.5, 1.7); L.sconceB.position.set(4.88, 1.95, 0.55);
+L.porch = new THREE.PointLight('#ffc88c', 15, 8, 1.6); L.porch.position.set(-4.0, 2.75, -0.55);
+L.key = new THREE.SpotLight('#fff0dc', 0, 9, 0.42, 0.9, 1.4); L.key.castShadow = true; L.key.shadow.mapSize.set(1024, 1024); L.key.shadow.camera.near = 0.8; L.key.shadow.camera.far = 8; L.key.shadow.bias = -0.0012; L.key.shadow.normalBias = 0.012; L.key.shadow.radius = 5;
+L.porch.castShadow = true; L.porch.shadow.mapSize.set(512, 512); L.porch.shadow.bias = -0.004; L.porch.shadow.normalBias = 0.03; L.porch.shadow.camera.near = 0.2; L.porch.shadow.autoUpdate = false; L.porch.shadow.needsUpdate = true; // never moves, so baked once
+for (const k in L) { scene.add(L[k]); if (L[k].target) scene.add(L[k].target); }
+/* per-shot light mix: [key, keyX, keyY, keyZ(relative to dog), hemi, rim, exposure] */
+const LOOK = {
+  house: { key: 0, at: [2, 2, 3], hemi: 0.85, rim: 0.15, exp: 1.2, moon: 0.95 },
+  reveal: { key: 13, at: [1.5, 1.6, 2.6], hemi: 0.5, rim: 0.26, exp: 1.05 },
+  walk: { key: 17, at: [1.5, 1.7, 2.6], hemi: 0.55, rim: 0.20, exp: 1.0 },
+  side: { key: 20, at: [2.2, 1.9, 1.6], hemi: 0.6, rim: 0.16, exp: 1.08 },
+  closeup: { key: 14, at: [0.95, 1.5, 2.6], hemi: 1.15, rim: 0.16, exp: 1.12 },
+};
+const post = makePost(renderer, W, H);
+dog.setEnv(makeEnv(renderer, 'night'), 1);
+const thin = (h, k) => h.geometry.setDrawRange(0, Math.floor(h.geometry.userData.count * k) * 9);
+
+let current = -1;
+export function renderAt(t) {
+  const i = TL.shotAt(t), look = LOOK[SHOTS[i]], c = TL.camera(t), z = TL.dogZ(t);
+  cam.position.set(...c.pos); cam.fov = c.fov; cam.lookAt(...c.at); cam.updateProjectionMatrix();
+  house.door(TL.doorOpen(t), TL.doorShake(t));
+  dog.root.visible = !(i === 0 && t < 1.3);
+  if (dog.root.visible) poseDog(dog, TL.pose(t));
+thin(dog.hairs.head, i === 0 ? 0.05 : 1); thin(dog.hairs.body, i === 0 ? 0.05 : 1);
+  L.key.intensity = look.key; { const k = i === 2 ? (t - CUTS[2]) / (CUTS[3] - CUTS[2]) : 0; L.key.position.set(look.at[0] - 1.7 * k, look.at[1], z + look.at[2]); } // key swings round with the camera
+  L.key.target.position.set(0, 0.42, z); furUniforms.uKeyDir.value.copy(L.key.position).sub(L.key.target.position).normalize(); L.key.castShadow = look.key > 0; L.key.visible = look.key > 0;
+  L.hemi.intensity = look.hemi; L.moon.intensity = look.moon || 0.38; L.moon.color.set(i ? '#8ea6e6' : '#b3b9da'); furUniforms.uRim.value = look.rim;
+  renderer.setRenderTarget(post.target); renderer.clear(); renderer.render(scene, cam);
+  post.render({ focus: c.focus, blur: c.blur, near: cam.near, far: cam.far, exposure: look.exp, fade: TL.fade(t), seed: (Math.round(t * FPS) * 17.13) % 97 });
+  current = t;
+}
+window.renderFrame = (f) => { renderAt(f / FPS); return renderer.domElement.toDataURL('image/jpeg', 0.96); };
+window.timeFrame = (f) => { const a = performance.now(); renderAt(f / FPS); const g = renderer.getContext(), px = new Uint8Array(4); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); return performance.now() - a; };
+window.film = { scene, cam, L, LOOK, dog, house, renderer, THREE }; // poke at things from the console
+
+/* live preview controls */
+if (Q.get('render') === null) {
+  const bar = document.getElementById('t'), lab = document.getElementById('lab'), au = document.getElementById('music'), btn = document.getElementById('play'); let playing = false, t0 = 0;
+  const show = (t) => { renderAt(t); bar.value = t; lab.textContent = `${t.toFixed(2)} s · ${SHOTS[TL.shotAt(t)]}`; };
+  bar.max = DURATION - 1 / FPS; bar.oninput = () => { playing = false; au.pause(); btn.textContent = 'Play'; show(+bar.value); };
+  btn.onclick = () => { playing = !playing; btn.textContent = playing ? 'Pause' : 'Play'; if (playing) { if (current > DURATION - 0.1) current = 0; t0 = performance.now() - current * 1000; au.currentTime = current; au.play().catch(() => {}); tick(); } else au.pause(); };
+  const tick = () => { if (!playing) return; const t = (performance.now() - t0) / 1000; if (t >= DURATION - 1 / FPS) { playing = false; btn.textContent = 'Play'; return; } show(t); requestAnimationFrame(tick); };
+  show(+(Q.get('t') || 0)); document.getElementById('load').remove();
+}
+window.ready = true;

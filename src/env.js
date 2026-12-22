@@ -1,0 +1,8 @@
+// What Prana's eyes and nose reflect: a tiny lit room, blurred into an environment map.
+import * as THREE from 'three';
+export function makeEnv(renderer, kind) {
+  const s = new THREE.Scene(), box = (w, h, x, y, z, c, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
+  if (kind === 'day') { s.background = new THREE.Color('#0c0d10'); for (const a of [-1, 1]) for (const b of [-1, 1]) box(1.25, 1.0, 2.4 + a * 0.7, 3.4 + b * 0.55, 5, '#e6eeff', 9); box(6.5, 2.6, -1.2, 4.6, 4.2, '#b6c8ea', 1.7); box(2.2, 1.1, -3.6, 2.6, 4.4, '#dfe8fa', 2.2); { const g = new THREE.SphereGeometry(20, 32, 32), p = g.attributes.position, c = [], hi = new THREE.Color('#8fa0bd').multiplyScalar(0.30), lo = new THREE.Color('#5a4a3c').multiplyScalar(0.30); for (let i = 0; i < p.count; i++) { const t = Math.min(1, Math.max(0, p.getY(i) / 20 * 0.7 + 0.5)), q = lo.clone().lerp(hi, t * t * (3 - 2 * t)); c.push(q.r, q.g, q.b); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); s.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }))); } } // soft sky-to-ground gradient, no hard horizon
+  else { s.background = new THREE.Color('#0d1222'); box(9, 5, 0, 8, 5, '#93a6d8', 0.55); for (const a of [-1, 1]) box(1.5, 2.2, 2.0 + a * 0.85, 3.6, 5.5, '#fff0dc', 16); box(1.0, 1.0, -5, 3, 4, '#ffb066', 3); box(14, 14, 0, -3, 0, '#5a4532', 0.35);  }
+  const g = new THREE.PMREMGenerator(renderer), t = g.fromScene(s, kind === 'day' ? 0.012 : 0, 0.1, 100).texture; g.dispose(); return t;
+}

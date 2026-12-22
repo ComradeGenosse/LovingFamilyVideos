@@ -1,0 +1,21 @@
+{
+  "name": "prana-film",
+  "version": "1.0.0",
+  "description": "Prana steps out: a 15 s three.js short",
+  "scripts": {
+    "sculpt": "node scripts/bake.mjs",
+    "build": "node scripts/bake.mjs && esbuild src/main.js --bundle --minify --outfile=dist/film.js && esbuild src/lookdev.js --bundle --minify --outfile=dist/lookdev.js",
+    "preview": "node scripts/preview.mjs",
+    "music": "node scripts/events.mjs && python3 scripts/music.py",
+    "render": "node scripts/render.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  },
+  "type": "module",
+  "private": true
+}

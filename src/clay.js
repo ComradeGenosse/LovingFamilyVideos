@@ -1,0 +1,27 @@
+// Bare sculpt viewer: no fur, no paint. Renders from the same camera as each reference photo.
+import * as THREE from 'three';
+import { surfaceNets, trim, relax } from './sdf.js';
+import * as H from './head.js';
+import { sculpt } from './body.js';
+import SOL from '../measure/solution.json';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(900, 900); document.body.appendChild(r.domElement); r.shadowMap.enabled = true; r.toneMapping = THREE.NeutralToneMapping;
+const sc = new THREE.Scene(); sc.background = new THREE.Color('#777b80'); const cam = new THREE.PerspectiveCamera(20, 1, 0.05, 80);
+sc.add(new THREE.HemisphereLight('#ffffff', '#6a6a70', 1.5)); const key = new THREE.DirectionalLight('#ffffff', 2.4); key.castShadow = true; key.shadow.mapSize.set(3072, 3072); Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 0.1, far: 24 }); key.shadow.bias = -0.002; key.shadow.normalBias = 0.03; key.shadow.radius = 5; sc.add(key, key.target);
+const root = new THREE.Group(); root.scale.setScalar(1 / H.EU); root.position.set(-H.HO[0] / H.EU, -H.HO[1] / H.EU, -H.HO[2] / H.EU); sc.add(root); let parts = []; // shown in eye units, like the photo cameras
+const E = (x, y, z) => H.toEU(x, y, z);
+function put(m, colorAt, rough = 0.75) { const g = new THREE.BufferGeometry(), P = m.position, c = new Float32Array(P.length); for (let i = 0; i < P.length; i += 3) c.set(colorAt(...E(P[i], P[i + 1], P[i + 2]), m.normal[i], m.normal[i + 1], m.normal[i + 2]), i); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(m.normal, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.setIndex(new THREE.BufferAttribute(m.index, 1)); g.userData.rest = P.slice(); const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough })); o.castShadow = o.receiveShadow = true; root.add(o); parts.push(o); return P.length / 3; }
+window.buildClay = (q = 1) => {
+  const t0 = performance.now(); let n = 0; const tint = (x, y, z) => { const ax = Math.abs(x); if (H.mouthField(ax, y, z) < 0.012) return [0.10, 0.045, 0.045]; if (y > 0.1 && ax > 0.2 && z < -0.2) { const [s, v, h, rim] = H.earCoords(ax, y, z); if (h > 0 && h < 0.12 && rim < -0.03 && v > 0.0) return [0.62, 0.44, 0.38]; } return [0.60, 0.55, 0.50]; };
+  for (const m of sculpt(q)) n += put(m, tint);
+  const nose = relax(trim(surfaceNets((x, y, z) => { const p = E(x, y, z); return H.noseField(Math.abs(p[0]), p[1], p[2]) * H.EU; }, H.hp([-0.24, -0.82, 0.58]), H.hp([0.24, -0.38, 0.98]), 0.0012 / q, 0.0007)), (x, y, z) => { const p = E(x, y, z); return H.noseField(Math.abs(p[0]), p[1], p[2]) * H.EU; }, 3, 0.0007, 0.0012); put(nose, () => [0.012, 0.010, 0.009], 0.4);
+  for (const s of [1, -1]) { const m = new THREE.Mesh(new THREE.SphereGeometry(H.EYE.r * H.EU, 48, 32), new THREE.MeshStandardMaterial({ color: '#0b0908', roughness: 0.15 })); m.position.set(...H.hp([s * H.EYE.c[0], H.EYE.c[1], H.EYE.c[2]])); root.add(m); parts.push(m); }
+  jaw(0); return `${n} verts, ${(performance.now() - t0) | 0} ms`;
+};
+window.jaw = (a) => { for (const o of parts) { const g = o.geometry, R0 = g.userData.rest; if (!R0) continue; const P = g.attributes.position.array; for (let i = 0; i < P.length; i += 3) { const [x, y, z] = E(R0[i], R0[i + 1], R0[i + 2]), w = H.jawWeight(Math.abs(x), y, z); if (!w) { P[i + 1] = R0[i + 1]; P[i + 2] = R0[i + 2]; continue; } const [b, c] = H.turnJaw(y, z, (a - H.JAW_OPEN) * w), q = H.hp([x, b, c]); P[i + 1] = q[1]; P[i + 2] = q[2]; } g.attributes.position.needsUpdate = true; g.computeVertexNormals(); } };
+const lightFrom = (yaw, pit, at) => { key.position.set(at[0] + Math.sin(yaw) * Math.cos(pit) * 10, at[1] + Math.sin(pit) * 10, at[2] + Math.cos(yaw) * Math.cos(pit) * 10); key.target.position.set(...at); key.target.updateMatrixWorld(); };
+window.view = (yaw, pit, span = 3.1, at = [0, 0.05, -0.3], w = 900, h = 900, ly, lp) => { r.setSize(w, h); lightFrom(ly ?? yaw + 0.55, lp ?? 0.75, at); const D = 14 * Math.max(1, span / 3.1); cam.clearViewOffset(); cam.fov = (2 * Math.atan(span / 2 / D) * 180) / Math.PI; cam.aspect = w / h; cam.updateProjectionMatrix(); cam.position.set(at[0] + Math.sin(yaw) * Math.cos(pit) * D, at[1] + Math.sin(pit) * D, at[2] + Math.cos(yaw) * Math.cos(pit) * D); cam.up.set(0, 1, 0); cam.lookAt(...at); r.render(sc, cam); return r.domElement.toDataURL('image/jpeg', 0.93); };
+window.photo = (name, [x0, y0, x1, y1], w) => { // same lens, same viewpoint as the photograph
+  const c = SOL.cams[name], h = Math.round((w * (y1 - y0)) / (x1 - x0)); r.setSize(w, h); const v = new THREE.Vector3(...c.rotvec), a = v.length(), q = new THREE.Quaternion().setFromAxisAngle(v.normalize(), a).invert();
+  cam.quaternion.copy(q); cam.position.set(...c.t).negate().applyQuaternion(q); cam.fov = (2 * Math.atan(c.size[1] / 2 / c.f) * 180) / Math.PI; cam.aspect = c.size[0] / c.size[1]; cam.setViewOffset(c.size[0], c.size[1], x0, y0, x1 - x0, y1 - y0); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(q), rt = new THREE.Vector3(1, 0, 0).applyQuaternion(q), bk = new THREE.Vector3(0, 0, 1).applyQuaternion(q); key.target.position.set(0, -0.1, -0.3); key.position.copy(key.target.position).addScaledVector(bk, 7).addScaledVector(up, 6).addScaledVector(rt, 3); key.target.updateMatrixWorld(); r.render(sc, cam); return r.domElement.toDataURL('image/jpeg', 0.93); };
+window.ready = true;
