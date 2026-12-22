@@ -118,10 +118,10 @@ API int grow(const f32 *P, const f32 *N, const u32 *T, int nt, const f32 *F, con
     // locks within locks
     f32 s1 = mix(cl(0.30f * base + 0.0016f, 0.0021f, 0.0120f), 0.0022f, 0.f) * f[F_WIDE], s2 = s1 * 0.40f; Lock L1 = lock(p, s1, 1), L2 = lock(p, s2, 2);
     f32 lr = u01(hs(L1.id + 7)), lq = u01(hs(L1.id + 9)), sr = u01(hs(L2.id + 5));
-    f32 len = base * (0.80f + 0.26f * rnd()) * mix(1.f, 0.80f + 0.42f * lr, 1.f - 0.6f * calm);
+    f32 lng = ss(0.018f, 0.032f, base), vary = mix(0.42f, 0.72f, lng); f32 len = base * (0.80f + 0.26f * rnd()) * mix(1.f, 1.01f - 0.5f * vary + vary * lr, 1.f - 0.6f * calm); // on long fur the tufts end at different heights, like shingles
     // comb direction with a slow drift, a turn shared by the lock and a little personal jitter
     V3 d = norm(v3(f[F_COMB], f[F_COMB + 1], f[F_COMB + 2])); f32 w = 0.15f * (1 - 0.7f * calm); d.x += w * noise(p.x * 24, p.y * 24, p.z * 24); d.y += w * noise(p.x * 24 + 7, p.y * 24, p.z * 24); d.z += w * noise(p.x * 24, p.y * 24 + 7, p.z * 24);
-    d = norm(mad(d, n, -dot(d, n))); V3 sd = cross(n, d); f32 turn = (lq - 0.5f) * 0.42f * (1 - 0.6f * calm) + (sr - 0.5f) * 0.22f + (rnd() - 0.5f) * mix(0.22f, 0.16f, fine) + (fly ? (rnd() - 0.5f) * 1.0f : 0.f); d = norm(mad(d, sd, turn)); sd = cross(n, d);
+    d = norm(mad(d, n, -dot(d, n))); V3 sd = cross(n, d); f32 turn = (lq - 0.5f) * mix(0.42f, 0.95f, lng) * (1 - 0.6f * calm) + (sr - 0.5f) * 0.22f + (rnd() - 0.5f) * mix(0.22f, 0.16f, fine) + (fly ? (rnd() - 0.5f) * 1.0f : 0.f); d = norm(mad(d, sd, turn)); sd = cross(n, d);
     // combing in the triangle's own coordinates, so it follows every stretch and fold of the skin
     { f32 g11 = dot(e1, e1), g12 = dot(e1, e2), g22 = dot(e2, e2), h1 = dot(d, e1), h2 = dot(d, e2), D = g11 * g22 - g12 * g12; if (D < 1e-22f) continue; S.ta = (h1 * g22 - h2 * g12) / D; S.tb = (h2 * g11 - h1 * g12) / D; }
     V3 o1 = sub(L1.c, p), o2 = sub(L2.c, p); f32 k1 = f[F_CLUMP] * (fly ? 0.f : 1.f) * mix(0.45f, 1.f, ss(0.0035f, 0.0085f, base)), k2 = k1 * 0.75f;
@@ -133,7 +133,7 @@ API int grow(const f32 *P, const f32 *N, const u32 *T, int nt, const f32 *F, con
     S.wa = f[F_CURL] * len * (0.5f + 0.7f * lr); S.wp = 6.283f * (lq + 0.12f * rnd());
     // colour: every hair is either tan or white near a marking, some fall in between; darker guard hairs and pale undercoat are mixed through
     f32 mixw = f[F_MIX] * ss(0.f, 0.09f, f[F_W]) * ss(1.f, 0.91f, f[F_W]), wq = f[F_W] + mixw * (rnd() - 0.5f) + 0.30f * mixw * noise(p.x * 160, p.y * 160, p.z * 160) + 0.16f * mixw * (lr - 0.5f), ww = ss(0.36f, 0.64f, wq); if (rnd() < 0.18f) ww = ss(0.05f, 0.95f, wq);
-    f32 bd = f[F_BAND] * (1.f - ww), lt = u01(hs(L1.id + 11)), tone = (1.f - 0.07f * (1 - 0.6f * calm) + 0.14f * (1 - 0.6f * calm) * rnd()) * mix(1.f, 0.90f + 0.20f * lt, 1 - 0.5f * calm) * mix(1.f, 0.78f + 0.44f * lt, bd * bd) * (0.96f + 0.08f * sr), gu = rnd(), dark = f[F_DARK], cr[3], ct[3];
+    f32 bd = f[F_BAND] * (1.f - ww), lt = f[F_REG] < 0.5f ? 0.42f + 0.16f * u01(hs(L1.id + 11)) : u01(hs(L1.id + 11)), tone = (1.f - 0.13f * (1 - 0.6f * calm) + 0.26f * (1 - 0.6f * calm) * rnd()) * mix(1.f, 0.90f + 0.20f * lt, 1 - 0.5f * calm) * mix(1.f, 0.78f + 0.44f * lt, bd * bd) * (0.96f + 0.08f * sr), gu = rnd(), dark = f[F_DARK], cr[3], ct[3];
     for (int k = 0; k < 3; k++) { f32 tn = f[F_TAN + k], wh = f[F_WHITE + k], rt = tn, tp = tn; static const f32 pale[3] = {0.88f, 0.66f, 0.41f}, deep[3] = {0.22f, 0.10f, 0.05f};
       if (gu < 0.16f * (1.f - calm) * sat(1.f - 2.2f * dark + 0.22f)) { rt = mix(tn, pale[k], 0.30f); tp = mix(tn, pale[k], 0.28f); } else if (gu > 1.f - dark * (1.f - ww)) { rt = tn * 0.72f; tp = mix(tn, deep[k], 0.62f); } else { rt = tn * mix(0.90f, 0.62f, bd); tp = mix(tn * 1.05f, pale[k], mix(0.08f, 0.50f * (0.55f + 0.60f * lt), bd)); }
       cr[k] = mix(rt, wh * 0.95f, ww) * tone; ct[k] = mix(tp, wh * 1.02f, ww) * mix(tone, 1.f, 0.5f * ww); }
@@ -289,7 +289,7 @@ static void soften(const Strand *S, int i, const Curve *c, V3 cam, Soft *o) {
 }
 // Light wanders sideways through a coat before it comes out again, far in white hair, less in tan: every tuft shares its light with those beside it (neighbours in store are neighbours on the skin).
 static void spread(const Strand *S, const f32 *P, const f32 *N, const u32 *at, Soft *a, Soft *b, int n) {
-  f32 r = 0.0085f * Fr.scale, ir = 1.f / (r * r); for (int i = 0; i < n; i++) { if (at[i] == 0xffffffffu) continue; const Strand *s = S + at[i]; V3 p = ld(P, s->v0), nn = ld(N, s->v0); f32 t = s->tip[1] * 0.00392157f, m = mix(0.40f, 0.88f, ss(0.30f, 0.75f, t * t)), w = 0; f32 q[6] = {0, 0, 0, 0, 0, 0};
+  f32 r = 0.0085f * Fr.scale, ir = 1.f / (r * r); for (int i = 0; i < n; i++) { if (at[i] == 0xffffffffu) continue; const Strand *s = S + at[i]; V3 p = ld(P, s->v0), nn = ld(N, s->v0); f32 t = s->tip[1] * 0.00392157f, m = mix(0.16f, 0.80f, ss(0.30f, 0.75f, t * t)), w = 0; f32 q[6] = {0, 0, 0, 0, 0, 0};
     for (int j = i - 9; j <= i + 9; j++) { if (j < 0 || j >= n || at[j] == 0xffffffffu) continue; const Strand *e = S + at[j]; V3 d = sub(ld(P, e->v0), p); f32 g = dot(ld(N, e->v0), nn); if (g < 0.5f || e->reg != s->reg) continue; f32 k = exp_(-dot(d, d) * ir) * g; w += k; for (int c = 0; c < 3; c++) { q[c] += a[j].a[c] * k; q[c + 3] += a[j].b[c] * k; } }
     b[i] = a[i]; w = 1.f / w; for (int c = 0; c < 3; c++) { b[i].a[c] = mix(a[i].a[c], q[c] * w, m); b[i].b[c] = mix(a[i].b[c], q[c + 3] * w, m); } }
 }
