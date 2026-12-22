@@ -49,8 +49,8 @@ export class Surface {
     b.setIndex(new THREE.BufferAttribute(Uint32Array.from([...[dry, wet].flatMap((x) => [x])].reduce((a, x) => { for (const i of x) a.push(i); return a; }, [])), 1)); b.addGroup(0, dry.length, 0); b.addGroup(dry.length, wet.length, 1); g.mesh.material = [m.dry, m.moist];
   }
   growHair(density, extra) { // extra: hand-placed long hairs (whiskers, lashes)
-    const g = this.pieces[0], a = E.mark(), F = put(this.coatF), own = put(this.own), cdf = E.alloc(g.tn * 4), tri = this.p.tri, tot = E.grow_area(this.p.rest, tri, g.tn, own, F, cdf), K = Math.round(tot * density), S = E.strand_size(), tmp = E.alloc(K * S), n = E.grow(this.p.rest, this.p.nrest, tri, g.tn, F, cdf, tot, K, 11, FUR.width, tmp), keep = new Uint8Array(E.memory.buffer, tmp, n * S).slice(); E.release(a);
-    const x = extra ? extra(this) : new Uint8Array(0); this.K = n + x.length / S; this.S = E.alloc(this.K * S); u8(this.S, n * S).set(keep); if (x.length) u8(this.S + n * S, x.length).set(x); this.n1 = x.length / S; this.key = E.alloc(this.K * 4); this.softAt = E.alloc(this.K * E.soft_size()); this.order = E.alloc(this.K * 4); this.coatF = null; return n;
+    const g = this.pieces[0], a = E.mark(), F = put(this.coatF), own = put(this.own), cdf = E.alloc(g.tn * 4), tri = this.p.tri, tot = E.grow_area(this.p.rest, tri, g.tn, own, F, cdf), K = Math.round(tot * density), S = E.strand_size(), tmp = E.alloc(K * S), n = E.grow(this.p.rest, this.p.nrest, tri, g.tn, F, cdf, tot, K, 11, FUR.width, tmp), sorted = E.alloc(n * 4); E.arrange(tmp, n, this.p.rest, this.p.nrest, E.alloc(n * 4), sorted, E.alloc(n * 4)); const from = new Uint32Array(E.memory.buffer, tmp, n * S / 4).slice(), at = u32(sorted, n).slice(), w = S / 4; E.release(a);
+    const x = extra ? extra(this) : new Uint8Array(0); this.K = n + x.length / S; this.S = E.alloc(this.K * S); { const to = u32(this.S, n * w); for (let i = 0, o = 0; i < n; i++) for (let k = at[i] * w, e = k + w; k < e;) to[o++] = from[k++]; } if (x.length) u8(this.S + n * S, x.length).set(x); this.n1 = x.length / S; this.key = E.alloc(this.K * 4); this.softAt = E.alloc(this.K * E.soft_size()); this.order = E.alloc(this.K * 4); this.gid = E.alloc(this.K * 4); this.coatF = null; return n;
   }
   point(i) { return f32(this.p.pos + i * 12, 3); } // where a point of skin is now
   // bones: three.js skeleton; face: {control: weight}; jaw: radians the lower jaw turns down from where it was sculpted; lids: 0 open … 1 shut
@@ -136,7 +136,7 @@ export class FurPass { // lays the drawn hair over what three.js rendered: rgb =
     const { W, H, r } = this, S = dog && dog.surface; this.mz.uniforms.near.value = cam.near; this.mz.uniforms.far.value = cam.far; this.pass(this.mz, this.zt);
     if (this.on) {
       if (this.edges) this.outlines(cam, dog); const m = pool; r.readRenderTargetPixels(this.zt, 0, 0, W, H, this.zb); { const z = f32(m.sz, W * H), b = this.zb; for (let i = 0, j = 0; i < z.length; i++, j += 4) z[i] = b[j]; } E.clear(m.fb, W * H * 4); E.clear(m.fz, W * H);
-      this.count = E.draw(S.S, S.K, S.p.pos, S.p.nor, S.key, S.order, m.fb, m.fz, m.f0, m.sz, S.softAt); E.finish(m.fb, m.fz, W * H);
+      this.count = E.draw(S.S, S.K, S.p.pos, S.p.nor, S.key, S.order, m.fb, m.fz, m.f0, m.sz, S.softAt, S.gid); E.finish(m.fb, m.fz, W * H);
       const up = (t, d, fm) => { if (t.image.width !== W || t.image.height !== H) { t.dispose(); t.image = { data: d, width: W, height: H }; } else t.image.data = d; t.format = fm; t.needsUpdate = true; }; up(this.tH, f32(m.fb, W * H * 4), THREE.RGBAFormat); up(this.tZ, f32(m.fz, W * H), THREE.RedFormat);
     }
     this.mc.uniforms.on.value = this.on ? 1 : 0; this.pass(this.mc, this.out); return this.out;

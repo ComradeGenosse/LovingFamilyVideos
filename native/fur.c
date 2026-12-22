@@ -146,6 +146,14 @@ API int grow(const f32 *P, const f32 *N, const u32 *T, int nt, const f32 *F, con
   return o;
 }
 
+// An order in which hairs that stand side by side on the skin also lie side by side in store (first by the way the skin faces, then along a space-filling curve): shared light and speed both depend on it
+IN u32 part3(u32 x) { x &= 511; x = (x | x << 16) & 0x30000ff; x = (x | x << 8) & 0x300f00f; x = (x | x << 4) & 0x30c30c3; return (x | x << 2) & 0x9249249; }
+API void arrange(const Strand *S, int n, const f32 *P, const f32 *N, u32 *key, u32 *out, u32 *tmp) {
+  for (int i = 0; i < n; i++) { const Strand *s = S + i; f32 r0 = 1.f - s->b1 - s->b2; V3 p = add(add(mul(ld(P, s->v0), r0), mul(ld(P, s->v1), s->b1)), mul(ld(P, s->v2), s->b2)), q = ld(N, s->v0); f32 x = ab(q.x), y = ab(q.y), z = ab(q.z); u32 f = x >= y && x >= z ? (q.x < 0) : y >= z ? 2 + (q.y < 0) : 4 + (q.z < 0);
+    key[i] = f << 27 | part3((u32)((p.x + 0.6f) * 426.f)) | part3((u32)((p.y + 0.1f) * 426.f)) << 1 | part3((u32)((p.z + 0.8f) * 340.f)) << 2; out[i] = i; }
+  for (int pass = 0; pass < 3; pass++) { static u32 c[1025]; int sh = pass * 10; for (int i = 0; i < 1025; i++) c[i] = 0; for (int i = 0; i < n; i++) c[(key[i] >> sh & 1023) + 1]++; for (int i = 0; i < 1024; i++) c[i + 1] += c[i]; for (int i = 0; i < n; i++) tmp[c[key[out[i]] >> sh & 1023]++] = out[i]; for (int i = 0; i < n; i++) out[i] = tmp[i]; }
+}
+
 /* =========================================================== the frame -- */
 typedef struct { f32 type, px, py, pz, dx, dy, dz, r, g, b, dist, decay, cone, pen, deep, wrap; } Light; // type: 0 far away, 1 bulb, 2 spot;  deep: index of its depth map or -1
 typedef struct {
@@ -211,7 +219,7 @@ IN f32 fall(const Light *q, V3 p, V3 *d) { // direction to a lamp and how much o
 // One sample of a soft light: (jx, jy) is this hair's own place inside the blur, so shadows between body parts fade softly; slope keeps a surface from shading itself
 IN f32 reach1(const Deep *d, V3 p, f32 jx, f32 jy, f32 kap, f32 slack, f32 slope) {
   f32 x, y, z; if (!into(d, p, &x, &y, &z)) return 1.f; int R = d->R; f32 r = d->soft / d->mm; int i = (int)(x + jx * r), j = (int)(y + jy * r); f32 lit = 1.f;
-  if (i >= 0 && j >= 0 && i < R && j < R) { f32 rl = sq(jx * jx + jy * jy) * d->soft; lit = sat(1.f - (z - d->body[j * R + i] - slack - rl * slope) / (0.0040f * Fr.scale + 0.6f * rl)); if (lit <= 0.f) return 0.f; }
+  if (i >= 0 && j >= 0 && i < R && j < R) { f32 rl = sq(jx * jx + jy * jy) * d->soft; lit = sat(1.f - (z - d->body[j * R + i] - slack - (rl + 1.7f * d->mm) * slope) / (0.0040f * Fr.scale + 0.6f * rl)); if (lit <= 0.f) return 0.f; } // 1.7 pixels: the points of the skin are drawn that wide
   i = (int)(x + jx * 1.3f); j = (int)(y + jy * 1.3f); if (i < 0 || j < 0 || i >= R || j >= R) return lit; int g = j * R + i; f32 dz = z - d->near[g]; return dz <= 0.f || kap <= 0.f ? lit : lit * exp_(-kap * coat_od(d, g, dz));
 }
 // light coming up from the floor is dimmed where she keeps light from the floor
@@ -269,25 +277,38 @@ static void soften(const Strand *S, int i, const Curve *c, V3 cam, Soft *o) {
   for (int l = 0; l < Fr.nl; l++) {
     const Light *q = Li + l; int e = (int)q->deep; if (e < 0 || Dp[e].soft <= 0.f) continue; V3 d; f32 L = fall(q, c->p[0], &d); if (L * mx(q->r, mx(q->g, q->b)) < 0.003f) continue; const Deep *D = &Dp[e]; f32 md = dot(Nn, d); if (md < -0.80f && thin == 0.f) continue;
     f32 nd = dot(Nl, d), tg = mn(3.f, sq(mx(0.f, 1.f - md * md)) / mx(0.12f, ab(md))), x = l & 1 ? jx : jy, y = l & 1 ? -jy : jx; if (l & 2) { f32 z = x * 0.5f - y * 0.866f; y = x * 0.866f + y * 0.5f; x = z; } L *= from_floor(c->p[0], d);
-    f32 v0 = reach1(D, p0, x, y, k0, sl, tg), v1 = reach1(D, p1, x, y, k1, sl, tg); if (L * mx(q->r, mx(q->g, q->b)) > Fr.tune[3]) { V3 pm = v3(mix(p0.x, p1.x, 0.40f), mix(p0.y, p1.y, 0.40f), mix(p0.z, p1.z, 0.40f)); f32 vm = 0, r = 0.0080f * k / D->soft; for (int e = 0; e < 5; e++) vm += reach1(D, pm, TAP[e][0] * r + x * 0.6f, TAP[e][1] * r + y * 0.6f, k1, sl, tg); vm *= 0.2f; f32 lg = ss(0.008f, 0.024f, s->len), dim = mix(ss(-0.16f, 0.34f, md), ss(-0.70f, 0.12f, md), lg); v0 = mix(v0, vm, 0.45f) * dim; v1 = mix(v1, vm, Fr.tune[4]) * dim; } // a strong lamp: each hair here stands for a small tuft, so it shares the light of the coat around it instead of glittering on its own if (thin > 0 && md < 0.12f) { f32 a = L * sat(0.12f - md) * reach1(D, p1, 0, 0, 0.f, 0.017f * k, 0.f) * 0.16f; r.a[0] += q->r * a; r.a[1] += q->g * a * 0.40f; r.a[2] += q->b * a * 0.24f; r.b[0] += q->r * a; r.b[1] += q->g * a * 0.40f; r.b[2] += q->b * a * 0.24f; }
+    f32 v0 = reach1(D, p0, x, y, k0, sl, tg), v1 = reach1(D, p1, x, y, k1, sl, tg); if (L * mx(q->r, mx(q->g, q->b)) > Fr.tune[3]) { V3 pm = v3(mix(p0.x, p1.x, 0.40f), mix(p0.y, p1.y, 0.40f), mix(p0.z, p1.z, 0.40f)); f32 vm = 0, r = 0.0080f * k / D->soft; for (int e = 0; e < 5; e++) vm += reach1(D, pm, TAP[e][0] * r + x * 0.6f, TAP[e][1] * r + y * 0.6f, k1, sl, tg); vm *= 0.2f; f32 lg = ss(0.008f, 0.024f, s->len), dim = mix(ss(-0.16f, 0.34f, md), ss(-0.70f, 0.12f, md), lg); v0 = mix(v0, vm, 0.45f) * dim; v1 = mix(v1, vm, Fr.tune[4]) * dim; } // a strong lamp: each hair here stands for a small tuft, so it shares the light of the coat around it instead of glittering on its own
+    if (thin > 0 && md < 0.12f) { f32 a = L * sat(0.12f - md) * reach1(D, p1, 0, 0, 0.f, 0.017f * k, 0.f) * 0.16f; r.a[0] += q->r * a; r.a[1] += q->g * a * 0.40f; r.a[2] += q->b * a * 0.24f; r.b[0] += q->r * a; r.b[1] += q->g * a * 0.40f; r.b[2] += q->b * a * 0.24f; }
     f32 df = L * sat((nd + q->wrap) / (1.f + q->wrap)), d0 = df * (0.56f + 0.44f * sq(mx(0.f, 1.f - dot(t0, d) * dot(t0, d)))), d1 = df * (0.56f + 0.44f * sq(mx(0.f, 1.f - dot(t1, d) * dot(t1, d)))), a0 = d0 * v0, a1 = d1 * v1; un0[0] += q->r * d0; un0[1] += q->g * d0; un0[2] += q->b * d0; un1[0] += q->r * d1; un1[1] += q->g * d1; un1[2] += q->b * d1;
     r.a[0] += q->r * a0; r.a[1] += q->g * a0; r.a[2] += q->b * a0; r.b[0] += q->r * a1; r.b[1] += q->g * a1; r.b[2] += q->b * a1;
     f32 fr = sat(md * 2.f + 0.5f) * L * v1; if (fr > 0.02f) { V3 H = norm(add(d, V)); f32 u = dot(tm, H) + 0.10f; u = mx(0.f, 1.f - u * u); u *= u; u *= u; u *= u; f32 w = u * (0.10f + 0.40f * u * u) * fr; r.s[0] += q->r * w; r.s[1] += q->g * w; r.s[2] += q->b * w; }
   }
   for (int e = 0; e < 3; e++) { f32 al = Fr.tune[0] * (0.35f * cr[e] + 0.65f * ct[e]), v = r.a[e] / mx(1e-6f, un0[e]); if (v < 1.f) r.a[e] /= 1.f - al * (1.f - v); v = r.b[e] / mx(1e-6f, un1[e]); if (v < 1.f) r.b[e] /= 1.f - al * (1.f - v); } // light bouncing from hair to hair fills the hollows: strongly in white fur, warmly in tan
+  f32 pale = sat(l1 * 1.5f - 0.45f); for (int e = 0; e < 3; e++) if (r.b[e] > r.a[e]) r.a[e] += (r.b[e] - r.a[e]) * 0.55f * pale; // white hair carries light down to its roots
   *o = r;
 }
-static u32 bucket[65537];
+// Light wanders sideways through a coat before it comes out again, far in white hair, less in tan: every tuft shares its light with those beside it (neighbours in store are neighbours on the skin).
+static void spread(const Strand *S, const f32 *P, const f32 *N, const u32 *at, Soft *a, Soft *b, int n) {
+  f32 r = 0.0085f * Fr.scale, ir = 1.f / (r * r); for (int i = 0; i < n; i++) { if (at[i] == 0xffffffffu) continue; const Strand *s = S + at[i]; V3 p = ld(P, s->v0), nn = ld(N, s->v0); f32 t = s->tip[1] * 0.00392157f, m = mix(0.40f, 0.88f, ss(0.30f, 0.75f, t * t)), w = 0; f32 q[6] = {0, 0, 0, 0, 0, 0};
+    for (int j = i - 9; j <= i + 9; j++) { if (j < 0 || j >= n || at[j] == 0xffffffffu) continue; const Strand *e = S + at[j]; V3 d = sub(ld(P, e->v0), p); f32 g = dot(ld(N, e->v0), nn); if (g < 0.5f || e->reg != s->reg) continue; f32 k = exp_(-dot(d, d) * ir) * g; w += k; for (int c = 0; c < 3; c++) { q[c] += a[j].a[c] * k; q[c + 3] += a[j].b[c] * k; } }
+    b[i] = a[i]; w = 1.f / w; for (int c = 0; c < 3; c++) { b[i].a[c] = mix(a[i].a[c], q[c] * w, m); b[i].b[c] = mix(a[i].b[c], q[c + 3] * w, m); } }
+}
+static u32 bucket[65537]; static int stray; API int strays(void) { return stray; }
 // returns how many strands were drawn. key / order: scratch, one entry per strand
 API u32 soft_size(void) { return sizeof(Soft); }
-API int draw(const Strand *S, int K, const f32 *P, const f32 *N, f32 *key, u32 *order, f32 *fb, f32 *fz, f32 *f0, const f32 *sz, Soft *sf) {
+IN int beside(const Strand *a, const Strand *b, const f32 *P, const f32 *N) { V3 d = sub(ld(P, a->v0), ld(P, b->v0)); f32 r = 0.0075f * Fr.scale; return a->reg == b->reg && dot(d, d) < r * r && dot(ld(N, a->v0), ld(N, b->v0)) > 0.6f; }
+API int draw(const Strand *S, int K, const f32 *P, const f32 *N, f32 *key, u32 *order, f32 *fb, f32 *fz, f32 *f0, const f32 *sz, Soft *sf, u32 *gid) {
   FB = fb; FZ = fz; F0 = f0; SZ = sz; GW = Fr.W; GH = Fr.H; SOFT = 1.f / Fr.soft; BIAS = Fr.bias / Fr.soft; DARK = Fr.depthdark; const f32 *M = Fr.vp; V3 cam = v3(Fr.cam[0], Fr.cam[1], Fr.cam[2]); f32 k = Fr.scale, lo = 1e9f, hi = 0; int n = 0;
   for (int i = 0; i < K; i += Fr.stride) { // which strands can be seen at all?
     const Strand *s = S + i; V3 a = ld(P, s->v0); f32 r0 = 1.f - s->b1 - s->b2; V3 p = add(add(mul(a, r0), mul(ld(P, s->v1), s->b1)), mul(ld(P, s->v2), s->b2)), nn = add(add(mul(ld(N, s->v0), r0), mul(ld(N, s->v1), s->b1)), mul(ld(N, s->v2), s->b2)); key[i] = -1.f;
     V3 v = sub(cam, p); f32 vl = sq(dot(v, v)); if (dot(nn, v) < -(0.30f + 0.45f * s->lift) * vl) continue; f32 w = M[3] * p.x + M[7] * p.y + M[11] * p.z + M[15]; if (w < Fr.nearz + 0.01f) continue; f32 x = M[0] * p.x + M[4] * p.y + M[8] * p.z + M[12], y = M[1] * p.x + M[5] * p.y + M[9] * p.z + M[13], g = w * 1.02f + s->len * k * 6.f; if (x < -g || x > g || y < -g || y > g) continue;
     if (s->seg > 6) { Curve q; bend(s, P, N, &q); for (int j = 1; j <= q.m; j++) w = mn(w, M[3] * q.p[j].x + M[7] * q.p[j].y + M[11] * q.p[j].z + M[15]); w = mx(w, Fr.nearz); } else w -= s->len * k * 0.35f; key[i] = w; lo = mn(lo, w); hi = mx(hi, w); n++;
   }
-  int dome = 0; for (int l = 0; l < Fr.nl; l++) if (Li[l].deep >= 0 && Dp[(int)Li[l].deep].soft > 0.f) dome = 1; const int grp = Fr.stride * 3; if (dome) for (int i = 0; i < K; i += grp) { int at = -1; for (int j = i; j < i + grp && j < K; j += Fr.stride) if (key[j] >= 0.f) { at = j; break; } if (at < 0) continue; Curve q; bend(S + at, P, N, &q); soften(S, at, &q, cam, sf + i / grp); } // one evaluation serves three neighbouring hairs
+  int dome = 0; for (int l = 0; l < Fr.nl; l++) if (Li[l].deep >= 0 && Dp[(int)Li[l].deep].soft > 0.f) dome = 1; const int grp = Fr.stride * 3; if (dome) { // one evaluation serves three neighbouring hairs
+    int ng = (K + grp - 1) / grp; for (int i = 0; i < K; i += grp) { int at = -1; for (int j = i; j < i + grp && j < K; j += Fr.stride) if (key[j] >= 0.f) { at = j; break; } order[i / grp] = (u32)at; if (at < 0) continue; Curve q; bend(S + at, P, N, &q); soften(S, at, &q, cam, sf + ng + i / grp); }
+    spread(S, P, N, order, sf + ng, sf, ng); int ns = 2 * ng;
+    for (int i = 0; i < K; i += Fr.stride) if (key[i] >= 0.f) { int g = i / grp; const Strand *s = S + i; if (beside(s, S + order[g], P, N)) gid[i] = g; else if (g + 1 < ng && order[g + 1] != 0xffffffffu && beside(s, S + order[g + 1], P, N)) gid[i] = g + 1; else if (g && order[g - 1] != 0xffffffffu && beside(s, S + order[g - 1], P, N)) gid[i] = g - 1; else { Curve q; bend(s, P, N, &q); soften(S, i, &q, cam, sf + ns); gid[i] = ns; if (ns < K - 1) ns++; } } // a hair with no such neighbour gets its own
+    stray = ns - 2 * ng; }
   if (!n) return 0; f32 q = 65535.f / mx(1e-6f, hi - lo); for (int i = 0; i < 65537; i++) bucket[i] = 0; for (int i = 0; i < K; i += Fr.stride) if (key[i] >= 0) bucket[(int)((key[i] - lo) * q) + 1]++; for (int i = 0; i < 65536; i++) bucket[i + 1] += bucket[i]; for (int i = 0; i < K; i += Fr.stride) if (key[i] >= 0) order[bucket[(int)((key[i] - lo) * q)]++] = i;
   Curve c; const f32 ipi = 0.31830989f; V3 up = v3(Fr.up[0], Fr.up[1], Fr.up[2]);
   for (int o = 0; o < n; o++) {
@@ -302,7 +323,7 @@ API int draw(const Strand *S, int K, const f32 *P, const f32 *N, f32 *key, u32 *
     for (int l = 0; l < nl; l++) { const Light *q = Li + l; if (q->deep >= 0 && Dp[(int)q->deep].soft > 0.f) { Lr[l] = 0; continue; } Lr[l] = fall(q, c.p[0], &Ld[l]); Lm[l] = Lr[l] * mx(q->r, mx(q->g, q->b)); if (Lm[l] < 0.006f) { Lr[l] = 0; continue; } if (q->deep >= 0) for (int e = 0; e < 3; e++) Sh[(int)q->deep][e] = reach(&Dp[(int)q->deep], mad(c.p[e == 2 ? m : e ? (m + 1) / 2 : 0], Nn, 0.0015f * k), jx, jy, Kp[e], 0.0035f * k + c.L * 0.10f, sleek); }
     for (int j = 0; j <= m; j++) {
       f32 u = (f32)j / m, open = mix(1.f - oc, 1.f, sat(1.15f * u * (2.f - u))), r = 0, g = 0, b = 0, sr = 0, sg = 0, sb = 0, C0 = mix(cr[0], ct[0], u), C1 = mix(cr[1], ct[1], u), C2 = mix(cr[2], ct[2], u); V3 t = c.t[j]; { f32 M1 = 1.f / mx(0.02f, mx(C0, mx(C1, C2))), z = 0.28f * (1.f - open); C0 *= mix(1.f, C0 * M1, z); C1 *= mix(1.f, C1 * M1, z); C2 *= mix(1.f, C2 * M1, z); } // light that has bounced around deep in the coat comes out richer in colour
-      f32 am = open * open; r = mix(Fr.ground[0], Fr.sky[0], hh) * am; g = mix(Fr.ground[1], Fr.sky[1], hh) * am; b = mix(Fr.ground[2], Fr.sky[2], hh) * am; f32 lum = 0.4f * C0 + 0.5f * C1 + 0.1f * C2; if (dome) { const Soft *q = sf + order[o] / grp; f32 w = mix(1.f, open, Fr.tune[2]), z = u * (1.6f - 0.6f * u); r += mix(q->a[0], q->b[0], z) * w; g += mix(q->a[1], q->b[1], z) * w; b += mix(q->a[2], q->b[2], z) * w; f32 e = gl * u; sr += q->s[0] * e * (0.35f + 0.65f * sq(C0)); sg += q->s[1] * e * (0.35f + 0.65f * sq(C1)); sb += q->s[2] * e * (0.35f + 0.65f * sq(C2)); }
+      f32 am = open * open; r = mix(Fr.ground[0], Fr.sky[0], hh) * am; g = mix(Fr.ground[1], Fr.sky[1], hh) * am; b = mix(Fr.ground[2], Fr.sky[2], hh) * am; f32 lum = 0.4f * C0 + 0.5f * C1 + 0.1f * C2; if (dome) { const Soft *q = sf + gid[order[o]]; f32 w = mix(1.f, open, Fr.tune[2]), z = u * (1.6f - 0.6f * u); r += mix(q->a[0], q->b[0], z) * w; g += mix(q->a[1], q->b[1], z) * w; b += mix(q->a[2], q->b[2], z) * w; f32 e = gl * u; sr += q->s[0] * e * (0.35f + 0.65f * sq(C0)); sg += q->s[1] * e * (0.35f + 0.65f * sq(C1)); sb += q->s[2] * e * (0.35f + 0.65f * sq(C2)); }
       for (int l = 0; l < nl; l++) {
         const Light *q = Li + l; if (Lr[l] < 1e-5f) continue; V3 d = Ld[l]; f32 nd = dot(Nl, d), md = dot(Nn, d), tl = dot(t, d), sn = sq(mx(0.f, 1.f - tl * tl)), sh, wr = q->wrap; if (md < -0.75f && q->deep < 0) continue;
         if (s->reg == 7 && md < 0.12f) { f32 a = Lr[l] * sat(0.12f - md) * (q->deep >= 0 ? reach(&Dp[(int)q->deep], c.p[j], jx, jy, 0.f, 0.017f * k, 0.f) : 0.6f) * 0.16f; r += q->r * a; g += q->g * a * 0.40f; b += q->b * a * 0.24f; } // through the ear
