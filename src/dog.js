@@ -38,7 +38,7 @@ export function buildDog({ quality = 1, fur = 1, bald = false } = {}) {
   if (!bald) surface.growHair(FUR.density * fur, (sf) => {
     const R = rng(8), L = [], surf = (y, z) => { let x = 0.30; for (let k = 0; k < 24; k++) x -= H.headForm(x, y, z) * 0.8; return x; };
     for (const S of [1, -1]) {
-      for (const [z, y] of whiskerRoots) if (R() > 0.42) L.push({ p: hp([S * surf(y, z), y, z]), dir: [S * (0.85 + 0.25 * R()), -0.30 + 0.42 * R(), 0.16 - 0.95 * R()], len: 0.026 + 0.046 * R(), wid: 0.000125, col: R() < 0.10 ? [0.22, 0.17, 0.15] : [0.90, 0.87, 0.82], droop: 0.30, a: 0.8 }); // whiskers
+      for (const [z, y] of whiskerRoots) if (R() > 0.42) L.push({ p: hp([S * surf(y, z), y, z]), dir: [S * (0.85 + 0.25 * R()), -0.30 + 0.42 * R(), 0.16 - 0.95 * R()], len: 0.024 + 0.044 * R(), wid: 0.000105, col: R() < 0.22 ? [0.20, 0.15, 0.13] : [0.82, 0.78, 0.72], droop: 0.12, a: 0.8 }); // whiskers
       for (let k = 0; k < 4; k++) { const e = [-0.150 + 0.085 * R(), 0.135 + 0.040 * R()], a = onEye(S, e[0], e[1], EYE.r + 0.05), b = onEye(S, e[0] - 0.02 + 0.10 * R(), e[1] + 0.05, EYE.r + 0.09); L.push({ p: a, dir: b.map((v, i) => v - a[i]), len: 0.010 + 0.013 * R(), wid: 0.00008, col: [0.085, 0.045, 0.028], droop: 0.35, a: 0.7 }); } // a few longer dark hairs in the knot of the brow
       for (let k = 0; k < 4; k++) { const y = -0.40 - 0.10 * R(), z = 0.02 - 0.22 * R(); L.push({ p: hp([S * surf(y, z), y, z]), dir: [S, -0.35 * R(), -0.35], len: 0.020 + 0.022 * R(), wid: 0.00011, col: [0.35, 0.24, 0.16], droop: 0.3 }); } // on the cheek
       for (const q of RIM) for (let k = 0; k < 3; k++) { // short dark hairs fanning out from the lids: longest at the inner corner and along the outer half of the lower lid

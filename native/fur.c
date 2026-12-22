@@ -284,13 +284,13 @@ static void soften(const Strand *S, int i, const Curve *c, V3 cam, Soft *o) {
     f32 fr = sat(md * 2.f + 0.5f) * L * v1; if (fr > 0.02f) { V3 H = norm(add(d, V)); f32 u = dot(tm, H) + 0.10f; u = mx(0.f, 1.f - u * u); u *= u; u *= u; u *= u; f32 w = u * (0.10f + 0.40f * u * u) * fr; r.s[0] += q->r * w; r.s[1] += q->g * w; r.s[2] += q->b * w; }
   }
   for (int e = 0; e < 3; e++) { f32 al = Fr.tune[0] * (0.35f * cr[e] + 0.65f * ct[e]), v = r.a[e] / mx(1e-6f, un0[e]); if (v < 1.f) r.a[e] /= 1.f - al * (1.f - v); v = r.b[e] / mx(1e-6f, un1[e]); if (v < 1.f) r.b[e] /= 1.f - al * (1.f - v); } // light bouncing from hair to hair fills the hollows: strongly in white fur, warmly in tan
-  f32 pale = sat(l1 * 1.5f - 0.45f); for (int e = 0; e < 3; e++) if (r.b[e] > r.a[e]) r.a[e] += (r.b[e] - r.a[e]) * 0.55f * pale; // white hair carries light down to its roots
+  f32 pale = sat(l1 * 1.5f - 0.45f); for (int e = 0; e < 3; e++) if (r.b[e] > r.a[e]) r.a[e] += (r.b[e] - r.a[e]) * 0.76f * pale; // white hair carries light down to its roots
   *o = r;
 }
 // Light wanders sideways through a coat before it comes out again, far in white hair, less in tan: every tuft shares its light with those beside it (neighbours in store are neighbours on the skin).
 static void spread(const Strand *S, const f32 *P, const f32 *N, const u32 *at, Soft *a, Soft *b, int n) {
-  f32 r = 0.0085f * Fr.scale, ir = 1.f / (r * r); for (int i = 0; i < n; i++) { if (at[i] == 0xffffffffu) continue; const Strand *s = S + at[i]; V3 p = ld(P, s->v0), nn = ld(N, s->v0); f32 t = s->tip[1] * 0.00392157f, m = mix(0.16f, 0.80f, ss(0.30f, 0.75f, t * t)), w = 0; f32 q[6] = {0, 0, 0, 0, 0, 0};
-    for (int j = i - 9; j <= i + 9; j++) { if (j < 0 || j >= n || at[j] == 0xffffffffu) continue; const Strand *e = S + at[j]; V3 d = sub(ld(P, e->v0), p); f32 g = dot(ld(N, e->v0), nn); if (g < 0.5f || e->reg != s->reg) continue; f32 k = exp_(-dot(d, d) * ir) * g; w += k; for (int c = 0; c < 3; c++) { q[c] += a[j].a[c] * k; q[c + 3] += a[j].b[c] * k; } }
+  f32 r = 0.0110f * Fr.scale, ir = 1.f / (r * r); for (int i = 0; i < n; i++) { if (at[i] == 0xffffffffu) continue; const Strand *s = S + at[i]; V3 p = ld(P, s->v0), nn = ld(N, s->v0); f32 t = s->tip[1] * 0.00392157f, m = mix(0.16f, 0.86f, ss(0.30f, 0.75f, t * t)), w = 0; f32 q[6] = {0, 0, 0, 0, 0, 0};
+    for (int j = i - 12; j <= i + 12; j++) { if (j < 0 || j >= n || at[j] == 0xffffffffu) continue; const Strand *e = S + at[j]; V3 d = sub(ld(P, e->v0), p); f32 g = dot(ld(N, e->v0), nn); if (g < 0.5f || e->reg != s->reg) continue; f32 k = exp_(-dot(d, d) * ir) * g; w += k; for (int c = 0; c < 3; c++) { q[c] += a[j].a[c] * k; q[c + 3] += a[j].b[c] * k; } }
     b[i] = a[i]; w = 1.f / w; for (int c = 0; c < 3; c++) { b[i].a[c] = mix(a[i].a[c], q[c] * w, m); b[i].b[c] = mix(a[i].b[c], q[c + 3] * w, m); } }
 }
 static u32 bucket[65537]; static int stray; API int strays(void) { return stray; }
