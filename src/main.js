@@ -70,7 +70,7 @@ export function renderAt(t) {
 }
 window.renderFrame = (f) => { renderAt(f / FPS); return renderer.domElement.toDataURL('image/jpeg', 0.96); };
 window.timeFrame = (f) => { const a = performance.now(); renderAt(f / FPS); const g = renderer.getContext(), px = new Uint8Array(4); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); return performance.now() - a; };
-window.film = { scene, cam, L, LOOK, dog, house, renderer, THREE, post, furPass, follow }; // poke at things from the console
+window.film = { furLook, scene, cam, L, LOOK, dog, house, renderer, THREE, post, furPass, follow }; // poke at things from the console
 
 /* live preview controls */
 if (Q.get('render') === null) {

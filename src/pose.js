@@ -71,6 +71,7 @@ export function poseBones(dog, s0) { // skeleton only; returns what the skin nee
 }
 export function poseDog(dog, s0) {
   const { s, jaw, lids, S } = poseBones(dog, s0), face = muscles(s); if (s.face) for (const k in s.face) face[k] = (face[k] || 0) + s.face[k];
+  { const shut = s.jaw < 0.012; for (const m of dog.surface.meshes) if (/^(teeth|gum)/.test(m.name)) m.visible = !shut; dog.tongue.visible = !shut; }
   dog.surface.pose(dog.skeleton, face, jaw, lids, S); restBand(dog);
 }
 // The collar rides on the neck. When her throat moves (lifting the head, opening the mouth) the skin pushes the front of
