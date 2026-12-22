@@ -22,8 +22,8 @@ const sided = {
   },
   // along the sides of the mouth the lips stay close together, so it opens in front and not like a flap
   zip: (x, y, z, j, n) => {
-    const d = z - K[2]; if (d < -0.03 || d > 0.44 || x < 0.05 || !notNose(n)) return null; const f = sstep(-0.02, 0.09, d) * sstep(0.44, 0.12, d) * sstep(0.05, 0.16, x), lo = lowS(y, z, x), up = y - H.lipY(z, x), a = j * Math.exp(-((lo / (lo > 0 ? 0.10 : 0.17)) ** 2)), b = (1 - j) * Math.exp(-((up / (up > 0 ? 0.13 : 0.10)) ** 2));
-    return sum(V(f * a, [0.016, 0.030, 0.004]), V(f * b, [0.004, -0.006, 0]));
+    const d = z - K[2]; if (d < -0.03 || d > 0.52 || x < 0.05 || !notNose(n)) return null; const f = sstep(-0.02, 0.24, d) * sstep(0.52, 0.32, d) * sstep(0.05, 0.16, x), lo = lowS(y, z, x), up = y - H.lipY(z, x), a = j * Math.exp(-((lo / (lo > 0 ? 0.10 : 0.17)) ** 2)), b = (1 - j) * Math.exp(-((up / (up > 0 ? 0.13 : 0.10)) ** 2));
+    return sum(V(f * a, [0.044 * sstep(0.40, 0.20, d), 0.072, 0.004]), V(f * b, [0.004, -0.006, 0])); // like a web between the jaws: only in front of the canines does the lower lip hang free (smiling photograph)
   },
   // the lower lip rolls outward and shows its dark, moist edge as a band from the chin up to the corner
   roll: (x, y, z, j, n) => {
