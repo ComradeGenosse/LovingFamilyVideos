@@ -34,7 +34,7 @@ export const doorShake = (t) => (t > DOOR.start && t < DOOR.end + 0.12 ? 0.0022 
 const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const wander = (t, k) => Math.sin(t * 1.13 + k * 2.1) * 0.5 + Math.sin(t * 0.47 + k * 5.3) * 0.35 + Math.sin(t * 2.31 + k * 1.7) * 0.15; // slow drift, never quite repeating
 // a blink shuts in about 80 ms and opens more slowly: [time, how far]
-const BLINKS = [[2.95, 1], [3.62, 1], [4.05, 0.8], [5.95, 1], [6.68, 1], [7.45, 0.45], [8.20, 1], [9.00, 1], [9.27, 0.6], [9.86, 1], [10.95, 0.5], [11.58, 1], [12.12, 1], [12.86, 1], [13.72, 0.4], [14.32, 1]];
+const BLINKS = [[3.55, 1], [5.95, 1], [8.24, 1], [9.86, 1], [12.05, 1], [13.62, 0.35], [14.58, 0.65]]; // every two seconds or so, mostly as she looks elsewhere or her expression changes
 const blinkAt = (t) => { let m = 0; for (const [c, k] of BLINKS) { const d = t - c; if (d > -0.085 && d < 0.24) m = Math.max(m, k * (d < 0 ? ease(1 + d / 0.085) : d < 0.03 ? 1 : 1 - ease((d - 0.03) / 0.21))); } return m; };
 // the eyes rest on something, then jump to the next thing in a few hundredths of a second, arriving before the head does
 const headTurn = (t) => kf([[0, 0.12], [3.1, 0.12], [3.7, 0.05], [4.9, 0.06], [5.6, 0.10], [6.6, 0.18], [7.1, -0.38], [7.9, -0.34], [8.5, 0.16], [9.4, 0.12], [9.9, 0.55], [10.8, 0.5], [11.4, 0.1], [12, 0.10], [15, 0.05]], t);
