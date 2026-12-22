@@ -75,7 +75,7 @@ export const coatDepth = (ax, y, z) => { const muz = sstep(0.05, 0.38, z), top =
 const g3 = (x, y, z, cx, cy, cz, rx, ry, rz) => { const a = (x - cx) / rx, b = (y - cy) / ry, c = (z - cz) / rz, q = a * a + b * b + c * c; return q > 7 ? 0 : Math.exp(-q); };
 // soft anatomy laid over the main form: positive = fuller, negative = hollow
 const relief = (ax, y, z) =>
-  0.026 * g3(ax, y, z, 0.300, 0.205, 0.00, 0.16, 0.085, 0.14)      // brow ridge
+  0.038 * g3(ax, y, z, 0.285, 0.225, 0.02, 0.16, 0.095, 0.14)      // brow ridge, standing out over the eye
   - 0.012 * g3(ax, y, z, 0.0, 0.32, 0.0, 0.115, 0.26, 0.25)        // soft furrow up the middle of the forehead
   - 0.026 * g3(ax, y, z, 0.200, -0.02, 0.13, 0.070, 0.12, 0.10)    // hollow beside the bridge, in front of the eye
   - 0.009 * g3(ax, y, z, 0.355, -0.250, 0.04, 0.15, 0.060, 0.12)   // soft fold under the eye
@@ -128,15 +128,15 @@ export function mouthField(ax, y, z) { // negative in the gap between the lips a
 export function tuck(lower, x, y, z, m) { const f = lower ? formLower : formClosed; let ax = Math.abs(x); for (let k = 0; k < 6; k++) { const d = f(ax, y, z); if (d < -m) break; const e = 0.004, gx = f(ax + e, y, z) - f(Math.abs(ax - e), y, z), gz = f(ax, y, z + e) - f(ax, y, z - e), l = Math.hypot(gx, gz) || 1; ax = Math.max(0, ax - (gx / l) * (d + m) * 0.8); z -= (gz / l) * (d + m) * 0.8; } return [x < 0 ? -ax : ax, z]; }
 
 /* ----------------------------------------------------------------- eyes -- */
-export const EYE = { c: [0.335, -0.008, -0.098], r: 0.140, iris: 0.1065, yaw: 0.600, pitch: 0.0, roll: 0.0 };
+export const EYE = { c: [0.330, -0.008, -0.140], r: 0.150, iris: 0.1085, yaw: 0.600, pitch: 0.0, roll: 0.0 }; // set back behind the bridge and the brow, as in the true profile
 const [e1, e2, e3] = (() => { // outward, up, forward
   const { yaw: a, pitch: p, roll: r } = EYE, f = [Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p)], o = [Math.cos(a), 0, -Math.sin(a)], u = [f[1] * o[2] - f[2] * o[1], f[2] * o[0] - f[0] * o[2], f[0] * o[1] - f[1] * o[0]], cr = Math.cos(r), sr = Math.sin(r); return [o.map((v, i) => v * cr + u[i] * sr), u.map((v, i) => v * cr - o[i] * sr), f];
 })();
 export const EYE_AXES = [e1, e2, e3];
 export const eyeLocal = (ax, y, z) => { const a = ax - EYE.c[0], b = y - EYE.c[1], c = z - EYE.c[2]; return [a * e1[0] + b * e1[1] + c * e1[2], a * e2[0] + b * e2[1] + c * e2[2], a * e3[0] + b * e3[1] + c * e3[2]]; };
-// the opening between the lids, traced from the photos: nearly round, with small corners
-export const LID_LINE = [[0.0975, -0.0080], [0.0945, 0.0400], [0.0760, 0.0800], [0.0410, 0.1075], [-0.0020, 0.1165], [-0.0440, 0.1105], [-0.0770, 0.0865], [-0.0960, 0.0470], [-0.1010, 0.0020], [-0.1035, -0.0330], [-0.1075, -0.0560], [-0.1085, -0.0690], [-0.1030, -0.0785], [-0.0915, -0.0840], [-0.0710, -0.0915], [-0.0400, -0.1000], [-0.0010, -0.1030], [0.0390, -0.0945], [0.0710, -0.0735], [0.0905, -0.0440]];
-export const lidMargin = (ex, ey) => mix(mix(0.0110, 0.0062, sstep(-0.055, 0.045, ey)), 0.0080, sstep(-0.085, -0.118, ex)); // the lower lid shows a moist edge, the upper one a thin dark one
+// the opening between the lids, wide awake: traced on five close photographs. An almond with a long inner corner that points down to the nose
+export const LID_LINE = [[0.1040, 0.0060], [0.1000, 0.0360], [0.0830, 0.0660], [0.0520, 0.0890], [0.0120, 0.0990], [-0.0310, 0.0950], [-0.0680, 0.0780], [-0.0950, 0.0500], [-0.1120, 0.0160], [-0.1220, -0.0170], [-0.1290, -0.0430], [-0.1325, -0.0570], [-0.1270, -0.0660], [-0.1110, -0.0695], [-0.0850, -0.0750], [-0.0480, -0.0850], [-0.0050, -0.0890], [0.0380, -0.0820], [0.0740, -0.0620], [0.0960, -0.0310]];
+export const lidMargin = (ex, ey) => mix(mix(0.0160, 0.0084, sstep(-0.055, 0.045, ey)), 0.0130, sstep(-0.098, -0.130, ex)); // the lower lid shows a moist edge, the upper one a thin dark one
 export const openingField = outlineField(LID_LINE, -0.34, 0.34, -0.30, 0.30, 130);
 const [lidTop, lidLow] = (() => { const L = LID_LINE, m = L.reduce((b, p, i) => (p[0] < L[b][0] ? i : b), 0), up = L.slice(0, m + 1).reverse(), lo = [...L.slice(m), L[0]], f = (P) => { const X = [], Y = []; for (const [x, y] of P) if (!X.length || x > X[X.length - 1] + 1e-4) { X.push(x); Y.push(y); } return pchip(X, Y); }; return [f(up), f(lo)]; })();
 export const LID = { top: lidTop, low: lidLow, meet: (ex) => mix(lidLow(ex), lidTop(ex), 0.17) }; // closed lids meet low, as in the sleeping photo
