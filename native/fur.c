@@ -263,16 +263,17 @@ typedef struct { f32 a[3], b[3], s[3]; } Soft;
 static void soften(const Strand *S, int i, const Curve *c, V3 cam, Soft *o) {
   const Strand *s = S + i; f32 k = Fr.scale; u32 h = hs((u32)i + 77u); f32 jx = u01(h) * 2.f - 1.f, jy = u01(hs(h)) * 2.f - 1.f; { f32 l = jx * jx + jy * jy; if (l > 1.f) { l = 1.f / sq(l); jx *= l; jy *= l; } }
   int m = c->m; V3 Nn = c->N, Nl = norm(mad(mad(Nn, c->S, s->ns), c->T, s->nt)), p0 = mad(c->p[0], Nn, 0.0010f * k), p1 = mad(c->p[m], Nn, 0.0010f * k), t0 = c->t[0], t1 = c->t[m], tm = c->t[(m + 1) / 2], V = norm(sub(cam, c->p[0])); f32 sl = 0.0030f * k + c->L * 0.08f, thin = s->reg == 7 ? 1.f : 0.f;
-  f32 cr[3], ct[3]; for (int e = 0; e < 3; e++) { f32 a = s->root[e] * 0.00392157f, b = s->tip[e] * 0.00392157f; cr[e] = a * a; ct[e] = b * b; } f32 l0 = 0.4f * cr[0] + 0.5f * cr[1] + 0.1f * cr[2], l1 = 0.4f * ct[0] + 0.5f * ct[1] + 0.1f * ct[2], kf = thin > 0 ? 0.32f : 1.f, k0 = mix(0.50f, 0.24f, sat(l0 * 1.4f)) * kf, k1 = mix(0.50f, 0.24f, sat(l1 * 1.4f)) * kf, w0 = Fr.tune[0] * sat(l0 * 1.55f - 0.36f), w1 = Fr.tune[0] * sat(l1 * 1.55f - 0.36f);
-  Soft r = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}};
+  f32 cr[3], ct[3]; for (int e = 0; e < 3; e++) { f32 a = s->root[e] * 0.00392157f, b = s->tip[e] * 0.00392157f; cr[e] = a * a; ct[e] = b * b; } f32 l0 = 0.4f * cr[0] + 0.5f * cr[1] + 0.1f * cr[2], l1 = 0.4f * ct[0] + 0.5f * ct[1] + 0.1f * ct[2], kf = thin > 0 ? 0.32f : 1.f, k0 = mix(0.50f, 0.24f, sat(l0 * 1.4f)) * kf, k1 = mix(0.50f, 0.24f, sat(l1 * 1.4f)) * kf;
+  Soft r = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}; f32 un0[3] = {0, 0, 0}, un1[3] = {0, 0, 0};
   for (int l = 0; l < Fr.nl; l++) {
     const Light *q = Li + l; int e = (int)q->deep; if (e < 0 || Dp[e].soft <= 0.f) continue; V3 d; f32 L = fall(q, c->p[0], &d); if (L * mx(q->r, mx(q->g, q->b)) < 0.003f) continue; const Deep *D = &Dp[e]; f32 md = dot(Nn, d); if (md < -0.80f && thin == 0.f) continue;
     f32 nd = dot(Nl, d), tg = mn(3.f, sq(mx(0.f, 1.f - md * md)) / mx(0.12f, ab(md))), x = l & 1 ? jx : jy, y = l & 1 ? -jy : jx; if (l & 2) { f32 z = x * 0.5f - y * 0.866f; y = x * 0.866f + y * 0.5f; x = z; } L *= from_floor(c->p[0], d);
     f32 v0 = reach1(D, p0, x, y, k0, sl, tg), v1 = reach1(D, p1, x, y, k1, sl, tg); if (thin > 0 && md < 0.12f) { f32 a = L * sat(0.12f - md) * reach1(D, p1, 0, 0, 0.f, 0.017f * k, 0.f) * 0.16f; r.a[0] += q->r * a; r.a[1] += q->g * a * 0.40f; r.a[2] += q->b * a * 0.24f; r.b[0] += q->r * a; r.b[1] += q->g * a * 0.40f; r.b[2] += q->b * a * 0.24f; }
-    if (v0 + v1 < 0.002f) continue; f32 g = ss(-0.55f, 0.20f, md); v0 += (1.f - v0) * w0 * g; v1 += (1.f - v1) * w1 * g; // pale fur hands light on from hair to hair
-    f32 df = L * sat((nd + q->wrap) / (1.f + q->wrap)), a0 = df * v0 * (0.56f + 0.44f * sq(mx(0.f, 1.f - dot(t0, d) * dot(t0, d)))), a1 = df * v1 * (0.56f + 0.44f * sq(mx(0.f, 1.f - dot(t1, d) * dot(t1, d)))); r.a[0] += q->r * a0; r.a[1] += q->g * a0; r.a[2] += q->b * a0; r.b[0] += q->r * a1; r.b[1] += q->g * a1; r.b[2] += q->b * a1;
+    f32 df = L * sat((nd + q->wrap) / (1.f + q->wrap)), d0 = df * (0.56f + 0.44f * sq(mx(0.f, 1.f - dot(t0, d) * dot(t0, d)))), d1 = df * (0.56f + 0.44f * sq(mx(0.f, 1.f - dot(t1, d) * dot(t1, d)))), a0 = d0 * v0, a1 = d1 * v1; un0[0] += q->r * d0; un0[1] += q->g * d0; un0[2] += q->b * d0; un1[0] += q->r * d1; un1[1] += q->g * d1; un1[2] += q->b * d1;
+    r.a[0] += q->r * a0; r.a[1] += q->g * a0; r.a[2] += q->b * a0; r.b[0] += q->r * a1; r.b[1] += q->g * a1; r.b[2] += q->b * a1;
     f32 fr = sat(md * 2.f + 0.5f) * L * v1; if (fr > 0.02f) { V3 H = norm(add(d, V)); f32 u = dot(tm, H) + 0.10f; u = mx(0.f, 1.f - u * u); u *= u; u *= u; u *= u; f32 w = u * (0.10f + 0.40f * u * u) * fr; r.s[0] += q->r * w; r.s[1] += q->g * w; r.s[2] += q->b * w; }
   }
+  for (int e = 0; e < 3; e++) { f32 al = Fr.tune[0] * (0.35f * cr[e] + 0.65f * ct[e]), v = r.a[e] / mx(1e-6f, un0[e]); if (v < 1.f) r.a[e] /= 1.f - al * (1.f - v); v = r.b[e] / mx(1e-6f, un1[e]); if (v < 1.f) r.b[e] /= 1.f - al * (1.f - v); } // light bouncing from hair to hair fills the hollows: strongly in white fur, warmly in tan
   *o = r;
 }
 static u32 bucket[65537];
