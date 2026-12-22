@@ -19,27 +19,29 @@ export function makePost(renderer, W, H) {
   const mCopy = mat(`uniform sampler2D tC; void main(){ gl_FragColor=texture2D(tC,v); }`, U({ tC: null }));
   const mSoft = mat(`uniform sampler2D tC; uniform vec2 px; void main(){ vec4 c=texture2D(tC,v); float k=smoothstep(.1,.4,abs(c.a)); vec3 s=c.rgb*4.; s+=(texture2D(tC,v+px*vec2(1.5,0.)).rgb+texture2D(tC,v-px*vec2(1.5,0.)).rgb+texture2D(tC,v+px*vec2(0.,1.5)).rgb+texture2D(tC,v-px*vec2(0.,1.5)).rgb)*2.; s+=texture2D(tC,v+px*1.5).rgb+texture2D(tC,v-px*1.5).rgb+texture2D(tC,v+px*vec2(1.5,-1.5)).rgb+texture2D(tC,v+px*vec2(-1.5,1.5)).rgb; gl_FragColor=vec4(mix(c.rgb,s/16.,k),c.a); }`, U({ tC: null, px: new THREE.Vector2(2 / W, 2 / H) }));
   const mBlur = mat(`uniform sampler2D tC; uniform vec2 d; void main(){ vec4 s=texture2D(tC,v)*.227; s+=(texture2D(tC,v+d*1.385)+texture2D(tC,v-d*1.385))*.316; s+=(texture2D(tC,v+d*3.231)+texture2D(tC,v-d*3.231))*.0703; gl_FragColor=s; }`, U({ tC: null, d: new THREE.Vector2() }));
-  const mOut = mat(COC + `uniform sampler2D tC,tDof,b0,b1,b2,b3; uniform float exposure,fade,seed,useDof; uniform vec2 res;
+  // the picture as the lens draws it: sharp where it is in focus, blurred elsewhere
+  const comp = new THREE.WebGLRenderTarget(W, H, { ...hf, depthBuffer: false }), mComp = mat(COC + `uniform sampler2D tC,tDof; uniform float useDof; void main(){ vec3 c=texture2D(tC,v).rgb; if(useDof>.5){ ivec2 p=ivec2(gl_FragCoord.xy); vec3 d=texture2D(tDof,v).rgb; c=mix(texelFetch(tB,p,0).rgb,d,smoothstep(.09,.22,abs(coc(texelFetch(tBZ,p,0).x))*blur)); if(on>.5){ vec4 h=texelFetch(tH,p,0); if(h.a>.0005) c=mix(c*(1.-h.a)+h.rgb,d,smoothstep(.09,.22,abs(coc(texelFetch(tHZ,p,0).x))*blur)); } } gl_FragColor=vec4(c,1.); }`, U({ tC: main.texture, tDof: dof.texture, ...LAYERS, useDof: 1 }));
+  const mOut = mat(`uniform sampler2D tC,b0,b1,b2,b3; uniform float exposure,fade,seed; uniform vec2 res;
     vec3 aces(vec3 x){ mat3 a=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777); mat3 b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602); x=a*x; x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.4329510)+.238081); return clamp(b*x,0.,1.); }
     vec3 neutral(vec3 c){ const float S=.8-.04, D=.15; float x=min(c.r,min(c.g,c.b)), o=x<.08? x-6.25*x*x : .04; c-=o; float p=max(c.r,max(c.g,c.b)); if(p<S) return c; float d=1.-S, n=1.-d*d/(p+d-S); c*=n/p; float g=1.-1./(D*(p-n)+1.); return mix(c,vec3(n),g); } // keeps colours true up to the highlights, like the camera that took her photographs
     float h(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
-    void main(){ vec3 c=texture2D(tC,v).rgb; if(useDof>.5){ ivec2 p=ivec2(gl_FragCoord.xy); vec3 d=texture2D(tDof,v).rgb; c=mix(texelFetch(tB,p,0).rgb,d,smoothstep(.09,.22,abs(coc(texelFetch(tBZ,p,0).x))*blur)); if(on>.5){ vec4 h=texelFetch(tH,p,0); if(h.a>.0005) c=mix(c*(1.-h.a)+h.rgb,d,smoothstep(.09,.22,abs(coc(texelFetch(tHZ,p,0).x))*blur)); } }
+    void main(){ vec3 c=texture2D(tC,v).rgb;
       vec3 bl=texture2D(b0,v).rgb*.30+texture2D(b1,v).rgb*.28+texture2D(b2,v).rgb*.26+texture2D(b3,v).rgb*.26; c+=bl*.24;
       vec2 q=(v-.5)*vec2(1.,.82); c*=mix(1.,.70,smoothstep(.10,.62,dot(q,q)*1.9));
       c=neutral(c*exposure*vec3(.985,1.02,1.11)); c=mix(c,c*c*(3.-2.*c),.16);
       c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,1.05);
       float l=dot(c,vec3(.333)); c+=mix(vec3(.002,.004,.009),vec3(.010,.004,-.006),smoothstep(.05,.7,l))*(1.-l); // a trace of cool in the shadows, of warmth in the light
       c=pow(clamp(c,0.,1.),vec3(1./2.2)); c+=(h(gl_FragCoord.xy+seed)-.5)*.014; gl_FragColor=vec4(c*fade,1.); }`,
-    U({ tC: main.texture, tDof: dof.texture, b0: b[0][0].texture, b1: b[1][0].texture, b2: b[2][0].texture, b3: b[3][0].texture, ...LAYERS, exposure: 1, fade: 1, seed: 0, useDof: 1, res: new THREE.Vector2(W, H) }));
+    U({ tC: main.texture, b0: b[0][0].texture, b1: b[1][0].texture, b2: b[2][0].texture, b3: b[3][0].texture, exposure: 1, fade: 1, seed: 0, res: new THREE.Vector2(W, H) }));
   // outlines of collar, tag, nose, claws and eyes: bright fur would swallow half-covered pixels and leave steps, so those are mixed again from the finished colours on both sides
   const last = new THREE.WebGLRenderTarget(W, H, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }), mEdge = mat(`uniform sampler2D tC,tS; uniform vec2 px; uniform float on; float S(float x,float y){ return texture2D(tS,v+vec2(x,y)*px).x; }
     void main(){ vec3 c=texture2D(tC,v).rgb; if(on>.5){ float s=S(0.,0.); if(s>.02&&s<.98){ float a=S(1.,1.),b=S(-1.,1.),d=S(1.,-1.),e=S(-1.,-1.); vec2 g=vec2(S(1.,0.)-S(-1.,0.)+.7*(a+d-b-e),S(0.,1.)-S(0.,-1.)+.7*(a+b-d-e)); float l=length(g); if(l>.35){ g*=1.25/l; c=mix(texture2D(tC,v-g*px).rgb,texture2D(tC,v+g*px).rgb,s); } } } gl_FragColor=vec4(c,1.); }`, U({ tC: last.texture, tS: null, px: new THREE.Vector2(1 / W, 1 / H), on: 1 }));
   const pass = (m, rt) => { quad.material = m; renderer.setRenderTarget(rt); renderer.render(sc, cam); };
   return { target: main, render(o) {
-    const f = o.fur; for (const m of [mDown, mOut]) { const u = m.uniforms; u.focus.value = o.focus; u.blur.value = 1; u.tB.value = main.texture; u.tBZ.value = f.zt.texture; u.tH.value = f.tH; u.tHZ.value = f.tZ; u.on.value = f.on ? 1 : 0; } mOut.uniforms.tC.value = mBr.uniforms.tC.value = f.out.texture;
-    mOut.uniforms.useDof.value = o.blur > 0 ? 1 : 0; mDof.uniforms.maxR.value = (16 * o.blur * H) / 1080; mOut.uniforms.exposure.value = o.exposure; mOut.uniforms.fade.value = o.fade; mOut.uniforms.seed.value = o.seed;
+    const f = o.fur; for (const m of [mDown, mComp]) { const u = m.uniforms; u.focus.value = o.focus; u.blur.value = 1; u.tB.value = main.texture; u.tBZ.value = f.zt.texture; u.tH.value = f.tH; u.tHZ.value = f.tZ; u.on.value = f.on ? 1 : 0; } mComp.uniforms.tC.value = mBr.uniforms.tC.value = f.out.texture;
+    mComp.uniforms.useDof.value = o.blur > 0 ? 1 : 0; mDof.uniforms.maxR.value = (16 * o.blur * H) / 1080; mOut.uniforms.exposure.value = o.exposure; mOut.uniforms.fade.value = o.fade; mOut.uniforms.seed.value = o.seed;
     pass(mDown, h1); if (o.blur > 0) { pass(mDof, h2); mSoft.uniforms.tC.value = h2.texture; pass(mSoft, dof); }
     pass(mBr, b[0][0]); for (let i = 0; i < 4; i++) { if (i) { mCopy.uniforms.tC.value = b[i - 1][0].texture; pass(mCopy, b[i][0]); } const [A, B] = b[i]; for (let k = 0; k < 2; k++) { mBlur.uniforms.tC.value = A.texture; mBlur.uniforms.d.value.set(1 / A.width, 0); pass(mBlur, B); mBlur.uniforms.tC.value = B.texture; mBlur.uniforms.d.value.set(0, 1 / A.height); pass(mBlur, A); } }
-    pass(mOut, last); mEdge.uniforms.tS.value = f.et.texture; mEdge.uniforms.on.value = f.on ? 1 : 0; pass(mEdge, null);
+    pass(mComp, comp); mOut.uniforms.tC.value = o.motion ? o.motion(comp.texture) : comp.texture; pass(mOut, last); mEdge.uniforms.tS.value = f.et.texture; mEdge.uniforms.on.value = f.on ? 1 : 0; pass(mEdge, null);
   } };
 }

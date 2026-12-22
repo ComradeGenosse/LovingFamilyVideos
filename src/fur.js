@@ -86,7 +86,7 @@ export function skinMaterials() {
 
 /* -------------------------------------------------- drawing the strands -- */
 const VS = 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }';
-export const furLook = { rim: 0, gloss: 1, through: 0.55, wind: [1, 0.5, 1], pass: [0.92, 0.70, 0.5, 0.20, 0.85] }; // pass: how much light hair hands on to its neighbours, in soft and in direct light; how dark the roots stay in soft light; from which brightness on a lamp is sampled more finely, and how much single hairs then share the light of the coat
+export const furLook = { rim: 0, gloss: 1, through: 0.55, wind: [1, 0.5, 1], pass: [1.03, 0.70, 0.5, 0.20, 0.85] }; // pass: how much light hair hands on to its neighbours, in soft and in direct light; how dark the roots stay in soft light; from which brightness on a lamp is sampled more finely, and how much single hairs then share the light of the coat
 const pool = { n: 0, nv: 0, deep: [], floor: 0, curves: 0 }, FLOOR = 160; // working memory, shared by every picture size
 export class FurPass { // lays the drawn hair over what three.js rendered: rgb = light, a = distance from the camera (used for focus)
   constructor(renderer, W, H, target) {

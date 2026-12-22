@@ -264,7 +264,7 @@ typedef struct { f32 a[3], b[3], s[3]; } Soft;
 static void soften(const Strand *S, int i, const Curve *c, V3 cam, Soft *o) {
   const Strand *s = S + i; f32 k = Fr.scale; u32 h = hs((u32)i + 77u); f32 jx = u01(h) * 2.f - 1.f, jy = u01(hs(h)) * 2.f - 1.f; { f32 l = jx * jx + jy * jy; if (l > 1.f) { l = 1.f / sq(l); jx *= l; jy *= l; } }
   int m = c->m; V3 Nn = c->N, Nl = norm(mad(mad(Nn, c->S, s->ns), c->T, s->nt)), p0 = mad(c->p[0], Nn, 0.0010f * k), p1 = mad(c->p[m], Nn, 0.0010f * k), t0 = c->t[0], t1 = c->t[m], tm = c->t[(m + 1) / 2], V = norm(sub(cam, c->p[0])); f32 sl = 0.0030f * k + c->L * 0.08f, thin = s->reg == 7 ? 1.f : 0.f;
-  f32 cr[3], ct[3]; for (int e = 0; e < 3; e++) { f32 a = s->root[e] * 0.00392157f, b = s->tip[e] * 0.00392157f; cr[e] = a * a; ct[e] = b * b; } f32 l0 = 0.4f * cr[0] + 0.5f * cr[1] + 0.1f * cr[2], l1 = 0.4f * ct[0] + 0.5f * ct[1] + 0.1f * ct[2], kf = thin > 0 ? 0.32f : 1.f, k0 = mix(0.50f, 0.24f, sat(l0 * 1.4f)) * kf, k1 = mix(0.50f, 0.24f, sat(l1 * 1.4f)) * kf;
+  f32 cr[3], ct[3]; for (int e = 0; e < 3; e++) { f32 a = s->root[e] * 0.00392157f, b = s->tip[e] * 0.00392157f; cr[e] = a * a; ct[e] = b * b; } f32 l0 = 0.4f * cr[0] + 0.5f * cr[1] + 0.1f * cr[2], l1 = 0.4f * ct[0] + 0.5f * ct[1] + 0.1f * ct[2], kf = thin > 0 ? 0.32f : 1.f, k0 = mix(0.50f, 0.17f, sat(l0 * 1.4f)) * kf, k1 = mix(0.50f, 0.17f, sat(l1 * 1.4f)) * kf;
   Soft r = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}; f32 un0[3] = {0, 0, 0}, un1[3] = {0, 0, 0};
   for (int l = 0; l < Fr.nl; l++) {
     const Light *q = Li + l; int e = (int)q->deep; if (e < 0 || Dp[e].soft <= 0.f) continue; V3 d; f32 L = fall(q, c->p[0], &d); if (L * mx(q->r, mx(q->g, q->b)) < 0.003f) continue; const Deep *D = &Dp[e]; f32 md = dot(Nn, d); if (md < -0.80f && thin == 0.f) continue;
