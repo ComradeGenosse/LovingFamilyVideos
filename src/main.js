@@ -36,10 +36,10 @@ for (const k in L) { scene.add(L[k]); if (L[k].target) scene.add(L[k].target); }
 /* per-shot light mix: [key, keyX, keyY, keyZ(relative to dog), hemi, rim, exposure] */
 const LOOK = {
   house: { key: 0, at: [2, 2, 3], hemi: 0.34, rim: 0.15, exp: 1.25, moon: 0.34, sconce: 11, porch: 14, bloom: 0.40, bounce: [1.5, 1.22, 0.96] },
-  reveal: { key: 14, at: [2.3, 1.75, 1.3], hemi: 0.5, rim: 0.26, exp: 1.08 },
-  walk: { key: 19, at: [2.5, 1.85, 1.4], hemi: 0.55, rim: 0.20, exp: 1.04 },
-  side: { key: 20, at: [2.2, 1.9, 1.6], hemi: 0.6, rim: 0.16, exp: 1.08 },
-  closeup: { key: 17.5, at: [2.3, 1.9, 1.3], hemi: 0.80, rim: 0.16, exp: 1.26 },
+  reveal: { key: 11, at: [2.3, 1.75, 1.3], hemi: 0.5, rim: 0.26, exp: 0.94, wb: [0.94, 1.02, 1.20] },
+  walk: { key: 17, at: [2.5, 1.85, 1.4], hemi: 0.55, rim: 0.20, exp: 0.98, wb: [0.95, 1.02, 1.18] },
+  side: { key: 20, at: [2.2, 1.9, 1.6], hemi: 0.6, rim: 0.16, exp: 1.08, wb: [0.965, 1.02, 1.16] },
+  closeup: { key: 17.5, at: [2.3, 1.9, 1.3], hemi: 0.80, rim: 0.16, exp: 1.24, wb: [0.96, 1.02, 1.17] },
 };
 const post = makePost(renderer, W, H);
 dog.setEnv(makeEnv(renderer, 'night'), 1);
@@ -68,7 +68,7 @@ export function renderAt(t) {
   const near = i === 4 || i === 1; furPass.prepare(scene, cam, dog, { stride: i === 0 ? 12 : i === 4 ? draft : draft * 2, time: t, lag: follow(t), focusAt: near ? new THREE.Vector3(0, 0.49, 0.28).applyMatrix4(dog.root.matrixWorld) : null, focusR: near ? 0.42 : 0.62, dome });
   renderer.setRenderTarget(post.target); renderer.clear(); renderer.render(scene, cam); furPass.render(cam, dog);
   const c1 = TL.camera(Math.min(CUTS[i + 1] - 1e-4, t + LATER)), k1 = cam.clone(); k1.position.set(...c1.pos); k1.fov = c1.fov; k1.lookAt(...c1.at); k1.updateProjectionMatrix(); k1.updateMatrixWorld(true); const VP1 = new THREE.Matrix4().multiplyMatrices(k1.projectionMatrix, k1.matrixWorldInverse);
-  post.render({ motion: Q.get('still') ? null : (img) => motion.render(cam, VP1, furPass, img, DOG_SCALE), fur: furPass, focus: c.focus, blur: c.blur, near: cam.near, far: cam.far, exposure: look.exp, bloom: look.bloom || 0.24, fade: TL.fade(t), seed: (Math.round(t * FPS) * 17.13) % 97 });
+  post.render({ motion: Q.get('still') ? null : (img) => motion.render(cam, VP1, furPass, img, DOG_SCALE), fur: furPass, focus: c.focus, blur: c.blur, near: cam.near, far: cam.far, exposure: look.exp, bloom: look.bloom || 0.24, wb: look.wb, fade: TL.fade(t), seed: (Math.round(t * FPS) * 17.13) % 97 });
   current = t;
 }
 window.renderFrame = (f) => { renderAt(f / FPS); return renderer.domElement.toDataURL('image/jpeg', 0.96); };
