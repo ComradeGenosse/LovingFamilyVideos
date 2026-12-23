@@ -28,8 +28,8 @@ const EYE_FRAG = `
   vec3 eD = refract(-eV, eN, 0.745); float eT = (IRIS_Z - eP.z) / min(eD.z, -0.05); vec2 eQ = eP.xy + eD.xy * max(eT, 0.0); eRho = length(eQ) / IRIS_R; float eA = atan(eQ.y, eQ.x);
   float eF = 0.55 * eNoise(vec2(eA * 26.0, eRho * 2.2)) + 0.30 * eNoise(vec2(eA * 61.0 + 4.0, eRho * 3.1)) + 0.15 * eNoise(vec2(eA * 9.0, eRho * 7.0));
   float eCol = smoothstep(0.50, 0.58, eRho + 0.05 * eF) , eLim = smoothstep(0.74, 1.02, eRho);
-  vec3 eIris = mix(vec3(0.0042, 0.0025, 0.0020), vec3(0.0150, 0.0068, 0.0040), 0.15 + 0.85 * eF); eIris = mix(eIris * 1.25, eIris, eCol); eIris *= (0.72 + 0.60 * eF) * (0.55 + 0.75 * smoothstep(0.25, -0.80, eQ.y / IRIS_R)); eIris = mix(eIris, vec3(0.0050, 0.0034, 0.0032), eLim * 0.90);
-  float ePup = smoothstep(uPupil + 0.150, uPupil - 0.060, eRho + 0.016 * (eF - 0.5)); eIris = mix(eIris, vec3(0.0016, 0.0014, 0.0018), ePup);
+  vec3 eIris = mix(vec3(0.0220, 0.0094, 0.0052), vec3(0.0740, 0.0305, 0.0142), 0.15 + 0.85 * eF); eIris = mix(eIris * 1.30, eIris, eCol); eIris *= (0.70 + 0.60 * eF) * (0.42 + 1.05 * smoothstep(0.45, -0.85, eQ.y / IRIS_R)); eIris = mix(eIris, vec3(0.0060, 0.0036, 0.0032), eLim * 0.92); // dark brown, fibrous, warmest low down where light pools
+  float ePup = smoothstep(uPupil + 0.110, uPupil - 0.050, eRho + 0.020 * (eF - 0.5)); eIris = mix(eIris, vec3(0.0016, 0.0014, 0.0018), ePup);
   // white of the eye: creamy grey, pinker and darker toward the corners, with a few fine vessels
   float eVein = smoothstep(0.80, 0.97, 1.0 - abs(eNoise(vec2(atan(eP.y, eP.x) * 7.0 + 2.0 * eNoise(eP.xy * 14.0), eR * 9.0)) * 2.0 - 1.0)) * smoothstep(0.80, 0.98, eR);
   float eNasal = smoothstep(0.15, 0.75, -eP.x * uSide); vec3 eWhite = mix(mix(vec3(0.050, 0.033, 0.030), vec3(0.190, 0.155, 0.156), eNasal), vec3(0.060, 0.036, 0.036), smoothstep(0.84, 1.0, eR)); // brown beside the iris, pale only toward the nose
@@ -65,22 +65,22 @@ export function makeEyes(attach) {
 /* ------------------------------------------------- what surrounds them -- */
 export function eyePieces() { // pieces for the deforming surface: lid margins, tear line, tear duct, shade under the lids
   const out = [], rimM = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.68, specularIntensity: 0.28, clearcoat: 0.07, clearcoatRoughness: 0.45, side: THREE.DoubleSide }), tearM = new THREE.MeshPhysicalMaterial({ color: '#000000', roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), ductM = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.5, specularIntensity: 0.3, clearcoat: 0.10, clearcoatRoughness: 0.35, side: THREE.DoubleSide }), shM = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false });
-  const black = [0.0085, 0.0060, 0.0060], mauve = [0.100, 0.070, 0.068], pink = [0.140, 0.092, 0.088]; // the lower lid shows a soft grey-pink edge, the upper one a dark line
+  const black = [0.0085, 0.0060, 0.0060], mauve = [0.052, 0.038, 0.040], pink = [0.120, 0.082, 0.080]; // black where the lid touches the eye, then dark skin with a mauve sheen, as on the close photograph
   for (const S of [1, -1]) {
     const w = (q) => H.lidMargin(q.x, q.y) * (1 + 0.16 * nz(q.x, q.y, S, 22) * (1 - q.up)), n = S > 0 ? 'L' : 'R';
     // the margin itself: from the wet contact with the eyeball, over a soft rounded edge, down under the fur
     const prof = [[-0.0045, 0.0005], [0.0010, 0.0050], [0.18, 0.0082], [0.42, 0.0104], [0.66, 0.0126], [0.92, 0.0152], [1, 0.0176, 0.0030], [1, 0.0186, 0.0065], [1, 0.0060, 0.0120]]; // a bevel, not a tube; its outer edge laps over the edge of the skin
     out.push({ name: 'lid' + n, bone: 'head', jaw: 0, material: rimM, order: 1, receive: true, ...sweep(S, prof.map(([o, r, e = 0], k) => (q) => [k < 2 ? o : (o * w(q) * mix(1, 0.62, q.inner) + e), r * mix(1, 0.94, q.up) * mix(1, 0.86, q.inner)]), (q, k) => {
-      const lo = 1 - q.up, f = k / (prof.length - 1), wet = lerp3(lerp3(mauve, pink, 0.50 * q.inner + 0.25 * (1 - sstep(0.05, 0.3, f))), [0.070, 0.050, 0.052], clamp(0.30 + 0.55 * nz(q.x, q.y, S, 60) + 0.40 * nz(q.x, q.y, S + 3 * k, 170))), dk = sstep(0.62, 0.88, f); return lerp3(lerp3(black, [0.040, 0.027, 0.026], f), lerp3(wet, [0.115, 0.074, 0.058], dk), sstep(0.35, 0.85, lo)); }) });
+      const lo = 1 - q.up, f = k / (prof.length - 1), wet = lerp3(lerp3(mauve, pink, 0.50 * q.inner + 0.25 * (1 - sstep(0.05, 0.3, f))), [0.070, 0.050, 0.052], clamp(0.30 + 0.55 * nz(q.x, q.y, S, 60) + 0.40 * nz(q.x, q.y, S + 3 * k, 170))), dk = sstep(0.62, 0.88, f); return lerp3(lerp3(black, [0.040, 0.027, 0.026], f), lerp3(lerp3(black, wet, sstep(0.10, 0.45, f)), [0.090, 0.058, 0.048], dk), sstep(0.35, 0.85, lo)); }) });
     // a thin meniscus of tears along the lower lid
-    out.push({ name: 'tear' + n, bone: 'head', jaw: 0, material: tearM, order: 3, receive: false, ...sweep(S, [[-0.0085, 0.0012], [-0.0058, 0.0022], [-0.0028, 0.0046], [0.0004, 0.0084]].map(([o, r]) => (q) => { const k = (1 - sstep(0.15, 0.55, q.up)) * (1 - sstep(0.10, 0.60, q.inner)); return [mix(0.004, o, k), mix(-0.004, r, k)]; }), () => [0, 0, 0]) });
+    out.push({ name: 'tear' + n, bone: 'head', jaw: 0, material: tearM, order: 3, receive: false, ...sweep(S, [[-0.0085, 0.0012], [-0.0058, 0.0022], [-0.0028, 0.0046], [0.0004, 0.0084]].map(([o, r]) => (q) => { const k = (1 - sstep(0.15, 0.55, q.up)) * (1 - sstep(0.10, 0.60, q.inner)) * sstep(-0.22, 0.18, nz(q.x, q.y, S * 2, 26) + 0.5 * nz(q.x, q.y, S, 70)); return [mix(0.004, o, k), mix(-0.004, r, k)]; }), () => [0, 0, 0]) });
     // soft shadow the lids and lashes drop on the eyeball, deepest under the upper lid
     { const K = 7, rows = Array.from({ length: K }, (_, k) => (q) => { const f = k / (K - 1); return [-f * mix(0.016, 0.052, q.up) + 0.002, 0.0100]; }), s = sweep(S, rows, () => [0, 0, 0]), c = []; for (const q of RIM) for (let k = 0; k < K; k++) c.push(0.006, 0.004, 0.005, (1 - k / (K - 1)) ** 1.5 * mix(0.50, 0.86, q.up)); out.push({ name: 'lidshade' + n, bone: 'head', jaw: 0, material: shM, order: 2, receive: false, ...s, color: null, extra: { color: [Float32Array.from(c), 4] } }); }
     // tear duct: a small moist pink bump in the inner corner, with the edge of the third eyelid beside it
     { const g = new THREE.SphereGeometry(1, 18, 14), pos = g.attributes.position, P = [], N = [], c = []; for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), b = 1 + 0.10 * nz(x, y, z, 2.2), ex = -0.1185 + x * 0.0100 * b, ey = -0.0430 + y * 0.0090 * b + 0.5 * x * 0.012; P.push(...at(S, ex, ey, EYE.r - 0.0055 + 0.0120 * z * b, 0.02)); c.push(...lerp3([0.128, 0.086, 0.082], [0.066, 0.042, 0.041], sstep(-0.4, 0.8, -x) + 0.25 * nz(x, y, z, 3))); }
       const id = Array.from(g.index.array); if (S < 0) for (let k = 0; k < id.length; k += 3) { const t = id[k]; id[k] = id[k + 1]; id[k + 1] = t; } const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); h.setIndex(id); h.computeVertexNormals(); out.push({ name: 'duct' + n, bone: 'head', jaw: 0, lid: 0, material: ductM, position: h.attributes.position.array, normal: h.attributes.normal.array, index: Uint32Array.from(id), color: Float32Array.from(c) }); }
   }
-  rimM.userData.env = 0.40; tearM.userData.env = 0.65; ductM.userData.env = 0.40;
+  rimM.userData.env = 0.34; tearM.userData.env = 0.42; ductM.userData.env = 0.40;
   return { pieces: out, wet: [rimM, tearM, ductM] };
 }
 export { RIM, at as onEye };

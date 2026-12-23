@@ -63,15 +63,15 @@ function rawPose(t) {
   s.headRoll = kf([[3.95, 0], [4.28, 0.36], [4.72, 0.34], [4.98, 0], [6.9, 0], [7.3, 0.08], [8.4, 0], [12.0, 0], [12.28, -0.36], [12.74, -0.34], [13.0, 0.33], [13.18, 0.30], [13.34, 0], [13.75, 0], [14.05, 0.16], [15, 0.12]], t) - 0.025 * w * Math.sin(T * (P + 0.1));
   // mouth
   const pant = 0.5 + 0.5 * pantWave, boof = pulse(t, 13.36, 0.085);
-  s.jaw = happy * (0.26 + 0.075 * pant + 0.03 * wander(t, 4) + (t > 13.4 ? 0.04 : 0)) + 0.42 * boof; s.puff = 0.9 * pulse(t, 13.29, 0.07); s.pant = happy * pant; s.smile = Math.max(0.24, happy * 0.95);
-  s.tongue = happy * (0.16 + 0.09 * pant + (t > 13.4 ? 0.02 : 0)); s.tongueSway = 0.006 * happy * Math.sin(T * P);
+  s.jaw = happy * (0.205 + 0.070 * pant + 0.025 * wander(t, 4) + (t > 13.4 ? 0.025 : 0)) + 0.40 * boof; s.puff = 0.9 * pulse(t, 13.29, 0.07); s.pant = happy * pant; s.smile = Math.max(0.24, happy * (0.62 + 0.05 * wander(t * 0.7, 6))); s.lop = 0.16 + 0.10 * wander(t * 0.55, 9); // an easy, slightly lopsided smile that never holds quite still
+  s.tongue = happy * (0.16 + 0.09 * pant + (t > 13.4 ? 0.02 : 0)); s.tongueSway = happy * (0.022 + 0.006 * Math.sin(T * P) + 0.008 * wander(t * 0.6, 8));
   s.squint = kf([[4.8, 0], [5.1, 0.15], [11.6, 0.15], [12, 0], [13.45, 0], [13.8, 0.3], [15, 0.32]], t);
   // brows + eyes
   s.browL = kf([[3.0, 0.2], [3.62, 0.2], [3.75, 1], [4.6, 0.7], [5.4, 0.35], [12.0, 0.3], [12.25, 1], [12.75, 0.9], [13.0, 0.1], [13.3, 0.6], [13.75, 1], [15, 0.8]], t);
   s.browR = kf([[3.0, 0.2], [3.62, 0.2], [3.75, 1], [4.2, 0.2], [5.4, 0.35], [12.0, 0.3], [12.25, 0.1], [12.75, 0.1], [13.0, 1], [13.3, 0.6], [13.75, 1], [13.95, 0.5], [15, 0.8]], t);
   s.lidL = Math.max(blinkAt(t), 0.06 * peek); s.lidR = Math.max(blinkAt(t - 0.012), 0.06 * peek);
   const g = gaze(t); s.lookX = kf([[0, 0.3], [3.12, 0.3], [3.17, 0.1], [6.60, 0.1], [6.65, -0.25], [7.92, -0.2], [7.97, 0.2], [9.42, 0.2], [9.47, 0.35], [10.82, 0.3], [10.87, 0.1], [15, 0.05]], t) + g[0]; s.lookY = kf([[0, 0.3], [3.6, 0.3], [3.65, 0], [12, 0.05], [15, 0.0]], t) + g[1];
-  s.pupil = 0.55 + 0.025 * wander(t, 5) + 0.05 * pulse(t, 13.45, 0.5); s.sniff = 0.8 * (pulse(t, 4.20, 0.07) + pulse(t, 4.36, 0.07) + pulse(t, 4.52, 0.07)) + 0.6 * (pulse(t, 12.52, 0.06) + pulse(t, 12.66, 0.06));
+  s.pupil = 0.59 + 0.020 * wander(t, 5) + 0.05 * pulse(t, 13.45, 0.5); s.sniff = 0.8 * (pulse(t, 4.20, 0.07) + pulse(t, 4.36, 0.07) + pulse(t, 4.52, 0.07)) + 0.6 * (pulse(t, 12.52, 0.06) + pulse(t, 12.66, 0.06));
   // breathing, and weight moving from one side to the other when she stands
   s.breath = mix(0.95 * calm, 0.42 * pantWave, happy); s.shift = (1 - w) * (0.35 * wander(t * 0.8, 3) + kf([[11.9, 0], [12.45, 0.75], [13.1, -0.65], [13.9, 0.3], [15, 0.45]], t)); s.frown = 0.25 * pulse(t, 12.3, 0.4);
   s.tail = (kf([[3.7, 0], [4.1, 0.6], [5, 0.7], [11.6, 0.7], [12.2, 0.35], [13.4, 0.5], [13.8, 1]], t)) * Math.sin(t * T * 4.27);

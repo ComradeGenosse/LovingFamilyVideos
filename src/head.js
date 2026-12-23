@@ -199,10 +199,12 @@ export const noseFull = (() => { // a wedge: the top carries on from the bridge 
   const A = ellipsoid(0, -0.592, 0.770, 0.150, 0.112, 0.156), B = ellipsoid(0, -0.670, 0.764, 0.122, 0.080, 0.140), Wg = ellipsoid(0.101, -0.612, 0.766, 0.074, 0.084, 0.118), T = ellipsoid(0.066, -0.538, 0.764, 0.082, 0.068, 0.120);
   return (ax, y, z) => { let d = smin(A(ax, y, z), B(ax, y, z), 0.07); d = smin(d, Wg(ax, y, z), 0.045); d = smin(d, T(ax, y, z), 0.05); d = smax(d, (z - 0.915 + 1.015 * (y + 0.621) - 0.009 * Math.exp(-(((ax - 0.072) / 0.040) ** 2)) - 0.010 * Math.exp(-((ax / 0.050) ** 2)) + 0.30 * Math.max(0, ax - 0.10)) / 1.425, 0.045); return smax(d, z - 0.930 + 0.55 * Math.max(0, ax - 0.06), 0.050); };
 })();
+// where the pebbled leather begins on top, across from her right to her left (photo from above); behind it the same form goes on under dark, thinly haired skin
+export const NOSE_BACK = pchip([-0.176, -0.142, -0.088, -0.044, 0.017, 0.080, 0.142, 0.176], [0.772, 0.798, 0.817, 0.824, 0.826, 0.822, 0.800, 0.768]);
 const noseFront = (x, y) => { let z = 1.02; for (let k = 0; k < 60; k++) { const d = noseFull(x, y, z); if (d < 0.0004) break; z -= Math.max(0.0008, d * 0.7); if (z < 0.6) break; } return z; };
 export const noseField = (() => { // nostrils: a round opening that curls out and back as a slit under the wing, and the centre groove
   const on = (x, y, dz) => [x, y, noseFront(x, y) + dz], hole = ellipsoid(0.095, -0.630, noseFront(0.095, -0.630) - 0.012, 0.0215, 0.0225, 0.075), path = [on(0.097, -0.640, -0.008), on(0.118, -0.658, -0.006), on(0.140, -0.660, -0.004), on(0.157, -0.644, -0.002), on(0.166, -0.622, 0.002)], r = [0.0150, 0.0120, 0.0095, 0.0070, 0.0045], seg = path.slice(1).map((p, i) => cone(path[i], p, r[i], r[i + 1])), groove = [[-0.618, 0.0028], [-0.650, 0.0036], [-0.690, 0.0046], [-0.725, 0.0060], [-0.752, 0.0078]].map(([y, q]) => [on(0, y, 0.0020), q]), gr = groove.slice(1).map(([p, q], i) => cone(groove[i][0], p, groove[i][1], q)); // a fine line that starts between the nostrils and deepens toward the lip
-  return (ax, y, z) => { let c = hole(ax, y, z); for (const f of seg) c = smin(c, f(ax, y, z), 0.016); let v = 9; for (const f of gr) v = Math.min(v, f(ax, y, z)); return smax(smax(noseFull(ax, y, z), -c, 0.020), -v, 0.012); };
+  return (ax, y, z, sx = ax, rag = 0) => { let c = hole(ax, y, z); for (const f of seg) c = smin(c, f(ax, y, z), 0.016); let v = 9; for (const f of gr) v = Math.min(v, f(ax, y, z)); return smax(smax(smax(noseFull(ax, y, z), -c, 0.020), -v, 0.012), Math.min(NOSE_BACK(sx) - 0.006 + rag - z, y + 0.560 + 0.4 * Math.max(0, 0.80 - z)), 0.012); };
 })();
 export const philtrum = cone([0, -0.740, 0.842], [0, -0.836, 0.818], 0.0050, 0.0024);
 
@@ -218,6 +220,7 @@ export function headField(x, y, z) {
     if (ball < 0.30) { const op = openingField(ex, ey), upper = sstep(-0.02, 0.05, ey); d = smin(d, ball - 0.011 - 0.017 * sstep(0.0, 0.075, op) - 0.004 * upper + 0.5 * eyeFolds(ex, ey), 0.070); d = smax(d, -Math.max(op - lidMargin(ex, ey) * sstep(-0.004, 0.008, ball), 0.054 - ez, ball - 0.075), 0.005); d = smax(d, -(ball + 0.004), 0.004); }
   }
   if (z > -0.72 && y < -0.42) { d = smax(d, -mouthField(ax, y, z), 0.032); if (z > 0.6) d = smax(d, -philtrum(ax, y, z), 0.008); }
+  if (z > 0.56 && y > -0.66 && y < -0.36 && ax < 0.26) d = smin(d, smax(smax(noseFull(ax, y, z) + 0.001, z - NOSE_BACK(x) - 0.004, 0.010), -0.565 - y, 0.030), 0.020);
   return d;
 }
 // eyelids: how far (radians, around the eye's own axis) each point of skin turns to shut the eye; + = upper lid, - = lower lid
