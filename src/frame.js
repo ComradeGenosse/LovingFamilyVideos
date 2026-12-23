@@ -15,6 +15,7 @@ for (const [s, S] of [['L', 1], ['R', -1]]) {
 }
 export const NAMES = Object.keys(JOINTS);
 export const COLLAR = { at: [0, 0.472, 0.194], axis: [0, 0.800, 0.600] }; // low on the neck, under the ruff, as in the photographs
+export const underBand = (p, n) => { const { at, axis } = COLLAR, s = (p[1] - at[1]) * axis[1] + (p[2] - at[2]) * axis[2]; if (Math.abs(s) > 0.06 || p[1] < 0.33) return 1; const f = n[2] * 0.80 - n[1] * 0.60; return 1 - 0.62 * sstep(0.74, 0.93, f) * (s < 0 ? sstep(-0.030, -0.0115, s) : sstep(0.024, 0.0105, s)); }; // the band keeps light from the fur it lies on
 export const nearCollar = (p, n) => { // fur is pressed flat under the band; from above it falls back over it, leaving the band clear only at the throat
   const { at, axis } = COLLAR, s = (p[1] - at[1]) * axis[1] + (p[2] - at[2]) * axis[2]; if (Math.abs(s) > 0.11 || p[1] < 0.33) return 1; const f = n[2] * 0.80 - n[1] * 0.60, throat = sstep(0.70, 0.98, f), flat = mix(0.92, 0.22, sstep(0.52, 0.84, f));
   return s > 0 ? mix(flat, 1, sstep(0.0090, mix(0.0150, 0.052, throat), s)) : mix(flat, 1, sstep(-0.0140, -0.030, s)); };

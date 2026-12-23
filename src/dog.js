@@ -5,7 +5,7 @@ import { surfaceNets, trim, relax, clamp, mix, sstep, rng, noise3 } from './sdf.
 import * as H from './head.js';
 import { EU, HO, hp, EYE } from './head.js';
 import { PARTS, sculptPart, bodySdf, LEG } from './body.js';
-import { JOINTS, NAMES, COLLAR as NECKBAND, nearCollar } from './frame.js';
+import { JOINTS, NAMES, COLLAR as NECKBAND, nearCollar, underBand } from './frame.js';
 import { dressPart, unpack } from './dress.js';
 import { lerp3, whiskerRoots } from './coat.js';
 import { Surface, longHairs, skinMaterials } from './fur.js';
@@ -28,7 +28,7 @@ export function buildDog({ quality = 1, fur = 1, bald = false } = {}) {
   const attach = (o, bone) => { o.position.sub(V(JOINTS[bone][1])); bones[bone].add(o); return o; };
 
   /* skin: everything that bends */
-  const B = globalThis.SCULPT, parts = PARTS.map((d) => (B && quality === 1 ? unpack(B[d.name]) : dressPart(sculptPart(d, quality), (x, y, z) => d.own(x, y, z, 0), NAMES, nearCollar))); // baked by scripts/bake.mjs, or worked out here (a minute or so)
+  const B = globalThis.SCULPT, parts = PARTS.map((d) => (B && quality === 1 ? unpack(B[d.name]) : dressPart(sculptPart(d, quality), (x, y, z) => d.own(x, y, z, 0), NAMES, nearCollar, underBand))); // baked by scripts/bake.mjs, or worked out here (a minute or so)
   const skin = surface.addSkin(parts), sm = skinMaterials(); skin.material = sm.dry; skin.cast = true; wet.push(sm.moist);
   const E = eyePieces(), M = mouthPieces(), nose = nosePiece(), K = clawPieces(); for (const p of [...E.pieces, ...M.pieces, nose, ...K.pieces]) surface.add(p); wet.push(...E.wet, ...M.wet, nose.material, ...K.wet);
   surface.build(CONTROLS); surface.splitWet(skin, sm); for (const m of surface.meshes) root.add(m);

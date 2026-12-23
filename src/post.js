@@ -29,7 +29,7 @@ export function makePost(renderer, W, H) {
     void main(){ vec3 c=texture2D(tC,v).rgb;
       vec3 bl=texture2D(b0,v).rgb*.30+texture2D(b1,v).rgb*.28+texture2D(b2,v).rgb*.26+texture2D(b3,v).rgb*.26; c+=bl*.24;
       vec2 q=(v-.5)*vec2(1.,.82); c*=mix(1.,.70,smoothstep(.10,.62,dot(q,q)*1.9));
-      c=neutral(c*exposure*vec3(.985,1.02,1.11)); { float l=dot(c,vec3(.2126,.7152,.0722)), k=mix(l,l*l*(3.-2.*l),.20); c=mix(vec3(l),c,.97)*(k/max(l,1e-4)); } // more contrast in light and dark, the colours stay as they are
+      c=neutral(c*exposure*vec3(.985,1.02,1.11)); { float l=dot(c,vec3(.2126,.7152,.0722)), k=mix(l,l*l*(3.-2.*l),.32); c=mix(vec3(l),c,.97)*(k/max(l,1e-4)); } // more contrast in light and dark, the colours stay as they are
       float l=dot(c,vec3(.333)); c+=mix(vec3(.002,.004,.009),vec3(.010,.004,-.006),smoothstep(.05,.7,l))*(1.-l); // a trace of cool in the shadows, of warmth in the light
       c=pow(clamp(c,0.,1.),vec3(1./2.2)); c+=(h(gl_FragCoord.xy+seed)-.5)*.014; gl_FragColor=vec4(c*fade,1.); }`,
     U({ tC: main.texture, b0: b[0][0].texture, b1: b[1][0].texture, b2: b[2][0].texture, b3: b[3][0].texture, exposure: 1, fade: 1, seed: 0, res: new THREE.Vector2(W, H) }));
