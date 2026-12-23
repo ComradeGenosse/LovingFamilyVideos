@@ -35,7 +35,7 @@ const SPECKS = [[0.440, -0.605, 0.014, -1, 1], [0.462, -0.590, 0.008, -1, 0.7], 
 // the bare pink patch: a teardrop that widens toward the leather, a little to her right
 const noseFlush = (hx, hy, hz, n1, n2) => { const wide = mix(0.034, 0.086, sstep(0.36, 0.64, hz)), e = (Math.abs(hx + 0.016) + 0.014 * n2 + 0.010 * n1) / wide; return sstep(1.45, 0.45, e) * (0.45 * sstep(0.26, 0.50, hz + 0.03 * n1) + 0.55 * sstep(0.46, 0.66, hz + 0.02 * n1)) * sstep(-0.60, -0.50, hy); };
 // where the tan of her cheeks ends below and behind: angle round the head for each distance, traced on the true profile and on the grass photograph (both sides agree)
-const CHEEK = H.pchip([-1.30, -1.15, -1.10, -1.045, -0.98, -0.87, -0.76, -0.60, -0.45, -0.32, -0.14, 0.0], [1.02, 1.25, 1.47, 1.71, 1.90, 2.07, 2.17, 2.25, 2.42, 2.60, 2.80, 2.90]);
+const CHEEK = H.pchip([-1.30, -1.15, -1.10, -1.045, -0.98, -0.87, -0.76, -0.60, -0.45, -0.32, -0.14, 0.0], [1.02, 1.25, 1.47, 1.71, 1.90, 2.07, 2.17, 2.24, 2.36, 2.45, 2.54, 2.57]);
 // where the white of her muzzle ends: distance forward for each angle round the head. Her right side reaches much further back than her left (five photographs agree to a few millimetres)
 const MUZ_L = H.pchip([0.20, 0.30, 0.42, 0.56, 0.76, 1.10, 1.40, 1.64, 1.87, 2.05, 2.25, 2.60], [0.285, 0.370, 0.402, 0.462, 0.530, 0.558, 0.572, 0.566, 0.566, 0.552, 0.560, 0.560]);
 const MUZ_R = H.pchip([0.37, 0.64, 0.86, 1.20, 1.55, 1.78, 1.98, 2.17, 2.40, 2.70], [0.182, 0.178, 0.172, 0.142, 0.121, 0.115, 0.110, 0.100, 0.085, 0.080]);
@@ -44,7 +44,7 @@ function face(hx, hy, hz, n1, n2, E) { // E: place relative to the nearer eye
   let t = lerp3(C.red, C.redLight, clamp(0.36 + 0.13 * n1));
   t = lerp3(t, C.redDeep, 0.26 * sstep(0.25, 0.60, hy) * sstep(-0.35, -0.8, hz));                       // richer over the crown
   t = lerp3(t, C.redDeep, 0.10 * bump((ax - 0.78) / 0.13, (hy - 0.06) / 0.20) * sstep(-0.48, -0.70, hz) + 0.08 * bump((ax - 0.62) / 0.16, (hy - 0.26) / 0.16)); // and at the temples, below the ears
-  t = lerp3(t, C.cream, 0.32 * sstep(-0.10, -0.65, hy) * sstep(0.25, -0.15, hz) + (hx < 0 ? 0.30 : 0.18) * bump((ax - 0.56) / 0.20, (hy + 0.42 + 0.05 * n1) / 0.24) * sstep(0.12, -0.10, hz) * sstep(-0.85, -0.55, hz)); // paler cheeks, most of all the right one
+  t = lerp3(t, C.cream, 0.18 * sstep(-0.10, -0.65, hy) * sstep(0.25, -0.15, hz) + (hx < 0 ? 0.30 : 0.18) * bump((ax - 0.56) / 0.20, (hy + 0.42 + 0.05 * n1) / 0.24) * sstep(0.12, -0.10, hz) * sstep(-0.85, -0.55, hz)); // paler cheeks, most of all the right one
   { // paler areas, measured on the photographs; toward the temples both sides are averaged and the borders kept soft, because room light had drawn edges there
     const P = (a, b) => 0.5 * (pale(a, b) + pale(-a, b)), wide = (2 * P(th, hz) + P(th + 0.20, hz) + P(th - 0.20, hz) + P(th, hz + 0.12) + P(th, hz - 0.12) + P(th + 0.32, hz - 0.10) + P(th - 0.32, hz - 0.10) + P(th + 0.32, hz + 0.10) + P(th - 0.32, hz + 0.10)) / 10; t = lerp3(t, C.cream, 0.50 * mix(pale(th, hz), wide, mix(0.35, 1, sstep(0.34, 0.56, ax) * sstep(0.02, -0.28, hz)))); }
   // fine differences measured on the photographs: over the head, and close to each eye
@@ -58,7 +58,7 @@ function face(hx, hy, hz, n1, n2, E) { // E: place relative to the nearer eye
   t = lerp3(t, C.smoke, 0.55 * Math.max(blob(hx, hy, hz, [-0.80, 0.0, -0.60], 0.022), blob(hx, hy, hz, [-0.70, -0.55, -0.45], 0.020), blob(hx, hy, hz, [0.79, -0.04, -0.56], 0.022))); // little cheek moles
   const jr = 1 + 1.6 * sstep(-0.35, -0.75, hz); const low = 1 - 0.040 * sstep(1.45, 1.90, Math.abs(th)) * sstep(0.10, -0.10, hz) * sstep(-1.0, -0.8, hz); const beside = th < 0 ? 0.17 * Math.exp(-(((hz - 0.095) / 0.070) ** 2)) * sstep(0.0, -0.18, th) * sstep(-1.15, -0.75, th) : 0; let W = white(th * low + beside + j1 * 0.6 * jr, hz + j1 * 0.5 * jr);
   { const k = sstep(-0.28, -0.52, hz); W = mix(W, sstep(0.26, 0.74, W), k); } // behind the cheeks tan meets white over a finger's width, not in a broad mixture
-  { const a = Math.abs(th), k = sstep(0.05, -0.10, hz) * sstep(1.15, 1.40, a); if (k > 0) W = mix(W, sstep(-0.050, 0.050, a - CHEEK(hz) + 0.9 * j1), k); }
+  { const a = Math.abs(th), k = sstep(0.05, -0.10, hz) * sstep(1.15, 1.40, a); if (k > 0) W = mix(W, sstep(-0.034, 0.034, a - CHEEK(hz) + 0.7 * j1), k); }
   { const a = Math.abs(th), k = sstep(0.22, 0.42, a) * sstep(3.0, 2.8, a) * sstep(-0.46, -0.30, hz); if (k > 0) W = mix(W, sstep(-0.043, 0.043, hz - (th > 0 ? MUZ_L : MUZ_R)(a) + 0.026 * n1 + 0.018 * n2), k); }
   const s = hy - H.lipY(hz, ax); if (hz > -0.05) W = Math.max(W, sstep(-0.045, -0.085, s + j1 * 0.5) * sstep(-0.02, 0.10, hz)); // white chin
   { // the blaze runs on as a thin white line between her ears and opens into the white collar at the nape, a little to her right
@@ -73,7 +73,8 @@ function face(hx, hy, hz, n1, n2, E) { // E: place relative to the nearer eye
   if (hz > 0.37 && hz < 0.74 && ax > 0.08) for (const [z, y, r, g, k] of SPECKS) { const q = Math.hypot(hz - z, hy - y) + 0.003 * n2; if (q < 0.03 && g * hx > 0) w = lerp3(w, lerp3(C.smoke, C.noseBlack, 0.55 * k), 0.85 * k * sstep(r, r * 0.35, q)); } // dark specks on the sides of the muzzle
   { const c = sstep(0.10, 0.40, hz) * sstep(-0.86, -0.90, hy + 0.01 * n1); w = lerp3(lerp3(w, C.skin, 0.34 * c * sstep(-1.02, -0.92, hy)), C.smoke, 0.15 * c); }        // greyish chin, the skin showing through under the lip
   { const p = calmTone(photoTone, th, hz);
-    for (let i = 0; i < 3; i++) p[i] *= 0.62; const g = (p[0] + p[1] + p[2]) / 3, k = 1 - 0.85 * sstep(0.62, 0.72, hz) * sstep(0.26, 0.20, ax); t = t.map((v, i) => v * [0.935, 0.945, 0.915][i] * Math.exp(PHOTO * k * p[i])); w = w.map((v, i) => v * Math.exp(Math.min(0.02, PHOTO * k * (0.55 * g + 0.15 * (p[i] - g))))); } // light and dark in her coat as the photographs show it
+    for (let i = 0; i < 3; i++) p[i] *= 0.62; const g = (p[0] + p[1] + p[2]) / 3, k = 1 - 0.85 * sstep(0.62, 0.72, hz) * sstep(0.26, 0.20, ax); t = t.map((v, i) => v * [0.935, 0.945, 0.915][i] * Math.exp(PHOTO * k * p[i])); w = w.map((v, i) => v * Math.exp(Math.min(0.02, PHOTO * k * (0.55 * g + 0.15 * (p[i] - g)))));
+    { const rg = t[0] / t[1], bg = clamp(0.80 - 0.66 * (rg - 1.25), 0.36, 0.80); t[2] = mix(t[2], t[1] * bg, 0.70); } } // paler tan is sandy, never yellow: how blue follows red in her coat, from the photographs // light and dark in her coat as the photographs show it
   return { t, w, W, th, near };
 }
 // growth direction on the head, in head units
@@ -107,7 +108,7 @@ export function coat(x, y, z, n) {
   put(tail, lerp3(lerp3(C.redLight, C.cream, 0.35), lerp3(C.cream, C.white, 0.55), sstep(0.400, 0.360, y + j)), C.white, 0, 0.046, 1.6, 0.30, [x * 2, -1, -0.30]);
   /* neck: a full white collar that starts right behind the cheeks and runs onto the shoulders */
   const back = sstep(0.05, 0.75, n[1] * 0.70 - n[2] * 0.72);
-  let onCheek = 0; if (neck > 0 && hz > -1.40 && hz < 0.15) { const a = Math.abs(H.loftAngle(hx, hy, hz)); onCheek = sstep(0.055, -0.055, a - CHEEK(hz) + 0.027 * n1 + 0.020 * n2) * sstep(-1.38, -1.28, hz + 0.03 * n1) * sstep(-1.16, -1.04, hy + 0.04 * n1) * sstep(0.10, 0.24, ax) * sstep(0.34, 0.20, hz) * sstep(0.80, 1.10, a); } // the tan of the cheeks lies over the front of the ruff
+  let onCheek = 0; if (neck > 0 && hz > -1.40 && hz < 0.15) { const a = Math.abs(H.loftAngle(hx, hy, hz)); onCheek = sstep(0.036, -0.036, a - CHEEK(hz) + 0.021 * n1 + 0.015 * n2) * sstep(-1.38, -1.28, hz + 0.03 * n1) * sstep(-1.16, -1.04, hy + 0.04 * n1) * sstep(0.18, 0.32, ax) * sstep(0.34, 0.20, hz) * sstep(0.80, 1.10, a); } // the tan of the cheeks lies over the front of the ruff
   { const e2 = edge, wNeck = Math.max(sstep(e2 - 0.012, e2 + 0.016, z + j * 1.5), sstep(-0.070, -0.046, x + j * 1.6) * sstep(0.165, 0.200, z + j)); put(neck, onCheek > 0 ? lerp3(lerp3(C.red, C.redDeep, 0.2), face(hx, hy, hz, n1, n2, null).t, onCheek) : lerp3(C.red, C.redDeep, 0.2), C.white, wNeck * (1 - onCheek), mix(mix(mix(0.038, 0.024, sstep(0.45, 1.0, alongNeck(y, z))), 0.026, back) * mix(0.58, 1, wNeck), 0.0125, onCheek), mix(mix(4.7, 4.9, back), 6.2, onCheek), mix(mix(0.78, 0.25, back), 0.27, onCheek), [x * 3.2, -0.85, -0.36]); }
   /* legs */
   { const wf = Math.max(sstep(mix(0.185, 0.235, side), mix(0.155, 0.205, side), y + j * 1.2), wBody), sl = [0, -1, -0.12]; put(front, body, C.white, wf, mix(0.0095, 0.026, sstep(0.10, 0.25, y)), 2.1, 0.42, sl); put(paw, body, C.white, 1, 0.0068, 3.0, 0.32, [0, -0.35, 0.8]);
