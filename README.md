@@ -18,6 +18,7 @@ Open `index.html` in Chrome (double-click works). While it plays, her fur is dra
 | how big she is next to the house | `DOG_SCALE` in `src/config.js` |
 | what grows where: fur length, direction, colour | `src/coat.js` |
 | face markings, fur direction and fine colours, read off the photos | `src/markings.js`, `src/detail.js` (made by `measure/`) |
+| how light or dark each part of her face is, and the inside of her ears, read off the photos | `src/photo.js`, `src/ears.js` (made by `measure/residual.*`, `measure/bake_photo.py`, `measure/ears.*`); `PHOTO` in `src/coat.js` sets how strongly the first one counts |
 | how strands are shaped, shaded and shadowed | `native/fur.c` (then `npm run native`) |
 | how light spreads through the coat (bounce, passing on, dark roots) | `furLook.pass` in `src/fur.js` |
 | the soft light her surroundings throw on her, and her shadow on the ground | `src/ambient.js` |
@@ -44,6 +45,6 @@ Needs Node 20+, FFmpeg, and Python 3 with numpy and scipy (Python is for the mus
     npm run render -- --frames 345-449 --name closeup    # only some frames, with their sound
     npm run render -- --minutes 9      # stop after nine minutes; run it again to carry on
 
-The fur is worked out on the processor, so a render takes about twelve seconds a frame. `GPU=1` moves everything else to a graphics card. With 8 GB of memory two renders can run side by side, each with its own part of the film (`--frames 0-281` and `--frames 282-449`); run the plain command afterwards and it joins the finished pieces.
+The fur is worked out on the processor, so a render takes twelve to seventeen seconds a frame. `GPU=1` moves everything else to a graphics card. With 8 GB of memory two renders can run side by side, each with its own part of the film (`--frames 0-281` and `--frames 282-449`); run the plain command afterwards and it joins the finished pieces.
 
 Her photographs are not part of this project, only what was measured from them (`measure/`).
