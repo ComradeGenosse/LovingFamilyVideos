@@ -27,23 +27,23 @@ L.hemi = new THREE.HemisphereLight('#7388b4', '#857462', 0.42);
 L.moon = new THREE.DirectionalLight('#9fb2de', 0.38); L.moon.position.set(6, 9, 10);
 L.garage = new THREE.SpotLight('#ffe1bd', 54, 16, 1.30, 0.35, 1.6); L.garage.position.set(0.0, 2.45, -3.0); L.garage.target.position.set(0, 0.1, 0.6); L.garage.castShadow = true; L.garage.shadow.mapSize.set(2048, 2048); L.garage.shadow.camera.near = 0.25; L.garage.shadow.camera.far = 14; L.garage.shadow.bias = -0.0006; L.garage.shadow.normalBias = 0.012; L.garage.shadow.radius = 3;
 L.room = new THREE.PointLight('#ffdfb5', 8, 4.4, 1.3); L.room.position.set(0.7, 2.1, -3.9);
-L.sconceA = new THREE.PointLight('#ffc588', 7, 7.5, 1.7); L.sconceA.position.set(-1.62, 1.95, 0.55);
-L.sconceB = new THREE.PointLight('#ffc588', 7, 7.5, 1.7); L.sconceB.position.set(4.88, 1.95, 0.55);
+L.sconceA = new THREE.PointLight('#ffc588', 8.5, 7.5, 1.7); L.sconceA.position.set(-1.62, 1.95, 0.55);
+L.sconceB = new THREE.PointLight('#ffc588', 8.5, 7.5, 1.7); L.sconceB.position.set(4.88, 1.95, 0.55);
 L.porch = new THREE.PointLight('#ffd9a8', 14, 8, 1.6); L.porch.position.set(-4.0, 2.75, -0.55);
-L.key = new THREE.SpotLight('#fff0dc', 0, 9, 0.42, 0.9, 1.4); L.key.castShadow = true; L.key.shadow.mapSize.set(1024, 1024); L.key.shadow.camera.near = 0.8; L.key.shadow.camera.far = 8; L.key.shadow.bias = -0.0012; L.key.shadow.normalBias = 0.012; L.key.shadow.radius = 5;
+L.key = new THREE.SpotLight('#fff2e4', 0, 9, 0.42, 0.9, 1.4); L.key.castShadow = true; L.key.shadow.mapSize.set(1024, 1024); L.key.shadow.camera.near = 0.8; L.key.shadow.camera.far = 8; L.key.shadow.bias = -0.0012; L.key.shadow.normalBias = 0.012; L.key.shadow.radius = 5;
 L.porch.castShadow = true; L.porch.shadow.mapSize.set(512, 512); L.porch.shadow.bias = -0.004; L.porch.shadow.normalBias = 0.03; L.porch.shadow.camera.near = 0.2; L.porch.shadow.autoUpdate = false; L.porch.shadow.needsUpdate = true; // never moves, so baked once
 for (const k in L) { scene.add(L[k]); if (L[k].target) scene.add(L[k].target); }
 /* per-shot light mix: [key, keyX, keyY, keyZ(relative to dog), hemi, rim, exposure] */
 const LOOK = {
   house: { key: 0, at: [2, 2, 3], hemi: 0.85, rim: 0.15, exp: 1.2, moon: 0.95 },
-  reveal: { key: 13, at: [1.8, 1.6, 2.3], hemi: 0.5, rim: 0.26, exp: 1.08 },
-  walk: { key: 18, at: [2.0, 1.7, 2.2], hemi: 0.55, rim: 0.20, exp: 1.04 },
+  reveal: { key: 14, at: [2.3, 1.75, 1.3], hemi: 0.5, rim: 0.26, exp: 1.08 },
+  walk: { key: 19, at: [2.5, 1.85, 1.4], hemi: 0.55, rim: 0.20, exp: 1.04 },
   side: { key: 20, at: [2.2, 1.9, 1.6], hemi: 0.6, rim: 0.16, exp: 1.08 },
-  closeup: { key: 17, at: [1.75, 1.45, 1.9], hemi: 0.80, rim: 0.16, exp: 1.16 },
+  closeup: { key: 17.5, at: [2.3, 1.9, 1.3], hemi: 0.80, rim: 0.16, exp: 1.16 },
 };
 const post = makePost(renderer, W, H);
 dog.setEnv(makeEnv(renderer, 'night'), 1);
-L.key.userData.soft = 0.60; L.key.userData.n = 4; L.garage.userData.soft = 0.32; L.garage.userData.n = 3; for (const k of ['room', 'sconceA', 'sconceB', 'porch']) Object.assign(L[k].userData, { soft: 0.05, n: 1 });
+L.key.userData.soft = 0.85; L.key.userData.n = 6; L.garage.userData.soft = 0.32; L.garage.userData.n = 3; for (const k of ['room', 'sconceA', 'sconceB', 'porch']) Object.assign(L[k].userData, { soft: 0.05, n: 1 });
 const furPass = Object.assign(new FurPass(renderer, W, H, post.target), { edges: true }), follow = followThrough(dog, TL.pose, DURATION); furLook.wind = [0.8, 0.4, 0.8];
 
 const ambient = new Ambient(renderer, scene), seen = {};
