@@ -34,6 +34,10 @@ Open `index.html` in Chrome (double-click works). While it plays, her fur is dra
 | motion blur | `src/motion.js` (add `?still=1` to the page to switch it off) |
 | music and sound effects | `scripts/music.py` |
 
+## Render the film on your computer
+On Windows, double-click `Render Prana.cmd`. Anywhere else, with Node.js 20 or newer, run `node scripts/film.mjs` in this folder.
+The first time it fetches a browser and FFmpeg into this folder. It uses as many processor cores as it sensibly can, keeps what is done if you stop it, and writes `out/Prana_Steps_Out_1080p.mp4`.
+
 ## Rebuild and export
 Needs Node 20+, FFmpeg, and Python 3 with numpy and scipy (Python is for the music and the comparison sheets).
 

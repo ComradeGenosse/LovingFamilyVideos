@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Prana steps out: a 15 s three.js short",
   "scripts": {
+    "film": "node scripts/film.mjs",
     "native": "node scripts/native.mjs",
     "sculpt": "node scripts/bake.mjs",
     "build": "node scripts/bake.mjs && esbuild src/main.js --bundle --minify --outfile=dist/film.js && esbuild src/lookdev.js --bundle --minify --outfile=dist/lookdev.js",
@@ -14,10 +15,14 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "dependencies": {
+  "type": "module",
+  "private": true,
+  "devDependencies": {
     "esbuild": "^0.28.2",
     "three": "^0.188.0"
   },
-  "type": "module",
-  "private": true
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "1.1.0",
+    "playwright": "1.63.0"
+  }
 }
