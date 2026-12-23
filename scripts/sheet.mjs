@@ -11,10 +11,23 @@ export const HEADS = {
   cute: { box: [350, 510, 890, 1050], st: {}, lt: [-3.0, 3.4, 3.6], key: [1.0, 0.698, 0.756], ki: 1.20, fill: [1, 0.34, 0.44], fi: 1.25, ft: [3.4, 0.8, 1.6], sky: [0.176, 0.105, 0.137], low: [0.056, 0.025, 0.036], bg: [0.006, 0.005, 0.007] },
   side: { box: [560, 480, 1040, 1080], st: { lookX: 0.6, earYawR: -0.55, earOutR: -0.12, earYawL: -0.4, lidL: 0.25, lidR: 0.25 }, look: false, lt: [-1.4, 1.8, 5], key: [1, 0.86, 0.66], ki: 2.9, sky: [0.42, 0.40, 0.40], low: [0.20, 0.13, 0.10], bg: [0.012, 0.012, 0.016] },
 };
+// details: the same photographs' lenses, closer in (cam: which photograph)
+const GRASS = { lt: [-1.6, 3.4, 3], key: [1, 1, 1], ki: 2.0, sky: [0.62, 0.63, 0.66], low: [0.18, 0.20, 0.13], bg: [0.036, 0.075, 0.022] }, SUN = { lt: [-1.5, 4, 3], key: [1, 0.95, 0.86], ki: 3.0, fi: 0.2, sky: [0.46, 0.48, 0.52], low: [0.14, 0.12, 0.11], bg: [0.05, 0.05, 0.055] }, WINDOW = { lt: [-4, 3.4, 2.2], key: [1, 1, 1.04], ki: 3.4, fi: 0, sky: [0.36, 0.38, 0.42], low: [0.12, 0.10, 0.09], bg: [0.05, 0.05, 0.05] };
+export const DETAILS = {
+  above: { cam: 'top', box: [90, 320, 790, 1300], st: { smile: 0.24, earL: -0.12, earR: -0.12, earOutL: -0.22, earOutR: -0.22, lidL: 0.40, lidR: 0.40, lookY: -0.7, lookX: 0 }, look: false, ...SUN },
+  nose: { cam: 'top', box: [320, 980, 600, 1270], st: { smile: 0.24 }, look: false, ...SUN },
+  close: { cam: 'macro', box: [400, 150, 1500, 1653], st: { smile: 0 }, look: false, ...WINDOW },
+  eyes: { cam: 'macro', box: [540, 380, 1400, 900], st: { smile: 0 }, look: false, ...WINDOW },
+  earR: { cam: 'grass', box: [185, 30, 385, 260], st: { smile: 0.24 }, ...GRASS },
+  earL: { cam: 'grass', box: [430, 0, 660, 240], st: { smile: 0.24 }, ...GRASS },
+};
+export const NAPE = { box: [420, 440, 960, 1150], st: { smile: 0.24, earOutL: -0.16, earOutR: -0.16, earL: -0.05, earR: -0.05 }, view: { yaw: 3.1416, pitch: 0.62, span: 4.24, at: [0.10, -0.37, -1.41], w: 1040, h: 1368, ss: 1.4, ly: -0.5 } }; // from behind; the viewpoint is only close to the photograph's, her ears stood differently
 export const BODIES = { right: { box: [150, 540, 1200, 1400], st: { headYaw: -0.30, headPitch: -0.18, neckPitch: 0.30 } }, left: { box: [160, 290, 1100, 1310], st: { headYaw: 0.12, headPitch: -0.15, neckPitch: 0.30 } } };
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { b, p } = await open('lookdev.html', 900, 900), only = process.argv[2] && new RegExp(process.argv[2]), save = (n, u) => fs.writeFileSync(`frames/s_${n}.jpg`, Buffer.from(u.split(',')[1], 'base64')); console.log(await p.evaluate(() => infoText));
   for (const n in HEADS) { if (only && !only.test(n)) continue; const o = HEADS[n]; await p.evaluate((o) => { setLight(o); pose(o.st); }, o); save(n, await p.evaluate(([n, o]) => photo(n, o.box, 900, 1.6, o.lt, o.look !== false, o.ft), [n, o])); }
+  for (const n in DETAILS) { if (only && !only.test(n)) continue; const o = DETAILS[n]; await p.evaluate((o) => { setLight(o); pose(o.st); }, o); save(n, await p.evaluate(([n, o]) => photo(n, o.box, 1000, 1.6, o.lt, o.look !== false, o.ft), [o.cam, o])); }
+  if (!only || only.test('nape')) { await p.evaluate((o) => { setLight({ key: [1, 0.95, 0.88], ki: 2.2, sky: [0.60, 0.60, 0.58], low: [0.30, 0.28, 0.25], bg: [0.16, 0.17, 0.18] }); pose(o.st); }, NAPE); save('nape', await p.evaluate((o) => shot(o.view), NAPE)); }
   for (const n in BODIES) { if (only && !only.test(n)) continue; const o = BODIES[n]; await p.evaluate((o) => { setLight({ key: [1, 0.93, 0.80], ki: 2.3, sky: [0.62, 0.60, 0.56] }); pose(o.st); }, o); save(n, await p.evaluate(([n, o]) => bodyPhoto(n, o.box, 1200, 1.4, [0.4, 3.2, 4]), [n, o])); }
   await b.close();
 }

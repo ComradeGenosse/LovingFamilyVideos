@@ -285,7 +285,7 @@ static void soften(const Strand *S, int i, const Curve *c, V3 cam, Soft *o) {
     r.a[0] += q->r * a0; r.a[1] += q->g * a0; r.a[2] += q->b * a0; r.b[0] += q->r * a1; r.b[1] += q->g * a1; r.b[2] += q->b * a1;
     f32 fr = sat(md * 2.f + 0.5f) * L * v1; if (fr > 0.02f) { V3 H = norm(add(d, V)); f32 u = dot(tm, H) + 0.10f; u = mx(0.f, 1.f - u * u); u *= u; u *= u; u *= u; f32 w = u * (0.10f + 0.40f * u * u) * fr; r.s[0] += q->r * w; r.s[1] += q->g * w; r.s[2] += q->b * w; }
   }
-  for (int e = 0; e < 3; e++) { f32 al = Fr.tune[0] * (0.35f * cr[e] + 0.65f * ct[e]), v = r.a[e] / mx(1e-6f, un0[e]); if (v < 1.f) r.a[e] /= 1.f - al * (1.f - v); v = r.b[e] / mx(1e-6f, un1[e]); if (v < 1.f) r.b[e] /= 1.f - al * (1.f - v); } // light bouncing from hair to hair fills the hollows: strongly in white fur, warmly in tan
+  for (int e = 0; e < 3; e++) { f32 al = mn(0.92f, Fr.tune[0] * (0.35f * cr[e] + 0.65f * ct[e])), v = r.a[e] / mx(1e-6f, un0[e]); if (v < 1.f) r.a[e] /= 1.f - al * (1.f - v); v = r.b[e] / mx(1e-6f, un1[e]); if (v < 1.f) r.b[e] /= 1.f - al * (1.f - v); } // light bouncing from hair to hair fills the hollows: strongly in white fur, warmly in tan
   f32 pale = sat(l1 * 1.5f - 0.45f); for (int e = 0; e < 3; e++) if (r.b[e] > r.a[e]) r.a[e] += (r.b[e] - r.a[e]) * 0.76f * pale; // white hair carries light down to its roots
   *o = r;
 }

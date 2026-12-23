@@ -14,7 +14,7 @@ export function makeBand(ring, rs, at, axis, half = 0.0125) {
   const col = paint(W, H, (x, y) => { const a = (x / W) * 6.28318, r = L / 6.28318, X = Math.cos(a) * r, Y = Math.sin(a) * r, v = (y / H - 0.5) * 2 * half, b = noise3(X * 66, Y * 66, v * 66) + 0.50 * noise3(X * 190 + 5, Y * 190, v * 190), k = sstep(0.31, 0.39, b), e = Math.min(y, H - 1 - y), seam = sstep(4, 2, e), weave = ((x + y) & 3) < 2 ? 0.93 : 1.04, w = 0.90 + 0.20 * noise3(X * 900, Y * 900, v * 900); return [0, 1, 2].map((i) => Math.min(1, mix(mix(mix(red[i], red2[i], 0.5 + 0.5 * noise3(X * 60, Y * 60, v * 60 + 9)), blk[i], k), blk[i] * 1.2, seam) * weave * w)); });
   const bump = paint(W, H, (x, y) => { const e = Math.min(y, H - 1 - y), v = (((x + y) & 3) < 2 ? 0.35 : 0.65) * 0.6 + (e < 7 && e > 3 ? 0.35 : 0.2); return [v, v, v]; });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(I); g.computeVertexNormals();
-  const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: new THREE.Color(1.9, 1.65, 1.65), map: tex(col, true, true), bumpMap: tex(bump, false, true), bumpScale: 0.6, roughness: 0.80, side: THREE.DoubleSide })); mesh.receiveShadow = mesh.castShadow = true; return mesh;
+  const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: new THREE.Color(2.5, 1.8, 1.8), map: tex(col, true, true), bumpMap: tex(bump, false, true), bumpScale: 0.6, roughness: 0.80, side: THREE.DoubleSide })); mesh.receiveShadow = mesh.castShadow = true; return mesh;
 }
 
 export function makeTag() { // hangs from its own origin; returns the group and the shiny materials
