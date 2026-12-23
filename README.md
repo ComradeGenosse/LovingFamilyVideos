@@ -23,7 +23,8 @@ Open `index.html` in Chrome (double-click works). While it plays, her fur is dra
 | how strands are shaped, shaded and shadowed | `native/fur.c` (then `npm run native`) |
 | how light spreads through the coat (bounce, passing on, dark roots) | `furLook.pass` in `src/fur.js` |
 | the soft light her surroundings throw on her, and her shadow on the ground | `src/ambient.js` |
-| eyes, nose, gums, teeth and tongue, claws | `src/eyes.js`, `src/nose.js`, `src/mouth.js`, `src/claws.js` |
+| eyes and lid edges, nose, gums, teeth and tongue, claws | `src/eyes.js`, `src/nose.js`, `src/mouth.js`, `src/claws.js` |
+| lashes, whiskers and the long hairs over her eyes | `src/dog.js` |
 | how the fur swings after a movement | `src/follow.js` |
 | assembly | `src/dog.js` |
 | collar and name tag | `src/collar.js` |
