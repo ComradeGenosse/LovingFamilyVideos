@@ -44,20 +44,24 @@ When the owner approves a new state, replace these files in the same commit.
 
 ## Saved states
 
-Every step of the work is in the git history. These tags mark the points worth going back to:
+Every step of the work is in the git history. These are the points worth going back to:
 
-| Tag | State |
-|---|---|
-| `checkpoint-1` | first Prana the owner accepted: measured head, real markings, new ears, eyes and neck |
-| `refinement-2`, `refinement-3` | new fur engine, facial controls; coat, ears and nose from new photos |
-| `checkpoint-2` | realism pass: true body proportions, light, lens and motion. The owner called it "excellent" |
-| `refinement-4`, `refinement-5` | nose patch, blaze, nape, eyes, ears, calmer smile; lash lines and closed mouth |
-| `film-1` | **the approved film** |
+| Name | Commit | State |
+|---|---|---|
+| `checkpoint-1` | `ae86122d` | first Prana the owner accepted: measured head, real markings, new ears, eyes and neck |
+| `refinement-2` | `5b26a7f5` | new fur engine, facial controls |
+| `refinement-3` | `83b4acd0` | coat, ears and nose from new photos |
+| `checkpoint-2` | `d5441bb3` | realism pass: true body proportions, light, lens and motion. The owner called it "excellent" |
+| `refinement-4` | `d7be1ff1` | nose patch, blaze, nape, eyes, ears, calmer smile |
+| `refinement-5` | `6e83deab` | lash lines and closed mouth |
+| `film-1` | `64c18bf5` | **the approved film** |
+
+The names are git tags in the owner's zip package. They could not be uploaded to GitHub, so use the commit number there. Every one of these commits is part of `main`.
 
 To look at an old state without touching the present one:
 
 ```
-git worktree add ../prana-checkpoint-2 checkpoint-2
+git worktree add ../prana-checkpoint-2 d5441bb3
 cd ../prana-checkpoint-2
 npm install
 npm run build

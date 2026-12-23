@@ -11,7 +11,7 @@ All of it is code: three.js, shapes made from formulas, a fur engine written for
 | | |
 |---|---|
 | Finished film | 15.0 s, 1920 × 1080, 30 frames per second, H.264 with sound; approved on 23 December 2026 ("yay we love it!") |
-| Approved state | git tag `film-1`; pictures of it in `docs/approved/` |
+| Approved state | `film-1`, commit `64c18bf5`; pictures of it in `docs/approved/` |
 | Next | **a longer scene with more dogs.** Nothing of it has been built yet. Read `docs/next-film.md` |
 
 ## The owner's rules
