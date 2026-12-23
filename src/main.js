@@ -39,7 +39,7 @@ const LOOK = {
   reveal: { key: 14, at: [2.3, 1.75, 1.3], hemi: 0.5, rim: 0.26, exp: 1.08 },
   walk: { key: 19, at: [2.5, 1.85, 1.4], hemi: 0.55, rim: 0.20, exp: 1.04 },
   side: { key: 20, at: [2.2, 1.9, 1.6], hemi: 0.6, rim: 0.16, exp: 1.08 },
-  closeup: { key: 17.5, at: [2.3, 1.9, 1.3], hemi: 0.80, rim: 0.16, exp: 1.16 },
+  closeup: { key: 17.5, at: [2.3, 1.9, 1.3], hemi: 0.80, rim: 0.16, exp: 1.26 },
 };
 const post = makePost(renderer, W, H);
 dog.setEnv(makeEnv(renderer, 'night'), 1);
