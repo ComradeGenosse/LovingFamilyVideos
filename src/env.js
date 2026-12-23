@@ -10,7 +10,7 @@ export function makeEnv(renderer, kind) {
     const fs = `varying vec3 vD; float h1(float n) { return fract(sin(n * 91.7) * 43758.5); }
       float pane(vec2 p, vec2 c, vec2 h, float s) { vec2 q = abs(p - c) - h; return smoothstep(s, -s, max(q.x, q.y)); }
       void main() { vec3 d = normalize(vD); float az = atan(d.x, d.z), el = asin(clamp(d.y, -1., 1.)); vec2 p = vec2(az, el);
-        vec3 c = mix(vec3(.60, .42, .32), vec3(.34, .35, .42), smoothstep(-.02, .34, el)); c = mix(c, vec3(.085, .100, .150), smoothstep(.45, 1.30, el));
+        vec3 c = mix(vec3(.60, .42, .32), vec3(.36, .345, .375), smoothstep(-.02, .34, el)); c = mix(c, vec3(.094, .098, .120), smoothstep(.45, 1.30, el));
         float cl = sin(az * 3.7 + 1.9 * sin(el * 6. + az * 1.7)) * cos(el * 9. - az * 1.3); c *= 1. + .30 * cl * smoothstep(1.2, .3, el);
         float hs = az * 2.3 + 40.3, id = floor(hs), f = fract(hs), roof = .075 + .070 * h1(id) + .055 * (1. - 2. * abs(f - .5)); float tree = .13 + .05 * sin(az * 13.) + .03 * sin(az * 29. + 1.); roof = h1(id + 7.) < .3 ? tree : roof; // houses and a few trees
         float dark = smoothstep(roof + .012, roof - .012, el); c = mix(c, vec3(.040, .036, .044), dark);
@@ -18,7 +18,7 @@ export function makeEnv(renderer, kind) {
         c += vec3(1., .86, .62) * 26. * smoothstep(.040, .026, length((p - vec2(-.44, .33)) * vec2(.95, 1.)));
         c = mix(c, vec3(.070, .045, .030), smoothstep(1.55, 2.05, abs(az))); // behind her eyes and nose is her own head, not the bright garage
         vec2 k = p - vec2(.60, .70); float lamp = smoothstep(1.25, .45, length(k / vec2(.21, .19))); c += vec3(1., .945, .87) * 15. * lamp; // a soft round lamp: one quiet point of light in each eye
-        c += vec3(.72, .80, 1.) * .55 * smoothstep(1.4, .3, length((p - vec2(-.85, .75)) / vec2(.55, .40))); // the last brightness of the sky on her other side
+        c += vec3(.78, .80, .90) * .50 * smoothstep(1.4, .3, length((p - vec2(-.85, .75)) / vec2(.55, .40))); // the last brightness of the sky on her other side
         gl_FragColor = vec4(c, 1.); }`;
     s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 96, 64), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, toneMapped: false, vertexShader: 'varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: fs }))); }
   const g = new THREE.PMREMGenerator(renderer), t = g.fromScene(s, kind === 'day' ? 0.012 : 0, 0.1, 100, { size: 512 }).texture; g.dispose(); return t;

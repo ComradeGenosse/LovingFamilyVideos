@@ -1,13 +1,13 @@
 // Turns a plain "acting" state into bone rotations: leg IK, spine, face, ears.
 import * as THREE from 'three';
-import { mix, clamp } from './sdf.js';
+import { mix, clamp, sstep } from './sdf.js';
 import { JAW_OPEN } from './head.js';
 import { muscles } from './face.js';
 
 export const NEUTRAL = {
   x: 0, z: 0, yaw: 0, bob: 0, roll: 0, pitch: 0, hipSway: 0, spineBend: 0, 
   neckPitch: 0.26, headYaw: 0, headPitch: -0.22, headRoll: 0,
-  jaw: 0, smile: 0, browL: 0, browR: 0, lidL: 0, lidR: 0, squint: 0, frown: 0, sniff: 0, puff: 0, pant: 0, lop: 0.16, lookX: 0, lookY: 0, pupil: 0.58, breath: 0, face: null,
+  jaw: 0, smile: 0, browL: 0, browR: 0, lidL: 0, lidR: 0, squint: 0, frown: 0, sniff: 0, puff: 0, pant: 0, lop: 0.16, lookX: 0, lookY: 0, cross: 0, pupil: 0.58, breath: 0, face: null,
   earL: 0, earR: 0, earTipL: 0, earTipR: 0, earOutL: 0, earOutR: 0, earYawL: 0, earYawR: 0, shift: 0, tongue: 0, tongueSway: 0, tail: 0, tagX: 0, tagZ: 0,
   feet: null, // {FL,FR,HL,HR}: [dx, dy, dz, pawPitch] offsets from the rest stance
 };
@@ -43,7 +43,7 @@ export function poseBones(dog, s0) { // skeleton only; returns what the skin nee
     const E = dog.eyes[k], lid = clamp(s['lid' + k], -0.3, 1), sq = 0.10 + 0.90 * s.squint, i = sg > 0 ? 0 : 1;
     // lid 0 = relaxed, 1 = shut, below 0 = wide awake; the upper lid also rides on the eyeball as it looks up and down, squint pushes the lower lid up (smiling eyes)
     const relaxed = LID_REST[0] - 0.05 * s['brow' + k] - 0.30 * s.lookY; lids[i] = clamp(mix(relaxed + 0.14 * sq, 1, Math.max(0, lid)) + Math.min(0, lid) * 0.5, -0.12, 1); lids[i + 2] = clamp(mix(LID_REST[1] + 0.40 * sq + 0.10 * s.smile + 0.32 * s.lookY, 1, Math.max(0, lid)), -0.05, 1);
-    E.ball.rotation.set(-s.lookY * 0.30 - 0.02, s.lookX * 0.30 - sg * 0.15, 0); // both eyes look ahead
+    dog.shut[k].value = sstep(0.45, 0.95, lids[i]); E.ball.rotation.set(-s.lookY * 0.30 - 0.02, s.lookX * 0.30 - sg * (0.15 + s.cross), 0); // both eyes look ahead; cross: turned in toward something close by
     const e1 = b['ear' + k], e2 = b['earTip' + k];
     e1.rotation.set(-s['ear' + k] * 0.8, sg * (s['ear' + k] * -0.25 - s['earYaw' + k]), -sg * s['earOut' + k]); // + = swept back
     e2.rotation.set(-s['earTip' + k], 0, -sg * s['earOut' + k] * 0.5);

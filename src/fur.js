@@ -69,7 +69,7 @@ export function longHairs(sf, L) {
     const A = v(I[t]), e1 = v(I[t + 1]).sub(A), e2 = v(I[t + 2]).sub(A), n = new THREE.Vector3(N[I[t] * 3], N[I[t] * 3 + 1], N[I[t] * 3 + 2]).normalize(), w = new THREE.Vector3(...h.dir).normalize(), up = Math.max(0.05, w.dot(n)), T = w.clone().addScaledVector(n, -w.dot(n)), run = Math.max(0.12, T.length()); T.normalize();
     const g11 = e1.dot(e1), g12 = e1.dot(e2), g22 = e2.dot(e2), h1 = T.dot(e1), h2 = T.dot(e2), D = g11 * g22 - g12 * g12, lift = Math.min(4, (up / run) * 0.72), len = h.len / Math.hypot(0.92, 0.54 * lift), o = k * S, f = (a, x) => d.setFloat32(o + a, x, true);
     [0, 1, 2].forEach((i) => d.setUint32(o + i * 4, I[t + i], true)); f(12, 0.33); f(16, 0.33); f(20, (h1 * g22 - h2 * g12) / D); f(24, (h2 * g11 - h1 * g12) / D); f(28, len); f(32, h.wid); f(36, lift); f(56, h.len * 0.02); f(60, k * 1.7); f(76, h.len * (h.droop || 0) * 0.5); f(80, h.near ? 0.02 : 0.10);
-    for (let c = 0; c < 3; c++) { d.setUint8(o + 64 + c, Math.sqrt(h.col[c]) * 255); d.setUint8(o + 68 + c, Math.sqrt(h.col[c]) * 255); } d.setUint8(o + 67, 235 * (h.a || 1)); d.setUint8(o + 71, 150); d.setUint8(o + 72, h.near ? 4 : 7); d.setUint8(o + 73, 20); d.setUint8(o + 74, 0); d.setUint8(o + 75, k % 16);
+    for (let c = 0; c < 3; c++) { d.setUint8(o + 64 + c, Math.sqrt(h.col[c]) * 255); d.setUint8(o + 68 + c, Math.sqrt(h.col[c]) * 255); } d.setUint8(o + 67, 235 * (h.a || 1)); d.setUint8(o + 71, h.gl ?? 150); d.setUint8(o + 72, h.near ? 4 : 7); d.setUint8(o + 73, 20); d.setUint8(o + 74, 0); d.setUint8(o + 75, k % 16);
   });
   return out;
 }

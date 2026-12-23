@@ -2,7 +2,7 @@
 import { open } from './browser.mjs'; import fs from 'fs'; import { fileURLToPath } from 'url';
 // box: part of the photograph; lt: where its main light comes from, seen by the camera (right, up, toward it); colours in linear light
 export const HEADS = {
-  grass: { box: [130, 0, 730, 600], st: { smile: 0.24, browL: 0.3, browR: 0.3 }, lt: [-1.6, 5, 3.2], key: [0.914, 0.933, 1.0], ki: 1.86, sky: [0.582, 0.643, 0.77], low: [0.194, 0.228, 0.177], bg: [0.036, 0.075, 0.022] },
+  grass: { box: [130, 0, 730, 600], st: { smile: 0.24, browL: 0.3, browR: 0.3, pupil: 0.44 }, lt: [-1.6, 5, 3.2], key: [0.914, 0.933, 1.0], ki: 1.86, sky: [0.582, 0.643, 0.77], low: [0.194, 0.228, 0.177], bg: [0.036, 0.075, 0.022] },
   smile: { box: [430, 390, 870, 830], st: { jaw: 0.26, smile: 0.62, squint: 0.1, tongue: 0.20, tongueSway: 0.022 }, lt: [0.2, 2.2, 5], key: [0.973, 1.0, 0.786], ki: 2.49, sky: [0.601, 0.63, 0.51], low: [0.349, 0.357, 0.294], bg: [0.55, 0.53, 0.42] },
   office: { box: [540, 270, 1000, 730], st: {}, look: false, lt: [-1.2, 4, 4], key: [1.0, 0.913, 0.706], ki: 1.94, sky: [0.601, 0.597, 0.535], low: [0.194, 0.175, 0.15], bg: [0.055, 0.055, 0.060] },
   ball: { box: [1080, 85, 1770, 775], st: {}, lt: [0.3, 1.4, 5], key: [1.0, 0.972, 0.797], ki: 2.44, sky: [0.488, 0.491, 0.448], low: [0.106, 0.105, 0.102], bg: [0.012, 0.012, 0.014] },
@@ -16,8 +16,8 @@ const GRASS = { lt: [-1.6, 3.4, 3], key: [1, 1, 1], ki: 2.0, sky: [0.62, 0.63, 0
 export const DETAILS = {
   above: { cam: 'top', box: [90, 320, 790, 1300], st: { smile: 0.24, earL: -0.12, earR: -0.12, earOutL: -0.22, earOutR: -0.22, lidL: 0.40, lidR: 0.40, lookY: -0.7, lookX: 0 }, look: false, ...SUN },
   nose: { cam: 'top', box: [320, 980, 600, 1270], st: { smile: 0.24 }, look: false, ...SUN },
-  close: { cam: 'macro', box: [400, 150, 1500, 1653], st: { smile: 0, pupil: 0.76 }, look: false, ...WINDOW },
-  eyes: { cam: 'macro', box: [540, 380, 1400, 900], st: { smile: 0, pupil: 0.76 }, look: false, ...WINDOW },
+  close: { cam: 'macro', box: [400, 150, 1500, 1653], st: { smile: 0, cross: 0.12 }, look: false, ...WINDOW },
+  eyes: { cam: 'macro', box: [540, 380, 1400, 900], st: { smile: 0, cross: 0.12 }, look: false, ...WINDOW },
   earR: { cam: 'grass', box: [185, 30, 385, 260], st: { smile: 0.24 }, ...GRASS },
   earL: { cam: 'grass', box: [430, 0, 660, 240], st: { smile: 0.24 }, ...GRASS },
 };
