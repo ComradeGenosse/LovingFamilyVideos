@@ -28,7 +28,7 @@ const sided = {
   // the lower lip rolls outward and shows its dark, moist edge as a band from the chin up to the corner
   roll: (x, y, z, j, n) => {
     const d = z - K[2]; if (d < -0.10 || z > 0.80 || !notNose(n)) return null; const lo = lowS(y, z, x); if (lo > 0.10 || lo < -0.26) return null;
-    const skin = sstep(-0.060, -0.010, H.headForm(x, y, z)), k = sstep(-0.09, 0.05, d) * sstep(0.02, 0.45, j) * skin, front = sstep(0.26, 0.46, z); return V(k * Math.exp(-((lo / (lo > 0 ? 0.05 : mix(0.105, 0.150, front))) ** 2)), [0.016 * sstep(0.02, 0.20, x), mix(-0.056, -0.022, front), mix(0, -0.006, front)]);
+    const skin = sstep(-0.060, -0.010, H.headForm(x, y, z)), k = sstep(-0.09, 0.05, d) * sstep(0.02, 0.45, j) * skin, front = sstep(0.26, 0.46, z); return V(k * Math.exp(-((lo / (lo > 0 ? 0.05 : mix(0.105, 0.150, front))) ** 2)), [0.016 * sstep(0.02, 0.20, x), mix(-0.050, -0.050, front) - 0.012 * front * Math.exp(-((x / 0.075) ** 2)), mix(0, -0.004, front)]);
   },
   lipUp: (x, y, z, j, n) => { if (z < -0.2 || j > 0.5 || !notNose(n)) return null; const s = y - H.lipY(z, x); return V(Math.exp(-(((s - 0.02) / 0.13) ** 2)) * sstep(-0.10, 0.14, z) * sstep(0.74, 0.52, z) * sstep(0.02, 0.14, x), [0.012, 0.055, -0.006]); },
   cheek: (x, y, z) => V(g(x, y, z, 0.470, -0.285, -0.090, 0.24, 0.17, 0.24), [0.016, 0.050, 0.012]),
@@ -70,7 +70,7 @@ export function muscles(s) {
   // at rest: her own quiet, lopsided smile, a touch stronger on her right as in the cushion photograph
   const lop = s.lop === undefined ? 0.16 : s.lop, gL = grin * (1 - 0.9 * lop), gR = grin * (1 + 0.5 * lop); // her right side always smiles a little more
   L.smileL = 0.36 + 0.62 * gL + 0.08 * open; L.smileR = 0.52 + 0.52 * gR + 0.08 * open;
-  L.lipUpL = 0.04 + 0.30 * grin * open + 0.10 * open; L.lipUpR = 0.10 + 0.28 * grin * open + 0.10 * open; L.lipLow = 0.45 * open + 0.50 * grin * open; L.grinL = 0.94 * gL * open; L.grinR = 0.94 * gR * open; L.zipL = L.zipR = clamp(jaw / 0.27, 0, 1.9); L.slim = 0.42 * open; L.chinIn = L.lipShut = 1 - sstep(0.0, 0.16, jaw); L.gumIn = 1 - sstep(0.03, 0.17, jaw); L.rollL = (0.24 + 0.62 * gL) * open; L.rollR = (0.30 + 0.66 * gR) * open;
+  L.lipUpL = 0.04 + 0.30 * grin * open + 0.10 * open; L.lipUpR = 0.10 + 0.28 * grin * open + 0.10 * open; L.lipLow = 0.12 * open + 0.16 * grin * open; L.grinL = 0.94 * gL * open; L.grinR = 0.94 * gR * open; L.zipL = L.zipR = clamp(jaw / 0.27, 0, 1.9); L.slim = 0.42 * open; L.chinIn = L.lipShut = 1 - sstep(0.0, 0.16, jaw); L.gumIn = 1 - sstep(0.03, 0.17, jaw); L.rollL = (0.24 + 0.62 * gL) * open; L.rollR = (0.30 + 0.66 * gR) * open;
   const ck = 0.55 * grin + 0.55 * s.squint; L.cheekL = 0.10 + ck + 0.20 * s.lidL; L.cheekR = 0.12 + ck + 0.20 * s.lidR; L.underL = 0.35 * grin + 0.7 * s.squint + 0.35 * s.lidL; L.underR = 0.35 * grin + 0.7 * s.squint + 0.35 * s.lidR;
   L.lipRound = 1; L.browInL = s.browL - 0.22 * s.lidL - 0.25 * s.frown; L.browInR = s.browR - 0.22 * s.lidR - 0.25 * s.frown; L.browOutL = 0.10 + 0.65 * s.browL - 0.15 * s.lidL; L.browOutR = 0.10 + 0.65 * s.browR - 0.15 * s.lidR;
   L.padL = L.padR = 0.35 * s.puff + 0.12 * grin; L.puffL = L.puffR = s.puff; L.nostrilL = L.nostrilR = s.sniff + 0.25 * open; L.muzzle = 0.25 * open + 0.5 * s.sniff; L.throat = 0.55 * open + 0.35 * s.pant; L.ribs = s.breath; L.bib = 0.7 * s.breath; L.scrunch = 0.5 * s.sniff + 0.15 * grin * open;

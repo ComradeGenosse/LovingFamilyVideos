@@ -46,6 +46,7 @@ export class Surface {
   }
   splitWet(g, m) { // lips and the lining of the mouth get a moist material of their own
     const b = g.mesh.geometry, I = b.index.array, w = this.wetV, dry = [], wet = []; for (let t = 0; t < I.length; t += 3) (w[I[t]] + w[I[t + 1]] + w[I[t + 2]] > 1.4 ? wet : dry).push(I[t], I[t + 1], I[t + 2]);
+    { const A = b.attributes.aAlb.array; for (let t = 0; t < wet.length; t += 3) { const v = [wet[t], wet[t + 1], wet[t + 2]], on = v.filter((i) => w[i] > 0.5); for (const i of v) if (w[i] <= 0.5) for (let k = 0; k < 3; k++) A[i * 3 + k] = on.reduce((s, j) => s + A[j * 3 + k], 0) / on.length; } } // no pale slivers along the edge of the lips
     b.setIndex(new THREE.BufferAttribute(Uint32Array.from([...[dry, wet].flatMap((x) => [x])].reduce((a, x) => { for (const i of x) a.push(i); return a; }, [])), 1)); b.addGroup(0, dry.length, 0); b.addGroup(dry.length, wet.length, 1); g.mesh.material = [m.dry, m.moist];
   }
   growHair(density, extra) { // extra: hand-placed long hairs (whiskers, lashes)
