@@ -6,7 +6,7 @@ const paint = (w, h, f) => { const c = document.createElement('canvas'); c.width
 const tex = (c, srgb, repeat) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (repeat) t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
 
 // ring: directions round the neck, rs: distance of the band from its middle, at / axis: where it sits and which way the neck runs
-export function makeBand(ring, rs, at, axis, half = 0.0130) {
+export function makeBand(ring, rs, at, axis, half = 0.0105) {
   const n = ring.length, prof = [[-1, -0.0040], [-1, 0.0008], [-0.90, 0.0019], [-0.45, 0.0024], [0, 0.0026], [0.45, 0.0024], [0.90, 0.0019], [1, 0.0008], [1, -0.0040]], m = prof.length, P = [], uv = [], I = [];
   for (let i = 0; i <= n; i++) prof.forEach(([s0, o], k) => { const j = i % n, s = s0 * half * mix(0.45, 1, sstep(0.45, 0.80, ring[j].d.z * 0.80 - ring[j].d.y * 0.60)), q = at.clone().addScaledVector(ring[j].d, rs[j] + o).addScaledVector(axis, s); P.push(q.x, q.y, q.z); uv.push(i / n, k === 0 ? 0 : k === m - 1 ? 1 : 0.5 + 0.5 * s0); });
   for (let i = 0; i < n; i++) for (let k = 0; k < m - 1; k++) { const a = i * m + k, b = a + m; I.push(a, a + 1, b, b, a + 1, b + 1); }

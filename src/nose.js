@@ -23,11 +23,11 @@ export function nosePiece() {
       // little rounded cobbles: distance to the nearest and second-nearest cell centre
       void nCells(vec3 p) { vec3 i = floor(p), f = fract(p), a = vec3(0.), b = a; float d1 = 9., d2 = 9.; for (int x = -1; x < 2; x++) for (int y = -1; y < 2; y++) for (int z = -1; z < 2; z++) { vec3 g = vec3(x, y, z), r = g + nH(i + g) * .85 - f; float d = dot(r, r); if (d < d1) { d2 = d1; b = a; d1 = d; a = r; } else if (d < d2) { d2 = d; b = r; } } d1 = sqrt(d1); d2 = sqrt(d2); nEdge = smoothstep(0.02, 0.26, d2 - d1); nBump = -a * smoothstep(0.05, 0.5, d1); }
     ` + s.fragmentShader
-      .replace('#include <color_fragment>', '#include <color_fragment>\n vec3 nQ = vRest * 1250.0; float nFar = 1.0 - smoothstep(0.30, 0.95, length(fwidth(nQ)) * 0.58); nCells(nQ); nEdge = mix(0.86, nEdge, nFar); diffuseColor.rgb *= mix(0.80, 1.03, nEdge); nWet = clamp(vWet, 0., 1.);')
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n vec3 nT = vNM * nBump; nT /= max(length(nT), 0.02); normal = normalize(normal + (nT - normal * dot(nT, normal)) * 0.115 * nFar);')
-      .replace('#include <clearcoat_normal_fragment_begin>', 'vec3 clearcoatNormal = normalize(nonPerturbedNormal + (nT - nonPerturbedNormal * dot(nT, nonPerturbedNormal)) * mix(0.075, 0.045, nWet) * nFar);')
+      .replace('#include <color_fragment>', '#include <color_fragment>\n vec3 nQ = vRest * 1250.0; float nFar = 1.0 - smoothstep(0.30, 0.95, length(fwidth(nQ)) * 0.58); nCells(nQ); nEdge = mix(0.80, nEdge, nFar); diffuseColor.rgb *= mix(0.62, 1.06, nEdge); nWet = clamp(vWet, 0., 1.);')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n vec3 nT = vNM * nBump; nT /= max(length(nT), 0.02); normal = normalize(normal + (nT - normal * dot(nT, normal)) * 0.200 * nFar);')
+      .replace('#include <clearcoat_normal_fragment_begin>', 'vec3 clearcoatNormal = normalize(nonPerturbedNormal + (nT - nonPerturbedNormal * dot(nT, nonPerturbedNormal)) * mix(0.150, 0.105, nWet) * nFar);')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(0.68, 0.50, nWet);')
-      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n float nOpen = clamp(1.0 + min(vWet, 0.0) * 1.15, 0.0, 1.0); material.clearcoat = mix(0.06, 0.34, nWet) * mix(0.35, 1.0, nEdge) * nOpen; material.specularF90 *= nOpen * mix(0.22, 1.0, nWet); material.specularColor *= nOpen; material.specularColorBlended *= nOpen; material.clearcoatRoughness = mix(0.50, 0.27, nWet);');
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n float nOpen = clamp(1.0 + min(vWet, 0.0) * 1.15, 0.0, 1.0); material.clearcoat = mix(0.05, 0.26, nWet) * mix(0.35, 1.0, nEdge) * nOpen; material.specularF90 *= nOpen * mix(0.22, 1.0, nWet); material.specularColor *= nOpen; material.specularColorBlended *= nOpen; material.clearcoatRoughness = mix(0.50, 0.27, nWet);');
   };
   return { name: 'nose', bone: 'head', jaw: 0, lid: 0, position: P, normal: N, index, color: c, extra: { aWet: [w, 1] }, material: mat, cast: true };
 }

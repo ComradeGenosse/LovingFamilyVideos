@@ -137,9 +137,9 @@ const [e1, e2, e3] = (() => { // outward, up, forward
 })();
 export const EYE_AXES = [e1, e2, e3];
 export const eyeLocal = (ax, y, z) => { const a = ax - EYE.c[0], b = y - EYE.c[1], c = z - EYE.c[2]; return [a * e1[0] + b * e1[1] + c * e1[2], a * e2[0] + b * e2[1] + c * e2[2], a * e3[0] + b * e3[1] + c * e3[2]]; };
-// the opening between the lids, wide awake: traced on five close photographs. An almond with a long inner corner that points down to the nose
-export const LID_LINE = [[0.0976, 0.0060], [0.0938, 0.0360], [0.0778, 0.0660], [0.0485, 0.0890], [0.0107, 0.0990], [-0.0300, 0.0950], [-0.0649, 0.0780], [-0.0904, 0.0500], [-0.1065, 0.0160], [-0.1159, -0.0170], [-0.1226, -0.0430], [-0.1259, -0.0570], [-0.1207, -0.0660], [-0.1056, -0.0695], [-0.0810, -0.0750], [-0.0460, -0.0850], [-0.0054, -0.0890], [0.0353, -0.0820], [0.0693, -0.0620], [0.0901, -0.0310]];
-export const lidMargin = (ex, ey) => mix(mix(0.0160, 0.0084, sstep(-0.055, 0.045, ey)), 0.0130, sstep(-0.098, -0.130, ex)); // the lower lid shows a moist edge, the upper one a thin dark one
+// the opening between the lids, wide awake: the mean of nine views traced on close photographs. A round oval, fullest above the inner half; the inner corner itself is filled by skin
+export const LID_LINE = [[0.0796, 0.0125], [0.0787, 0.0485], [0.0612, 0.0786], [0.0342, 0.0958], [0.0079, 0.1044], [-0.0178, 0.108], [-0.0441, 0.1057], [-0.0706, 0.096], [-0.0937, 0.0755], [-0.1096, 0.0461], [-0.1185, 0.012], [-0.123, -0.0216], [-0.1247, -0.0411], [-0.1178, -0.0537], [-0.1014, -0.0641], [-0.0737, -0.0773], [-0.0448, -0.0836], [-0.0178, -0.083], [0.007, -0.076], [0.0298, -0.0634], [0.05, -0.0444], [0.0674, -0.0192]];
+export const lidMargin = (ex, ey) => mix(mix(0.0094, 0.0068, sstep(-0.055, 0.045, ey)), 0.0110, sstep(-0.104, -0.123, ex) * sstep(0.01, -0.02, ey)); // a thin edge: moist and paler below, dark above
 export const openingField = outlineField(LID_LINE, -0.34, 0.34, -0.30, 0.30, 130);
 const [lidTop, lidLow] = (() => { const L = LID_LINE, m = L.reduce((b, p, i) => (p[0] < L[b][0] ? i : b), 0), up = L.slice(0, m + 1).reverse(), lo = [...L.slice(m), L[0]], f = (P) => { const X = [], Y = []; for (const [x, y] of P) if (!X.length || x > X[X.length - 1] + 1e-4) { X.push(x); Y.push(y); } return pchip(X, Y); }; return [f(up), f(lo)]; })();
 export const LID = { top: lidTop, low: lidLow, meet: (ex) => mix(lidLow(ex), lidTop(ex), 0.17) }; // closed lids meet low, as in the sleeping photo
