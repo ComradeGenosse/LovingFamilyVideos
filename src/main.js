@@ -25,8 +25,8 @@ const dog = buildDog(); dog.root.scale.setScalar(DOG_SCALE); scene.add(dog.root)
 const L = {};
 L.hemi = new THREE.HemisphereLight('#7388b4', '#857462', 0.42);
 L.moon = new THREE.DirectionalLight('#9fb2de', 0.38); L.moon.position.set(6, 9, 10);
-L.garage = new THREE.SpotLight('#ffd7a6', 56, 16, 1.30, 0.35, 1.6); L.garage.position.set(0.0, 2.45, -3.0); L.garage.target.position.set(0, 0.1, 0.6); L.garage.castShadow = true; L.garage.shadow.mapSize.set(2048, 2048); L.garage.shadow.camera.near = 0.25; L.garage.shadow.camera.far = 14; L.garage.shadow.bias = -0.0006; L.garage.shadow.normalBias = 0.012; L.garage.shadow.radius = 3;
-L.room = new THREE.PointLight('#ffd49c', 8, 4.4, 1.3); L.room.position.set(0.7, 2.1, -3.9);
+L.garage = new THREE.SpotLight('#ffe1bd', 54, 16, 1.30, 0.35, 1.6); L.garage.position.set(0.0, 2.45, -3.0); L.garage.target.position.set(0, 0.1, 0.6); L.garage.castShadow = true; L.garage.shadow.mapSize.set(2048, 2048); L.garage.shadow.camera.near = 0.25; L.garage.shadow.camera.far = 14; L.garage.shadow.bias = -0.0006; L.garage.shadow.normalBias = 0.012; L.garage.shadow.radius = 3;
+L.room = new THREE.PointLight('#ffdfb5', 8, 4.4, 1.3); L.room.position.set(0.7, 2.1, -3.9);
 L.sconceA = new THREE.PointLight('#ffc588', 7, 7.5, 1.7); L.sconceA.position.set(-1.62, 1.95, 0.55);
 L.sconceB = new THREE.PointLight('#ffc588', 7, 7.5, 1.7); L.sconceB.position.set(4.88, 1.95, 0.55);
 L.porch = new THREE.PointLight('#ffd9a8', 14, 8, 1.6); L.porch.position.set(-4.0, 2.75, -0.55);
