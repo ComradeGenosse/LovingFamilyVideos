@@ -20,6 +20,7 @@ export const DETAILS = {
   eyes: { cam: 'macro', box: [540, 380, 1400, 900], st: { smile: 0, cross: 0.12 }, look: false, ...WINDOW },
   earR: { cam: 'grass', box: [185, 30, 385, 260], st: { smile: 0.24 }, ...GRASS },
   earL: { cam: 'grass', box: [430, 0, 660, 240], st: { smile: 0.24 }, ...GRASS },
+  mouth: { cam: 'grass', box: [345, 285, 570, 510], st: { smile: 0.24 }, ...GRASS },
 };
 export const NAPE = { box: [420, 440, 960, 1150], st: { smile: 0.24, earOutL: -0.16, earOutR: -0.16, earL: -0.05, earR: -0.05 }, view: { yaw: 3.1416, pitch: 0.62, span: 4.24, at: [0.10, -0.37, -1.41], w: 1040, h: 1368, ss: 1.4, ly: -0.5 } }; // from behind; the viewpoint is only close to the photograph's, her ears stood differently
 export const BODIES = { right: { box: [150, 540, 1200, 1400], st: { headYaw: -0.30, headPitch: -0.18, neckPitch: 0.30 } }, left: { box: [160, 290, 1100, 1310], st: { headYaw: 0.12, headPitch: -0.15, neckPitch: 0.30 } } };

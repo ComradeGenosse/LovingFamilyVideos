@@ -15,7 +15,7 @@ class Sheet:
     def save(s, n): s.im.save(f'{OUT}/{n}', quality=93, subsampling=0); print(n, s.im.size, os.path.getsize(f'{OUT}/{n}') // 1024, 'KB')
 IDS = dict(grass='232367c2', smile='ed4838c8', office='1c707227', ball='e4cc591e', sofa='9ad88ac6', shark='abc668a8', cute='4586b4be', side='8016c2a2', right='55efb7bd', left='88355a2a', top='75e69e2f', macro='cc834f69', nape='9ee4e95e')
 BOX = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import { HEADS, DETAILS, NAPE, BODIES } from './scripts/sheet.mjs'; console.log(JSON.stringify(Object.fromEntries(Object.entries({ ...HEADS, ...DETAILS, nape: NAPE, ...BODIES }).map(([k, v]) => [k, v.box]))))"], capture_output=True, text=True, check=True).stdout)
-FROM = dict(above='top', nose='top', close='macro', eyes='macro', earR='grass', earL='grass')
+FROM = dict(above='top', nose='top', close='macro', eyes='macro', earR='grass', earL='grass', mouth='grass')
 def photo(n): x0, y0, x1, y1 = BOX[n]; return cv2.imread(glob.glob(f'{UP}/{IDS[FROM.get(n, n)]}*')[0])[max(0, y0):y1, max(0, x0):x1] # only the part with the dog
 def fit(a, w, h): return Image.fromarray(cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA if a.shape[1] > w else cv2.INTER_CUBIC)[..., ::-1])
 def pair(n, w, h): return fit(photo(n), w, h), fit(cv2.imread(f'frames/s_{n}.jpg'), w, h)
@@ -30,7 +30,7 @@ def rows(name, title, sub, R, C=640, G=8, B=44, X=60, Y=210): # R: rows of (heig
 def details():
     lens = 'Photo on the left, model on the right, seen through the same lens and lit roughly the same way.'
     rows('Prana_1_markings.jpg', 'Nose, blaze, stripe and nape', lens, [(860, [('above', 'From above', 0.4), ('close', 'Close up, beside a window', 0.6)]), (663, [('nose', 'Her nose from above', 0.5), ('nape', 'From behind (viewpoint only approximate)', 0.12)])])
-    rows('Prana_2_eyes_ears_mouth_body.jpg', 'Eyes, ears, mouth and body', lens, [(780, [('eyes', 'Eyes and brows', 0.5)]), (664, [('earR', 'Right ear', 0.6), ('earL', 'Left ear', 0.4)]), (640, [('smile', 'Her smile; the model now smiles more quietly than in the photo', 0.5), ('side', 'True profile', 0.55)]), (522, [('right', 'Standing, her right side', 0.6), ('left', 'Standing, her left side', 0.45)])])
+    rows('Prana_2_eyes_ears_mouth_body.jpg', 'Eyes, ears, mouth and body', lens, [(780, [('eyes', 'Eyes and brows', 0.5)]), (664, [('earR', 'Right ear', 0.6), ('earL', 'Left ear', 0.4)]), (600, [('mouth', 'Mouth closed', 0.4), ('sofa', 'Her face at rest', 0.45)]), (640, [('smile', 'Her smile; the model now smiles more quietly than in the photo', 0.5), ('side', 'True profile', 0.55)]), (522, [('right', 'Standing, her right side', 0.6), ('left', 'Standing, her left side', 0.45)])])
 if __name__ == '__main__' and 'details' in sys.argv: details()
 elif __name__ == '__main__':
     C, G, B, X, Y = 640, 8, 44, 60, 210; W = 2 * X + 4 * C + 2 * G + B; H2 = 600; s = Sheet(W, Y + 4 * (C + 66) + H2 + 90, 'Her photos beside the model, seen through the same lens', 'Photo on the left, model on the right. Lens, viewpoint and direction of the light were worked out from each photo; the backgrounds are plain.')
