@@ -2,6 +2,16 @@
 
 15 seconds, 1080p, 30 FPS. Everything is code: no generative video, no downloaded models, textures or samples.
 
+**To continue this project in a new chat**, with Claude, Codex or any other AI, copy the text from `docs/start-prompt.md`. The AI's own guide is `AGENTS.md`; Codex and Claude Code read it by themselves.
+
+| You want to know… | Read |
+|---|---|
+| how the film was made, step by step | `docs/workflow.md` |
+| what went in: photos, words, tools | `docs/inputs.md` |
+| what came out, and how to make it again | `docs/outputs.md` |
+| what was decided and why | `docs/decisions.md` |
+| what a longer scene with more dogs needs | `docs/next-film.md` |
+
 ## See it live
 Open `index.html` in Chrome (double-click works). While it plays, her fur is drawn thinner so that it keeps up; pause for the full coat.
 `lookdev.html` shows Prana alone in neutral light, for working on the character: drag to turn her, scroll to come closer or step back, and use the sliders for smile, mouth and eyes. Add `?bald=1` to see the bare sculpt.
@@ -39,18 +49,21 @@ On Windows, double-click `Render Prana.cmd`. Anywhere else, with Node.js 20 or n
 The first time it fetches a browser and FFmpeg into this folder. It uses as many processor cores as it sensibly can, keeps what is done if you stop it, and writes `out/Prana_Steps_Out_1080p.mp4`.
 
 ## Rebuild and export
-Needs Node 20+, FFmpeg, and Python 3 with numpy and scipy (Python is for the music and the comparison sheets).
+Needs Node.js 20 or newer. FFmpeg comes with `npm install`. Python 3 with numpy and scipy is only for the music, and with opencv-python and pillow for the comparison sheets.
 
     npm install
-    npm install playwright && npx playwright install chromium
-    npm run build                      # after any change in src/ (re-sculpts Prana if her shape changed)
-    npm run native                     # only after a change in native/fur.c; needs clang and lld
+    npx playwright install --only-shell chromium
+    npm run build                      # after any change in src/ (sculpts Prana again if her shape changed)
+    npm run native                     # only after a change in native/fur.c; needs clang and wasm-ld
     npm run preview -- 0,90,240,420    # still frames into frames/
-    node scripts/sheet.mjs             # Prana through the lenses of her photos, into frames/ (then: PHOTOS=folder python3 scripts/sheet.py, and the same with the word details behind it)
+    npm run check                      # is the film still the approved one?
+    npm run music                      # after a change of timing or music
+    npm run sheet                      # Prana through the lenses of her photos, side by side; needs photos/ -> out/
     npm run render                     # the whole film -> out/Prana_Steps_Out_1080p.mp4
     npm run render -- --frames 345-449 --name closeup    # only some frames, with their sound
+    npm run render -- --jobs 4         # how many renders work side by side; left out, as many as the computer has room for
     npm run render -- --minutes 9      # stop after nine minutes; run it again to carry on
 
-The fur is worked out on the processor, so a render takes about eight to twelve seconds a frame, and the full film a little under an hour in one go or about 40 minutes with two renders side by side. `GPU=1` moves everything else to a graphics card. With 8 GB of memory two renders can run side by side, each with its own part of the film (`--frames 0-281` and `--frames 282-449`); run the plain command afterwards and it joins the finished pieces.
+The fur is worked out on the processor. On a computer with two cores a frame takes about seven to eleven seconds and the full film about 40 minutes. Each render needs about 3 GB of memory. `--gpu` moves everything but the fur to the graphics card; the picture can then differ a little.
 
-Her photographs are not part of this project, only what was measured from them (`measure/`).
+Her photographs are in `photos/` and the finished film is in `film/`. The film renders without the photographs; what was measured from them is in `measure/`.

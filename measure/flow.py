@@ -10,7 +10,7 @@ Q=dict(grass=(3.0,1.0),office=(2.0,1.0),ball=(2.0,1.0),sofa=(1.3,1.0),profile=(1
 if __name__=='__main__':
     A=np.zeros((NZ,NT)); B=A.copy(); W=A.copy(); R1=np.zeros((NZ,NT)); tiles=[]
     for n,(q,sg) in Q.items():
-        f=F[n]; im=cv2.imread(U+(f if '.' in f else f+'-image.png')); c=S['cams'][n]; Rm=Ro.from_rotvec(c['rotvec']); cam=-Rm.inv().apply(c['t']); ppu=c['f']/np.linalg.norm(c['t'])
+        f=F[n]; im=cv2.imread(U+(f if '.' in f else f+'.jpg')); c=S['cams'][n]; Rm=Ro.from_rotvec(c['rotvec']); cam=-Rm.inv().apply(c['t']); ppu=c['f']/np.linalg.norm(c['t'])
         lab=cv2.cvtColor(im,cv2.COLOR_BGR2LAB).astype(np.float32); L=np.log(cv2.GaussianBlur(im,(0,0),sg).max(2).astype(np.float32)+12)
         gx=cv2.Sobel(L,cv2.CV_32F,1,0,ksize=3); gy=cv2.Sobel(L,cv2.CV_32F,0,1,ksize=3); s=max(2.2,ppu*.030)
         # big edges (markings, eyes) would drown the fur, so every gradient counts with limited strength

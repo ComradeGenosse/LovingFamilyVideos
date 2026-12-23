@@ -1,0 +1,6 @@
+*.cmd -text
+*.wav binary
+*.npy binary
+*.npz binary
+*.jpg binary
+*.mp4 binary

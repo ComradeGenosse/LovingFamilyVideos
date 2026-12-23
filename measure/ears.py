@@ -1,6 +1,6 @@
 # The inside of her ears, unrolled from the photographs and averaged (both ears, six pictures) -> src/ears.js
 import numpy as np, cv2, glob, os, base64
-UP=os.environ.get('PHOTOS','/mnt/user-data/uploads'); IDS=dict(grass='232367c2',ball='e4cc591e',sofa='9ad88ac6',shark='abc668a8',office='1c707227'); w,h=80,96; lin=lambda c:np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4); maps=[]; wts=[]; names=[]
+UP=os.environ.get('PHOTOS','photos'); IDS=dict(grass='grass_portrait',ball='red_ball_head_low',sofa='sofa_with_terrier',shark='shark_costume_looking_up',office='office_sofa_three_quarter'); w,h=80,96; lin=lambda c:np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4); maps=[]; wts=[]; names=[]
 S0,S1,V0,V1=-.50,.50,-.12,1.06
 def tan(n): # her face in the same picture is the yardstick
     a=np.fromfile(f'frames/v_{n}.f32',np.float32).reshape(-1,12); x,y,z,_,_,_,u,v,D,f,W,L=a.T; p=lin(cv2.GaussianBlur(cv2.imread(glob.glob(f'{UP}/{IDS[n]}*')[0]),(0,0),1.5)[...,::-1]/255.); g=lambda m:np.median(p[v[m].astype(int),u[m].astype(int)],0); ok=(f>.45)&(z>-.35)&(y>-.6)&(u>2)&(v>2)&(u<p.shape[1]-3)&(v<p.shape[0]-3)

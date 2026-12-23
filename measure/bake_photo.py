@@ -1,6 +1,7 @@
 # measure/raw_tone2.npz -> src/photo.js : the difference in colour between her photographs and the model, for coat.js.
 # Start with: python3 measure/bake_photo.py new   After drawing and measuring again: python3 measure/bake_photo.py more
 import numpy as np, cv2, base64, sys, os
+import os; os.makedirs('ref',exist_ok=True) # test pictures go there
 Z=np.load('measure/raw_tone2.npz'); T,C=Z['T'],Z['C']; NZ,NT=C.shape; Z0,Z1=-1.35,0.84
 wide=lambda A:np.concatenate([A,A,A],1); blur=lambda A,sx,sy:cv2.GaussianBlur(wide(A.astype(np.float32)),(0,0),sigmaX=sx,sigmaY=sy)[:,NT:2*NT]; B3=lambda A,sx,sy:np.stack([blur(A[...,k],sx,sy) for k in range(3)],-1)
 more='more' in sys.argv[1:] and os.path.exists('measure/photo_used.npy'); q=1.7 if more else 1.05 # the second time tufts of the photo meet tufts of the model: only what is broader than a tuft counts

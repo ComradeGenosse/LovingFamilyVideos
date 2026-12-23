@@ -2,7 +2,7 @@
 import cv2, json, numpy as np, sys
 sys.path.insert(0,'measure'); from overlay import proj, F, U, S
 from scipy.spatial.transform import Rotation as Ro
-def load(n): f=F[n]; return cv2.imread(U+(f if '.' in f else f+'-image.png'))
+def load(n): f=F[n]; return cv2.imread(U+(f if '.' in f else f+'.jpg'))
 def view(n):
     c=S['cams'][n]; C=-Ro.from_rotvec(c['rotvec']).inv().apply(c['t']); d=np.linalg.norm(C); return np.degrees(np.arctan2(C[0],C[2])), np.degrees(np.arcsin(C[1]/d)), d
 def rect(n, plane, off, a0, a1, b0, b1, ppu=260, grid=0.1, flip=False):

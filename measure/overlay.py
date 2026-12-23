@@ -1,14 +1,15 @@
 import cv2, json, numpy as np, os, sys
 from scipy.spatial.transform import Rotation as Ro
+import os; os.makedirs('ref',exist_ok=True) # test pictures go there
 sys.path.insert(0,'measure'); from landmarks import PH
-S=json.load(open('measure/solution.json')); U='/mnt/user-data/uploads/'
-F={'grass':'232367c2-image.jpg','car':'3a75992c','sofa':'9ad88ac6','shark':'abc668a8','roses':'8736311c','ball':'e4cc591e','cute':'4586b4be','smile':'ed4838c8','office':'1c707227','profile':'5501ec25','sleep':'e4b9650d','grey':'0e03de86'}
+S=json.load(open('measure/solution.json')); U=os.environ.get('PHOTOS','photos')+'/'
+F={'grass':'grass_portrait.jpg','car':'car_red_harness','sofa':'sofa_with_terrier','shark':'shark_costume_looking_up','roses':'car_beside_roses','ball':'red_ball_head_low','cute':'cushion_mouth_closed','smile':'open_smile','office':'office_sofa_three_quarter','profile':'profile_over_sofa_back','sleep':'asleep_on_side','grey':'grey_blankets'}
 def proj(n,X):
     c=S['cams'][n]; q=Ro.from_rotvec(c['rotvec']).apply(np.atleast_2d(X))+np.array(c['t']); d=-q[:,2]; return np.stack([c['size'][0]/2+c['f']*q[:,0]/d,c['size'][1]/2-c['f']*q[:,1]/d],-1)
 if __name__=='__main__':
     T=[]
     for n in F:
-        f=F[n]; im=cv2.imread(U+(f if '.' in f else f+'-image.png')); names=list(S['points']); P=proj(n,np.array([S['points'][k] for k in names])); pk=PH[n]['p']
+        f=F[n]; im=cv2.imread(U+(f if '.' in f else f+'.jpg')); names=list(S['points']); P=proj(n,np.array([S['points'][k] for k in names])); pk=PH[n]['p']
         ax=proj(n,np.array([[0,0,0],[0.6,0,0],[0,0.6,0],[0,0,1.2]]))
         ctr=P.mean(0); ow=np.linalg.norm(proj(n,np.array([[0.5,0,0]]))-proj(n,np.array([[-0.5,0,0]]))) ; ow=S['cams'][n]['f']/-S['cams'][n]['t'][2]; r=1.55*ow; x0,y0=int(ctr[0]-r),int(ctr[1]-r*1.0); s=520/(2*r)
         M=np.float32([[s,0,-x0*s],[0,s,-y0*s]]); o=cv2.warpAffine(im,M,(520,520),flags=cv2.INTER_AREA)

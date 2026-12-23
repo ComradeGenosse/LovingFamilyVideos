@@ -4,7 +4,7 @@
 import sys, os, re, glob, json, subprocess, cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-OUT = next((a for a in sys.argv[1:] if a != 'details'), 'out'); os.makedirs(OUT, exist_ok=True); UP = os.environ.get('PHOTOS', '/mnt/user-data/uploads')
+OUT = next((a for a in sys.argv[1:] if a != 'details'), 'out'); os.makedirs(OUT, exist_ok=True); UP = os.environ.get('PHOTOS', 'photos')
 first = lambda *f: next((x for x in f if os.path.exists(x)), None)
 FONT = first('/usr/share/fonts/opentype/inter/Inter-Regular.otf', '/usr/share/fonts/truetype/lato/Lato-Regular.ttf', '/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'); BOLD = first('/usr/share/fonts/opentype/inter/Inter-SemiBold.otf', '/usr/share/fonts/truetype/lato/Lato-Bold.ttf', '/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf') or FONT
 BG, INK, SOFT = (236, 236, 234), (38, 36, 34), (112, 108, 104); font = lambda s, b=False: ImageFont.truetype(BOLD if b else FONT, s)
@@ -13,7 +13,7 @@ class Sheet:
     def put(s, im, x, y, label=None, size=27): s.im.paste(im, (round(x), round(y))); label and s.d.text((x + 2, y + im.size[1] + 10), label, font=font(size), fill=SOFT)
     def text(s, x, y, t, size=30, bold=False, fill=INK): s.d.text((x, y), t, font=font(size, bold), fill=fill)
     def save(s, n): s.im.save(f'{OUT}/{n}', quality=93, subsampling=0); print(n, s.im.size, os.path.getsize(f'{OUT}/{n}') // 1024, 'KB')
-IDS = dict(grass='232367c2', smile='ed4838c8', office='1c707227', ball='e4cc591e', sofa='9ad88ac6', shark='abc668a8', cute='4586b4be', side='8016c2a2', right='55efb7bd', left='88355a2a', top='75e69e2f', macro='cc834f69', nape='9ee4e95e')
+IDS = dict(grass='grass_portrait', smile='open_smile', office='office_sofa_three_quarter', ball='red_ball_head_low', sofa='sofa_with_terrier', shark='shark_costume_looking_up', cute='cushion_mouth_closed', side='true_profile_right_sun', right='standing_right_side', left='standing_left_side', top='bed_from_front_above_sun', macro='face_closeup_window', nape='nape_from_behind')
 BOX = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import { HEADS, DETAILS, NAPE, BODIES } from './scripts/sheet.mjs'; console.log(JSON.stringify(Object.fromEntries(Object.entries({ ...HEADS, ...DETAILS, nape: NAPE, ...BODIES }).map(([k, v]) => [k, v.box]))))"], capture_output=True, text=True, check=True).stdout)
 FROM = dict(above='top', nose='top', close='macro', eyes='macro', earR='grass', earL='grass', mouth='grass')
 def photo(n): x0, y0, x1, y1 = BOX[n]; return cv2.imread(glob.glob(f'{UP}/{IDS[FROM.get(n, n)]}*')[0])[max(0, y0):y1, max(0, x0):x1] # only the part with the dog

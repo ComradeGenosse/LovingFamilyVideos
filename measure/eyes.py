@@ -5,7 +5,7 @@ from scipy.spatial.transform import Rotation as Ro
 from scipy.optimize import least_squares
 obs=[]; tiles=[]
 for n in ('grass','sofa','shark','car','cute','smile','office','ball','roses'):
-    f=F[n]; im=cv2.imread(U+(f if '.' in f else f+'-image.png')); c=S['cams'][n]; ppu=c['f']/-c['t'][2]; ppu=c['f']/np.linalg.norm(c['t'])
+    f=F[n]; im=cv2.imread(U+(f if '.' in f else f+'.jpg')); c=S['cams'][n]; ppu=c['f']/-c['t'][2]; ppu=c['f']/np.linalg.norm(c['t'])
     for side,sx in (('L',1),('R',-1)):
         mid=(proj(n,[sx*.5,0,-.096])[0]+proj(n,[sx*.244,-.08,.096])[0])/2+np.array([0,-0.03*ppu]); h=int(.23*ppu); x0,y0=int(mid[0]-h),int(mid[1]-h); w=im[y0:y0+2*h,x0:x0+2*h]
         s=300/w.shape[1]; w=cv2.resize(w,(300,300),interpolation=cv2.INTER_CUBIC); g=cv2.GaussianBlur(w,(0,0),3).max(2).astype(np.float32)

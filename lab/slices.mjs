@@ -1,0 +1,10 @@
+// slices.mjs '{pose}' out.json : cross-sections of the muzzle (skin, gums, teeth) at several depths, in head units, with the jaw weight of every point
+import { open } from '../scripts/browser.mjs'; import { HO, EU } from '../src/head.js'; import fs from 'fs';
+const [, , st, out] = process.argv, { b, p } = await open('lookdev.html?bald=1', 300, 300);
+const R = await p.evaluate(([st, zs, HOEU]) => { pose(st); const T = cfg.THREE, d = dog; d.root.updateMatrixWorld(true);
+  const head = d.bones.head, rest = new T.Matrix4(); { const p = new T.Vector3(); for (let b = head; b && b.isBone; b = b.parent) p.add(b.userData.rest); rest.makeTranslation(-p.x, -p.y, -p.z); }
+  const inv = new T.Matrix4().copy(head.matrixWorld).multiply(rest).invert(), o = {}; const v = new T.Vector3();
+  for (const g of d.surface.pieces) { if (!/^(skin|gum|teeth)/.test(g.name)) continue; const P = g.mesh.geometry.attributes.position.array, I = g.index, n = P.length / 3, Q = new Float32Array(P.length), J = d.surface.jaw.subarray ? d.surface.jaw.subarray(g.first, g.first + n) : null; for (let i = 0; i < n; i++) { v.set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]).applyMatrix4(inv); Q[i * 3] = v.x; Q[i * 3 + 1] = v.y; Q[i * 3 + 2] = v.z; }
+    const S = {}; for (const z of zs) { const zz = HOEU[2] + z * HOEU[3], L = []; for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, A = Q[a + 2] - zz, B = Q[b + 2] - zz, C = Q[c + 2] - zz; if ((A > 0) === (B > 0) && (B > 0) === (C > 0)) continue; const s = []; for (const [m, M, k, K] of [[a, A, b, B], [b, B, c, C], [c, C, a, A]]) if ((M > 0) !== (K > 0)) { const f = M / (M - K); s.push([(Q[m] + (Q[k] - Q[m]) * f) / HOEU[3], (Q[m + 1] + (Q[k + 1] - Q[m + 1]) * f - HOEU[1]) / HOEU[3], J ? +(J[m / 3] + (J[k / 3] - J[m / 3]) * f).toFixed(2) : 0]); } if (s.length === 2 && s[0][1] < -0.3 && s[0][1] > -1.4) L.push(s.map((q) => [+q[0].toFixed(4), +q[1].toFixed(4), q[2]])); } S[z] = L; } o[g.name] = S; }
+  return o; }, [JSON.parse(st), [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75], [...HO, EU]]);
+fs.writeFileSync(out, JSON.stringify(R)); await b.close();

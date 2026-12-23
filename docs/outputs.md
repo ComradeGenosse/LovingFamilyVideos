@@ -1,0 +1,68 @@
+# Outputs: everything that came out, and how to make it again
+
+## The film
+
+| File | What | Made by |
+|---|---|---|
+| `film/Prana_Steps_Out_1080p.mp4` | the finished film, 58.5 MB, 15.0 s, 1920 × 1080, 30 fps, H.264 (quality CRF 16), sound AAC 256 kbit/s | `npm run render`, or a double-click on `Render Prana.cmd` on Windows → `out/Prana_Steps_Out_1080p.mp4` |
+
+A new render goes to `out/` and never overwrites it.
+
+Checked on the finished file: 450 frames, right length, size and frame rate, no black or frozen stretch, loudness −17.2 dB on average and −3.8 dB at the peak. The picture was looked at in 25 sample frames. **Nobody but the owner has listened to it.**
+
+## Pictures that show the approved state
+
+In `docs/approved/`:
+
+| File | What |
+|---|---|
+| `film_overview.jpg` | 25 moments of the film with time and frame number |
+| `frame_060.jpg`, `frame_130.jpg`, `frame_225.jpg`, `frame_313.jpg`, `frame_400.jpg` | one full-size frame from each shot. `npm run check` compares against these |
+| `sheet_1_markings.jpg` | photo and model side by side: blaze, nose, nape |
+| `sheet_2_eyes_ears_mouth_body.jpg` | the same for eyes, ears, mouth, profile and body |
+
+When the owner approves a new state, replace these files in the same commit.
+
+## What the project itself produces
+
+| Output | Command | Goes to | Time* |
+|---|---|---|---|
+| Baked shape and coat, bundled code | `npm run build` | `dist/sculpt.js` (38 MB), `dist/film.js`, `dist/lookdev.js` | 1 minute the first time, later 15 s |
+| Fur engine, compiled | `npm run native`, then `npm run build` | `src/furwasm.js` | seconds |
+| Music, sounds and their exact moments | `npm run music` | `audio/soundtrack.wav`, `audio/events.json` | about 10 s |
+| Film frames as pictures | `npm run preview -- 60,225,400` | `frames/p_060.jpg` … | 10 s to start, then 7 to 11 s each |
+| Quick look at a movement | `node scripts/strip.mjs 169 281 8` | `frames/strip/` | 2 to 3 s each |
+| A part of the film with sound | `npm run render -- --frames 345-449 --name closeup` | `out/closeup.mp4` | about 10 minutes |
+| The whole film | `npm run render` | `out/Prana_Steps_Out_1080p.mp4` | about 40 minutes |
+| Is it still the approved film? | `npm run check` | screen; differing frames in `frames/check_*.jpg` | 2 to 3 minutes |
+| Prana beside her photos | `npm run sheet` | `out/Prana_photo_beside_model.jpg` | 3 to 4 minutes |
+| Close comparison of markings, eyes, ears, mouth, body | then `python3 scripts/sheet.py details` | `out/Prana_1_markings.jpg`, `out/Prana_2_eyes_ears_mouth_body.jpg` | seconds |
+
+\* On a computer with two processor cores and no graphics card.
+
+`frames/`, `out/`, `ref/` and `dist/` are not in git. Everything in them can be made again. `photos/` and `film/` **cannot be made again exactly**, so they are in git.
+
+## Saved states
+
+Every step of the work is in the git history. These tags mark the points worth going back to:
+
+| Tag | State |
+|---|---|
+| `checkpoint-1` | first Prana the owner accepted: measured head, real markings, new ears, eyes and neck |
+| `refinement-2`, `refinement-3` | new fur engine, facial controls; coat, ears and nose from new photos |
+| `checkpoint-2` | realism pass: true body proportions, light, lens and motion. The owner called it "excellent" |
+| `refinement-4`, `refinement-5` | nose patch, blaze, nape, eyes, ears, calmer smile; lash lines and closed mouth |
+| `film-1` | **the approved film** |
+
+To look at an old state without touching the present one:
+
+```
+git worktree add ../prana-checkpoint-2 checkpoint-2
+cd ../prana-checkpoint-2
+npm install
+npm run build
+```
+
+Then open `lookdev.html`. In states before `film-1`, `npm install` does not bring the browser tool along; add `npm install playwright@1.63.0` if you want to render there.
+
+The generated files in `dist/` were taken out of the history to keep it small (the full history was almost 1 GB, now under 10 MB). `npm run build` makes them again for any tag.

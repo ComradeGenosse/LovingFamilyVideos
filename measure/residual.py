@@ -1,7 +1,7 @@
 # What is still different between her photographs and the model, seen through the same lenses, once the light of each photo
 # is taken out. Averaged over the photographs it corrects the colour of her coat -> measure/raw_tone2.npz
 import cv2, json, glob, os, sys, numpy as np
-UP=os.environ.get('PHOTOS','/mnt/user-data/uploads'); IDS=dict(grass='232367c2',smile='ed4838c8',office='1c707227',ball='e4cc591e',sofa='9ad88ac6',shark='abc668a8',cute='4586b4be',side='8016c2a2')
+UP=os.environ.get('PHOTOS','photos'); IDS=dict(grass='grass_portrait',smile='open_smile',office='office_sofa_three_quarter',ball='red_ball_head_low',sofa='sofa_with_terrier',shark='shark_costume_looking_up',cute='cushion_mouth_closed',side='true_profile_right_sun')
 Q=dict(grass=1.0,office=.9,ball=.8,sofa=.7,shark=.7,side=.9,smile=.12)
 NT,NZ,Z0,Z1=320,240,-1.35,0.84; lin=lambda c:np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4); M=json.load(open('frames/v_meta.json')); ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 num=np.zeros((NZ,NT,3)); den=np.zeros((NZ,NT)); each={}

@@ -8,7 +8,7 @@ N*=np.sign((N*(P-np.stack([0*P[...,0],P[...,1].mean(1,keepdims=True).repeat(NT,1
 Q=dict(grass=7,sofa=2,shark=1.6,car=1.2,cute=.5,smile=.8,office=2,ball=1.5,roses=.7,profile=1.5,sleep=2)
 sw=np.zeros((NZ,NT)); sm=np.zeros((NZ,NT)); st=np.zeros((NZ,NT)); stw=np.zeros((NZ,NT)); tiles=[]
 for n,q in Q.items():
-    f=F[n]; im=cv2.imread(U+(f if '.' in f else f+'-image.png')); c=S['cams'][n]; R=Ro.from_rotvec(c['rotvec']); C=-R.inv().apply(c['t']); ppu=c['f']/np.linalg.norm(c['t'])
+    f=F[n]; im=cv2.imread(U+(f if '.' in f else f+'.jpg')); c=S['cams'][n]; R=Ro.from_rotvec(c['rotvec']); C=-R.inv().apply(c['t']); ppu=c['f']/np.linalg.norm(c['t'])
     im=cv2.GaussianBlur(im,(0,0),max(.8,ppu*.012)).astype(np.float32); uv=proj(n,P.reshape(-1,3)).reshape(NZ,NT,2).astype(np.float32); dep=(-(R.apply(P.reshape(-1,3))+np.array(c['t']))[:,2]).reshape(NZ,NT)
     V=C-P; V/=np.linalg.norm(V,axis=2,keepdims=True); nv=(N*V).sum(2)
     # occlusion: coarse depth buffer in head units

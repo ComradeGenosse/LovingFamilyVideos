@@ -14,6 +14,11 @@ if (!has('node_modules/playwright/cli.js') || !has('node_modules/@ffmpeg-install
   console.log('Getting ready, only the first time: fetching FFmpeg …');
   if (!npm('install', ...(has('node_modules') ? [] : ['--omit=dev']), '--no-audit', '--no-fund', '--loglevel=error')) stop('That download did not work. Check the internet connection and start this again.');
 }
+if (!has('dist/film.js') || !has('dist/sculpt.js')) { // a fresh copy from git: the generated files are not in there
+  console.log('Getting ready, only the first time: building Prana …');
+  if (!has('node_modules/esbuild/package.json') && !npm('install', '--no-audit', '--no-fund', '--loglevel=error')) stop('That download did not work. Check the internet connection and start this again.');
+  if (!npm('run', 'build')) stop('Building did not work. The lines above say why.');
+}
 const browsers = path.join(root, 'tools', 'browser'), ready = () => fs.existsSync(browsers) && fs.readdirSync(browsers).some((d) => d.startsWith('chromium_headless_shell') && fs.existsSync(path.join(browsers, d, 'INSTALLATION_COMPLETE')));
 if (!ready()) {
   console.log('Getting ready, only the first time: fetching the browser that draws the frames …');

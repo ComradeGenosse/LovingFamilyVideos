@@ -13,6 +13,6 @@ if (!isMainThread) { // shape and coat are cached separately: changing a colour 
   else {
     const t = Date.now(), res = {}, order = PARTS.map((_, i) => i).sort((a, b) => PARTS[b].name.length - PARTS[a].name.length);
     await Promise.all(Array.from({ length: Math.max(1, os.cpus().length) }, async () => { while (order.length) { const i = order.shift(); res[PARTS[i].name] = await new Promise((ok, no) => { const w = new Worker(at(import.meta.url), { workerData: i }); w.on('message', ok); w.on('error', no); }); } }));
-    fs.writeFileSync(out, `/*${hash}*/globalThis.SCULPT=${JSON.stringify(res)};`); console.log(`sculpted and dressed in ${((Date.now() - t) / 1000).toFixed(1)} s`);
+    fs.writeFileSync(out, `/*${hash}*/globalThis.SCULPT=${JSON.stringify(Object.fromEntries(PARTS.map((d) => [d.name, res[d.name]])))};`) /* always in the same order, so the same sources give the same file */; console.log(`sculpted and dressed in ${((Date.now() - t) / 1000).toFixed(1)} s`);
   }
 }

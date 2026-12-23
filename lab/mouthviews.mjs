@@ -1,0 +1,5 @@
+// mouth closed, barely open, half open, from front, three quarter and side -> frames/c1.jpg
+import { open } from '../scripts/browser.mjs'; import fs from 'fs'; import { execSync } from 'child_process';
+const { b, p } = await open('lookdev.html', 900, 900), F = 'frames/'; await p.evaluate(() => setLight({ key: [1, 0.96, 0.9], ki: 2.1, sky: [0.58, 0.58, 0.60], low: [0.24, 0.22, 0.20], bg: [0.10, 0.10, 0.11] })); const N = [];
+for (const jaw of (process.argv[2] || '0,0.06,0.14').split(',').map(Number)) for (const [yaw, pitch] of [[0, 0.02], [0.75, 0.02], [1.571, 0]]) { await p.evaluate((j) => pose({ smile: 0.35, jaw: j, tongue: j > 0.1 ? 0.1 : 0 }), jaw); const u = await p.evaluate(([yaw, pitch]) => shot({ yaw, pitch, span: 1.15, at: [yaw > 1 ? 0 : 0.0, -0.72, yaw > 1 ? 0.35 : 0.4], w: 640, h: 480, ss: 1.4 }), [yaw, pitch]); const n = `${F}mv_${N.length}.jpg`; fs.writeFileSync(n, Buffer.from(u.split(',')[1], 'base64')); N.push(n); }
+await b.close(); execSync(`python3 -c "import cv2,numpy as np,sys; A=[cv2.imread(f) for f in sys.argv[1:]]; cv2.imwrite('${F}c1.jpg',np.vstack([np.hstack(A[i:i+3]) for i in range(0,len(A),3)]),[1,91])" ${N.join(' ')}`);

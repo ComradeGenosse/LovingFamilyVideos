@@ -7,7 +7,7 @@ lin=lambda c:np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
 Q=dict(grass=4,office=2,ball=2,sofa=1.6,profile=1.0,car=.8,smile=.6,sleep=.6)
 M=np.load('measure/raw_mask.npy'); M=np.nan_to_num(M,nan=0.); wrap=lambda X,s:cv2.GaussianBlur(np.concatenate([X,X,X],1).astype(np.float32),(0,0),s)[:,NT:2*NT]
 def sample(n,pts,nrm):
-    f=F[n]; im=cv2.imread(U+(f if '.' in f else f+'-image.png')); c=S['cams'][n]; Rm=Ro.from_rotvec(c['rotvec']); cam=-Rm.inv().apply(c['t']); ppu=c['f']/np.linalg.norm(c['t'])
+    f=F[n]; im=cv2.imread(U+(f if '.' in f else f+'.jpg')); c=S['cams'][n]; Rm=Ro.from_rotvec(c['rotvec']); cam=-Rm.inv().apply(c['t']); ppu=c['f']/np.linalg.norm(c['t'])
     im=lin(cv2.GaussianBlur(im,(0,0),max(.6,ppu*.006)).astype(np.float32)[...,::-1]/255.); sh=pts.shape[:-1]; uv=proj(n,pts.reshape(-1,3)).reshape(*sh,2).astype(np.float32); V=cam-pts; V/=np.linalg.norm(V,axis=-1,keepdims=True); nv=(nrm*V).sum(-1)
     u,v=uv[...,0],uv[...,1]; ok=(u>3)&(v>3)&(u<im.shape[1]-4)&(v<im.shape[0]-4); return cv2.remap(im,u,v,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE),nv,ok,cam
 # ---- whole head ----

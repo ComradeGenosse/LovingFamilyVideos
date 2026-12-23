@@ -1,0 +1,4 @@
+// pickbody2.mjs right|left 'x,y x,y …' : where pixels of a standing photograph lie on her body (metres, modelled pose)
+import { open } from '../scripts/browser.mjs';
+const { b, p } = await open('lookdev.html?bald=1&dome=0', 900, 900), n = process.argv[2], V = { right: [[150, 540, 1200, 1400], { headYaw: -0.30, headPitch: -0.18, neckPitch: 0.30 }], left: [[160, 290, 1100, 1310], { headYaw: 0.12, headPitch: -0.15, neckPitch: 0.30 }] }[n], P = process.argv[3].trim().split(/\s+/).map((q) => q.split(',').map(Number));
+const r = await p.evaluate(([n, B, s, P]) => { pose(s); bodyPhoto(n, B, 300, 1); return pick(P.map(([x, y]) => [(x - B[0]) / (B[2] - B[0]), (y - B[1]) / (B[3] - B[1])])); }, [n, ...V, P]); r.forEach((q, i) => console.log(P[i].join(','), q ? 'x %s y %s z %s'.replace('%s', q[4].toFixed(3)).replace('%s', q[5].toFixed(3)).replace('%s', q[6].toFixed(3)) : 'miss')); await b.close();

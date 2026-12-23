@@ -1,7 +1,9 @@
 node_modules/
+dist/
 frames/
 ref/
 out/
 public/
+tools/
 *.log
 __pycache__/
