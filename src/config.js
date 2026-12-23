@@ -11,7 +11,7 @@ export const WALK = { start: 4.95, stop: 11.55, fromZ: -1.0 };
 
 // Prana's coat: warm fawn and reddish tan, sampled from the photo of her on the grass (neutral daylight), sRGB
 export const COAT = {
-  red: '#c89a78', redDeep: '#9d6e4f', redLight: '#ddb596', cream: '#e8d3b5', smoke: '#8d7c6e', orange: '#cf9e7e', sand: '#d2ab8f', pink: '#dfbdb4', earOut: '#d9a27a', earIn: '#dab185',
+  red: '#c89a78', redDeep: '#9d6e4f', redLight: '#ddb596', cream: '#e8d3b5', smoke: '#8d7c6e', orange: '#cf9e7e', sand: '#d2ab8f', pink: '#dfbdb4', earOut: '#d9a272', earIn: '#dab185',
   white: '#efece8', ticking: '#b9ada0', skin: '#d8b0a6', noseBlack: '#141213', lip: '#1d1717',
   lidSkin: '#4d3d38', earSkin: '#e8c0b2', mouth: '#8e625f', tongue: '#bd8283', eyeWarm: '#2b150c',
 };

@@ -53,6 +53,7 @@ const both = {
   throat: (x, y, z, j) => V(g(x, y, z, 0, -1.060, -0.300, 0.34, 0.16, 0.42), [0, -0.050, 0.010]),
   scrunch: (x, y, z, j, n) => { if (!notNose(n) || z < 0.05 || z > 0.6 || y < -0.62) return null; const k = g(x, y, z, 0, -0.33, 0.30, 0.22, 0.20, 0.24); return V(k, [0, 0.010 * Math.cos(z * 46), 0.006 * Math.cos(z * 46)]); },
 };
+both.lipRound = (x, y, z, j, n) => { if (j > 0.5 || z < 0.50 || y > -0.68 || !notNose(n) || /^(teeth|gum)/.test(n)) return null; const s = y - H.lipY(z, Math.abs(x)); return V(Math.exp(-((Math.max(0, s + 0.01) / 0.085) ** 2)) * sstep(0.52, 0.76, z) * sstep(0.30, 0.16, Math.abs(x)), [0, 0.006, -0.044]); }; // in front the edge of the upper lip curves back toward the teeth (true profile)
 both.ribs = (x, y, z) => { const X = x * H.EU, Y = H.HO[1] + y * H.EU, Zz = modelled(H.HO[2] + z * H.EU); if (Zz > 0.24 || Zz < -0.36 || Y > 0.52 || Y < 0.12) return null; const k = Math.exp(-(((Zz + 0.045) / 0.135) ** 2)) * sstep(0.50, 0.40, Y) * sstep(0.14, 0.22, Y); return V(k, [(X / 0.13) * 0.055, -0.030 * sstep(0.34, 0.20, Y) + 0.012 * sstep(0.34, 0.46, Y), 0]); };
 both.bib = (x, y, z) => { const Y = H.HO[1] + y * H.EU, Zz = H.HO[2] + z * H.EU; return V(Math.exp(-(((Zz - 0.20) / 0.10) ** 2) - ((Y - 0.34) / 0.11) ** 2), [0, 0.016, 0.034]); };
 // with the mouth nearly shut the lower jaw tucks up; the gum in front goes along, so it stays inside the chin
@@ -71,7 +72,7 @@ export function muscles(s) {
   L.smileL = 0.36 + 0.62 * gL + 0.08 * open; L.smileR = 0.52 + 0.52 * gR + 0.08 * open;
   L.lipUpL = 0.04 + 0.30 * grin * open + 0.10 * open; L.lipUpR = 0.10 + 0.28 * grin * open + 0.10 * open; L.lipLow = 0.45 * open + 0.50 * grin * open; L.grinL = 0.94 * gL * open; L.grinR = 0.94 * gR * open; L.zipL = L.zipR = clamp(jaw / 0.27, 0, 1.9); L.slim = 0.42 * open; L.chinIn = L.lipShut = 1 - sstep(0.0, 0.16, jaw); L.gumIn = 1 - sstep(0.03, 0.17, jaw); L.rollL = (0.24 + 0.62 * gL) * open; L.rollR = (0.30 + 0.66 * gR) * open;
   const ck = 0.55 * grin + 0.55 * s.squint; L.cheekL = 0.10 + ck + 0.20 * s.lidL; L.cheekR = 0.12 + ck + 0.20 * s.lidR; L.underL = 0.35 * grin + 0.7 * s.squint + 0.35 * s.lidL; L.underR = 0.35 * grin + 0.7 * s.squint + 0.35 * s.lidR;
-  L.browInL = s.browL - 0.22 * s.lidL - 0.25 * s.frown; L.browInR = s.browR - 0.22 * s.lidR - 0.25 * s.frown; L.browOutL = 0.10 + 0.65 * s.browL - 0.15 * s.lidL; L.browOutR = 0.10 + 0.65 * s.browR - 0.15 * s.lidR;
+  L.lipRound = 1; L.browInL = s.browL - 0.22 * s.lidL - 0.25 * s.frown; L.browInR = s.browR - 0.22 * s.lidR - 0.25 * s.frown; L.browOutL = 0.10 + 0.65 * s.browL - 0.15 * s.lidL; L.browOutR = 0.10 + 0.65 * s.browR - 0.15 * s.lidR;
   L.padL = L.padR = 0.35 * s.puff + 0.12 * grin; L.puffL = L.puffR = s.puff; L.nostrilL = L.nostrilR = s.sniff + 0.25 * open; L.muzzle = 0.25 * open + 0.5 * s.sniff; L.throat = 0.55 * open + 0.35 * s.pant; L.ribs = s.breath; L.bib = 0.7 * s.breath; L.scrunch = 0.5 * s.sniff + 0.15 * grin * open;
   return L;
 }

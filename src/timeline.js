@@ -63,7 +63,7 @@ function rawPose(t) {
   s.headRoll = kf([[3.95, 0], [4.28, 0.36], [4.72, 0.34], [4.98, 0], [6.9, 0], [7.3, 0.08], [8.4, 0], [12.0, 0], [12.28, -0.36], [12.74, -0.34], [13.0, 0.33], [13.18, 0.30], [13.34, 0], [13.75, 0], [14.05, 0.16], [15, 0.12]], t) - 0.025 * w * Math.sin(T * (P + 0.1));
   // mouth
   const pant = 0.5 + 0.5 * pantWave, boof = pulse(t, 13.36, 0.085);
-  s.jaw = happy * (0.205 + 0.070 * pant + 0.025 * wander(t, 4) + (t > 13.4 ? 0.025 : 0)) + 0.40 * boof; s.puff = 0.9 * pulse(t, 13.29, 0.07); s.pant = happy * pant; s.smile = Math.max(0.24, happy * (0.62 + 0.05 * wander(t * 0.7, 6))); s.lop = 0.16 + 0.10 * wander(t * 0.55, 9); // an easy, slightly lopsided smile that never holds quite still
+  s.jaw = happy * (0.205 + 0.070 * pant + 0.025 * wander(t, 4) + (t > 13.4 ? 0.025 : 0)) + 0.40 * boof; s.puff = 0.9 * pulse(t, 13.29, 0.07); s.pant = happy * pant; s.smile = Math.max(0.24, happy * (0.55 + 0.05 * wander(t * 0.7, 6))); s.lop = 0.16 + 0.10 * wander(t * 0.55, 9); // an easy, slightly lopsided smile that never holds quite still
   s.tongue = happy * (0.16 + 0.09 * pant + (t > 13.4 ? 0.02 : 0)); s.tongueSway = happy * (0.022 + 0.006 * Math.sin(T * P) + 0.008 * wander(t * 0.6, 8));
   s.squint = kf([[4.8, 0], [5.1, 0.15], [11.6, 0.15], [12, 0], [13.45, 0], [13.8, 0.3], [15, 0.32]], t);
   // brows + eyes

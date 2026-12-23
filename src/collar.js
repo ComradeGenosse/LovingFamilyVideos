@@ -6,15 +6,15 @@ const paint = (w, h, f) => { const c = document.createElement('canvas'); c.width
 const tex = (c, srgb, repeat) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (repeat) t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
 
 // ring: directions round the neck, rs: distance of the band from its middle, at / axis: where it sits and which way the neck runs
-export function makeBand(ring, rs, at, axis, half = 0.0105) {
+export function makeBand(ring, rs, at, axis, half = 0.0125) {
   const n = ring.length, prof = [[-1, -0.0040], [-1, 0.0008], [-0.90, 0.0019], [-0.45, 0.0024], [0, 0.0026], [0.45, 0.0024], [0.90, 0.0019], [1, 0.0008], [1, -0.0040]], m = prof.length, P = [], uv = [], I = [];
   for (let i = 0; i <= n; i++) prof.forEach(([s0, o], k) => { const j = i % n, s = s0 * half * mix(0.45, 1, sstep(0.45, 0.80, ring[j].d.z * 0.80 - ring[j].d.y * 0.60)), q = at.clone().addScaledVector(ring[j].d, rs[j] + o).addScaledVector(axis, s); P.push(q.x, q.y, q.z); uv.push(i / n, k === 0 ? 0 : k === m - 1 ? 1 : 0.5 + 0.5 * s0); });
   for (let i = 0; i < n; i++) for (let k = 0; k < m - 1; k++) { const a = i * m + k, b = a + m; I.push(a, a + 1, b, b, a + 1, b + 1); }
-  const W = 2048, H = 72, L = 0.82, hx = (h) => { const c = new THREE.Color(h).convertLinearToSRGB(); return [c.r, c.g, c.b]; }, red = hx('#a9202a'), red2 = hx('#d0474a'), blk = hx('#151315'); // the woven pattern: ragged black shapes on red
-  const col = paint(W, H, (x, y) => { const a = (x / W) * 6.28318, r = L / 6.28318, X = Math.cos(a) * r, Y = Math.sin(a) * r, v = (y / H - 0.5) * 2 * half, b = noise3(X * 95, Y * 95, v * 95) + 0.55 * noise3(X * 230 + 5, Y * 230, v * 230), k = sstep(0.27, 0.35, b), e = Math.min(y, H - 1 - y), seam = sstep(4, 2, e), weave = ((x + y) & 3) < 2 ? 0.93 : 1.04, w = 0.90 + 0.20 * noise3(X * 900, Y * 900, v * 900); return [0, 1, 2].map((i) => Math.min(1, mix(mix(mix(red[i], red2[i], 0.5 + 0.5 * noise3(X * 60, Y * 60, v * 60 + 9)), blk[i], k), blk[i] * 1.2, seam) * weave * w)); });
+  const W = 2048, H = 72, L = 0.82, hx = (h) => { const c = new THREE.Color(h).convertLinearToSRGB(); return [c.r, c.g, c.b]; }, red = hx('#d2303a'), red2 = hx('#ee6a64'), blk = hx('#1a1618'); // the woven pattern: mostly red, with ragged black shapes large enough to read from a distance
+  const col = paint(W, H, (x, y) => { const a = (x / W) * 6.28318, r = L / 6.28318, X = Math.cos(a) * r, Y = Math.sin(a) * r, v = (y / H - 0.5) * 2 * half, b = noise3(X * 66, Y * 66, v * 66) + 0.50 * noise3(X * 190 + 5, Y * 190, v * 190), k = sstep(0.31, 0.39, b), e = Math.min(y, H - 1 - y), seam = sstep(4, 2, e), weave = ((x + y) & 3) < 2 ? 0.93 : 1.04, w = 0.90 + 0.20 * noise3(X * 900, Y * 900, v * 900); return [0, 1, 2].map((i) => Math.min(1, mix(mix(mix(red[i], red2[i], 0.5 + 0.5 * noise3(X * 60, Y * 60, v * 60 + 9)), blk[i], k), blk[i] * 1.2, seam) * weave * w)); });
   const bump = paint(W, H, (x, y) => { const e = Math.min(y, H - 1 - y), v = (((x + y) & 3) < 2 ? 0.35 : 0.65) * 0.6 + (e < 7 && e > 3 ? 0.35 : 0.2); return [v, v, v]; });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(I); g.computeVertexNormals();
-  const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex(col, true, true), bumpMap: tex(bump, false, true), bumpScale: 0.6, roughness: 0.80, side: THREE.DoubleSide })); mesh.receiveShadow = mesh.castShadow = true; return mesh;
+  const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: new THREE.Color(1.9, 1.65, 1.65), map: tex(col, true, true), bumpMap: tex(bump, false, true), bumpScale: 0.6, roughness: 0.80, side: THREE.DoubleSide })); mesh.receiveShadow = mesh.castShadow = true; return mesh;
 }
 
 export function makeTag() { // hangs from its own origin; returns the group and the shiny materials

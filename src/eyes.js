@@ -15,6 +15,10 @@ const RIM = (() => {
   return o.map(([x, y]) => { const e = 0.004, a = H.openingField(x + e, y) - H.openingField(x - e, y), b = H.openingField(x, y + e) - H.openingField(x, y - e), l = Math.hypot(a, b) || 1; return { x, y, nx: a / l, ny: b / l, up: sstep(-0.055, 0.045, y), inner: sstep(-0.104, -0.122, x) * sstep(0.01, -0.02, y) }; }).map((q, i, A) => { let nx = 0, ny = 0; for (let k = -3; k <= 3; k++) { const r = A[(i + k + M) % M]; nx += r.nx; ny += r.ny; } const l = Math.hypot(nx, ny) || 1; return { ...q, nx: nx / l, ny: ny / l }; });
 })();
 
+// how high the skin of the lids stands above the eyeball, just outside the opening
+{ const [a, b, c] = H.EYE_AXES, height = (x, y) => { let z = 0.30; for (let k = 0; k < 400; k++) { const p = EYE.c.map((v, j) => v + x * a[j] + y * b[j] + z * c[j]), d = H.headField(p[0], p[1], p[2]); if (d < 0.0004) return Math.hypot(x, y, z) - EYE.r; z -= Math.max(0.0008, d * 0.6); if (z < 0) break; } return 0.030; };
+  const T = RIM.map((q) => [0.0125, 0.0145, 0.0190].map((o) => height(q.x + q.nx * o, q.y + q.ny * o))), M = RIM.length; RIM.forEach((q, i) => { q.top = [0, 1, 2].map((j) => { let s = 0; for (let k = -4; k <= 4; k++) s += T[(i + k + M) % M][j]; return s / 9; }); }); }
+
 function sweep(S, rows, colour) { // rows: functions of a rim point -> [offset outward, radius above the eyeball]
   const M = RIM.length, K = rows.length, P = [], c = [], I = []; for (const q of RIM) rows.forEach((f, k) => { const [o, r] = f(q); P.push(...at(S, q.x + q.nx * o, q.y + q.ny * o, EYE.r + r, 0.030)); c.push(...colour(q, k)); });
   for (let i = 0; i < M; i++) for (let k = 0; k < K - 1; k++) { const a = i * K + k, b = ((i + 1) % M) * K + k; S > 0 ? I.push(a, a + 1, b, b, a + 1, b + 1) : I.push(a, b, a + 1, b, b + 1, a + 1); }
@@ -28,7 +32,7 @@ const EYE_FRAG = `
   vec3 eD = refract(-eV, eN, 0.745); float eT = (IRIS_Z - eP.z) / min(eD.z, -0.05); vec2 eQ = eP.xy + eD.xy * max(eT, 0.0); eRho = length(eQ) / IRIS_R; float eA = atan(eQ.y, eQ.x);
   float eF = 0.55 * eNoise(vec2(eA * 26.0, eRho * 2.2)) + 0.30 * eNoise(vec2(eA * 61.0 + 4.0, eRho * 3.1)) + 0.15 * eNoise(vec2(eA * 9.0, eRho * 7.0));
   float eCol = smoothstep(0.50, 0.58, eRho + 0.05 * eF) , eLim = smoothstep(0.74, 1.02, eRho);
-  vec3 eIris = mix(vec3(0.0220, 0.0094, 0.0052), vec3(0.0740, 0.0305, 0.0142), 0.15 + 0.85 * eF); eIris = mix(eIris * 1.30, eIris, eCol); eIris *= (0.70 + 0.60 * eF) * (0.42 + 1.05 * smoothstep(0.45, -0.85, eQ.y / IRIS_R)); eIris = mix(eIris, vec3(0.0060, 0.0036, 0.0032), eLim * 0.92); // dark brown, fibrous, warmest low down where light pools
+  vec3 eIris = mix(vec3(0.0190, 0.0080, 0.0046), vec3(0.0640, 0.0258, 0.0120), 0.15 + 0.85 * eF); eIris = mix(eIris * 1.30, eIris, eCol); eIris *= (0.70 + 0.60 * eF) * (0.42 + 1.05 * smoothstep(0.45, -0.85, eQ.y / IRIS_R)); eIris = mix(eIris, vec3(0.0060, 0.0036, 0.0032), eLim * 0.92); // dark brown, fibrous, warmest low down where light pools
   float ePup = smoothstep(uPupil + 0.110, uPupil - 0.050, eRho + 0.020 * (eF - 0.5)); eIris = mix(eIris, vec3(0.0016, 0.0014, 0.0018), ePup);
   // white of the eye: creamy grey, pinker and darker toward the corners, with a few fine vessels
   float eVein = smoothstep(0.80, 0.97, 1.0 - abs(eNoise(vec2(atan(eP.y, eP.x) * 7.0 + 2.0 * eNoise(eP.xy * 14.0), eR * 9.0)) * 2.0 - 1.0)) * smoothstep(0.80, 0.98, eR);
@@ -68,10 +72,10 @@ export function eyePieces() { // pieces for the deforming surface: lid margins, 
   const black = [0.0085, 0.0060, 0.0060], mauve = [0.052, 0.038, 0.040], pink = [0.120, 0.082, 0.080]; // black where the lid touches the eye, then dark skin with a mauve sheen, as on the close photograph
   for (const S of [1, -1]) {
     const w = (q) => H.lidMargin(q.x, q.y) * (1 + 0.16 * nz(q.x, q.y, S, 22) * (1 - q.up)), n = S > 0 ? 'L' : 'R';
-    // the margin itself: from the wet contact with the eyeball, over a soft rounded edge, down under the fur
-    const prof = [[-0.0045, 0.0005], [0.0010, 0.0050], [0.18, 0.0082], [0.42, 0.0104], [0.66, 0.0126], [0.92, 0.0152], [1, 0.0176, 0.0030], [1, 0.0186, 0.0065], [1, 0.0060, 0.0120]]; // a bevel, not a tube; its outer edge laps over the edge of the skin
-    out.push({ name: 'lid' + n, bone: 'head', jaw: 0, material: rimM, order: 1, receive: true, ...sweep(S, prof.map(([o, r, e = 0], k) => (q) => [k < 2 ? o : (o * w(q) * mix(1, 0.62, q.inner) + e), r * mix(1, 0.94, q.up) * mix(1, 0.86, q.inner)]), (q, k) => {
-      const lo = 1 - q.up, f = k / (prof.length - 1), wet = lerp3(lerp3(mauve, pink, 0.50 * q.inner + 0.25 * (1 - sstep(0.05, 0.3, f))), [0.070, 0.050, 0.052], clamp(0.30 + 0.55 * nz(q.x, q.y, S, 60) + 0.40 * nz(q.x, q.y, S + 3 * k, 170))), dk = sstep(0.62, 0.88, f); return lerp3(lerp3(black, [0.040, 0.027, 0.026], f), lerp3(lerp3(black, wet, sstep(0.10, 0.45, f)), [0.090, 0.058, 0.048], dk), sstep(0.35, 0.85, lo)); }) });
+    // the margin itself: from the wet contact with the eyeball up over a soft rounded edge, and a little way out over the skin, so its line is smooth from every side
+    const up1 = [-0.0045, 0.0008], up2 = [0.0012, 0.0050], K = 9, prof = (k) => (q) => { const m = 0.0082, h = q.top; if (k === 0) return up1; if (k === 1) return up2; if (k < 7) { const a = ((k - 1) / 5) * Math.PI * 0.5; return [mix(0.0012, m, 1 - Math.cos(a)) + 0.0012 * Math.sin(2 * a), mix(0.0050, h[0] + 0.0014, Math.sin(a))]; } return k === 7 ? [0.0145, h[1] + 0.0010] : [0.0190, h[2] - 0.0050]; };
+    out.push({ name: 'lid' + n, bone: 'head', jaw: 0, material: rimM, order: 1, receive: true, ...sweep(S, Array.from({ length: K }, (_, k) => prof(k)), (q, k) => {
+      const lo = 1 - q.up, f = k / (K - 1), wet = lerp3(lerp3(mauve, pink, 0.50 * q.inner + 0.25 * (1 - sstep(0.05, 0.3, f))), [0.070, 0.050, 0.052], clamp(0.30 + 0.55 * nz(q.x, q.y, S, 60) + 0.40 * nz(q.x, q.y, S + 3 * k, 170))), dk = sstep(0.62, 0.95, f); const v = 1 + 0.22 * nz(q.x + 0.01 * k, q.y, S * 5, 150) + 0.14 * nz(q.x, q.y + 0.01 * k, S, 48); return lerp3(lerp3(black, lerp3([0.024, 0.017, 0.016], [0.060, 0.039, 0.034], dk), sstep(0.15, 0.9, f)), lerp3(lerp3(black, wet, sstep(0.10, 0.45, f)), [0.112, 0.071, 0.061], dk), sstep(0.35, 0.85, lo)).map((c) => c * v); }) });
     // a thin meniscus of tears along the lower lid
     out.push({ name: 'tear' + n, bone: 'head', jaw: 0, material: tearM, order: 3, receive: false, ...sweep(S, [[-0.0085, 0.0012], [-0.0058, 0.0022], [-0.0028, 0.0046], [0.0004, 0.0084]].map(([o, r]) => (q) => { const k = (1 - sstep(0.15, 0.55, q.up)) * (1 - sstep(0.10, 0.60, q.inner)) * sstep(-0.22, 0.18, nz(q.x, q.y, S * 2, 26) + 0.5 * nz(q.x, q.y, S, 70)); return [mix(0.004, o, k), mix(-0.004, r, k)]; }), () => [0, 0, 0]) });
     // soft shadow the lids and lashes drop on the eyeball, deepest under the upper lid
