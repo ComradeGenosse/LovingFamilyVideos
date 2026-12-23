@@ -27,15 +27,15 @@ L.hemi = new THREE.HemisphereLight('#7388b4', '#857462', 0.42);
 L.moon = new THREE.DirectionalLight('#9fb2de', 0.38); L.moon.position.set(6, 9, 10);
 L.garage = new THREE.SpotLight('#ffe1bd', 54, 16, 1.30, 0.35, 1.6); L.garage.position.set(0.0, 2.45, -3.0); L.garage.target.position.set(0, 0.1, 0.6); L.garage.castShadow = true; L.garage.shadow.mapSize.set(2048, 2048); L.garage.shadow.camera.near = 0.25; L.garage.shadow.camera.far = 14; L.garage.shadow.bias = -0.0006; L.garage.shadow.normalBias = 0.012; L.garage.shadow.radius = 3;
 L.room = new THREE.PointLight('#ffdfb5', 8, 4.4, 1.3); L.room.position.set(0.7, 2.1, -3.9);
-L.sconceA = new THREE.PointLight('#ffc588', 8.5, 7.5, 1.7); L.sconceA.position.set(-1.62, 1.95, 0.55);
-L.sconceB = new THREE.PointLight('#ffc588', 8.5, 7.5, 1.7); L.sconceB.position.set(4.88, 1.95, 0.55);
-L.porch = new THREE.PointLight('#ffd9a8', 14, 8, 1.6); L.porch.position.set(-4.0, 2.75, -0.55);
+L.sconceA = new THREE.PointLight('#ffdcb2', 8.5, 7.5, 1.7); L.sconceA.position.set(-1.62, 1.95, 0.55);
+L.sconceB = new THREE.PointLight('#ffdcb2', 8.5, 7.5, 1.7); L.sconceB.position.set(4.88, 1.95, 0.55);
+L.porch = new THREE.PointLight('#ffeed6', 14, 8, 1.6); L.porch.position.set(-4.0, 2.75, -0.55);
 L.key = new THREE.SpotLight('#fff2e4', 0, 9, 0.42, 0.9, 1.4); L.key.castShadow = true; L.key.shadow.mapSize.set(1024, 1024); L.key.shadow.camera.near = 0.8; L.key.shadow.camera.far = 8; L.key.shadow.bias = -0.0012; L.key.shadow.normalBias = 0.012; L.key.shadow.radius = 5;
 L.porch.castShadow = true; L.porch.shadow.mapSize.set(512, 512); L.porch.shadow.bias = -0.004; L.porch.shadow.normalBias = 0.03; L.porch.shadow.camera.near = 0.2; L.porch.shadow.autoUpdate = false; L.porch.shadow.needsUpdate = true; // never moves, so baked once
 for (const k in L) { scene.add(L[k]); if (L[k].target) scene.add(L[k].target); }
 /* per-shot light mix: [key, keyX, keyY, keyZ(relative to dog), hemi, rim, exposure] */
 const LOOK = {
-  house: { key: 0, at: [2, 2, 3], hemi: 0.85, rim: 0.15, exp: 1.2, moon: 0.95 },
+  house: { key: 0, at: [2, 2, 3], hemi: 0.34, rim: 0.15, exp: 1.25, moon: 0.34, sconce: 11, porch: 14, bloom: 0.40, bounce: [1.5, 1.22, 0.96] },
   reveal: { key: 14, at: [2.3, 1.75, 1.3], hemi: 0.5, rim: 0.26, exp: 1.08 },
   walk: { key: 19, at: [2.5, 1.85, 1.4], hemi: 0.55, rim: 0.20, exp: 1.04 },
   side: { key: 20, at: [2.2, 1.9, 1.6], hemi: 0.6, rim: 0.16, exp: 1.08 },
@@ -50,7 +50,7 @@ const ambient = new Ambient(renderer, scene), seen = {};
 // how the lamps stand at time t of shot i
 function lights(i, t, z) {
   const look = LOOK[SHOTS[i]]; L.key.intensity = look.key; { const k = i === 2 ? (t - CUTS[2]) / (CUTS[3] - CUTS[2]) : 0; L.key.position.set(look.at[0] - 1.7 * k, look.at[1], z + look.at[2]); } // key swings round with the camera
-  L.key.target.position.set(0, 0.49 * DOG_SCALE, z); L.key.castShadow = look.key > 0; L.key.visible = look.key > 0; L.hemi.intensity = look.hemi; L.moon.intensity = look.moon || 0.38; L.moon.color.set(i ? '#9fb2de' : '#b3b9da'); house.door(TL.doorOpen(t), TL.doorShake(t)); return look;
+  L.key.target.position.set(0, 0.49 * DOG_SCALE, z); L.key.castShadow = look.key > 0; L.key.visible = look.key > 0; L.hemi.intensity = look.hemi; L.moon.intensity = look.moon || 0.38; L.sconceA.intensity = L.sconceB.intensity = look.sconce || 8.5; L.porch.intensity = look.porch || 14; if (look.bounce) L.hemi.groundColor.setRGB(...look.bounce); else L.hemi.groundColor.set('#857462'); /* light thrown back up by the drive */ L.moon.color.set(i ? '#9fb2de' : '#b3b9da'); house.door(TL.doorOpen(t), TL.doorShake(t)); return look;
 }
 // light from the set itself, looked at from her place twice a second and blended in between
 function around(i, t) {
@@ -68,7 +68,7 @@ export function renderAt(t) {
   const near = i === 4 || i === 1; furPass.prepare(scene, cam, dog, { stride: i === 0 ? 12 : i === 4 ? draft : draft * 2, time: t, lag: follow(t), focusAt: near ? new THREE.Vector3(0, 0.49, 0.28).applyMatrix4(dog.root.matrixWorld) : null, focusR: near ? 0.42 : 0.62, dome });
   renderer.setRenderTarget(post.target); renderer.clear(); renderer.render(scene, cam); furPass.render(cam, dog);
   const c1 = TL.camera(Math.min(CUTS[i + 1] - 1e-4, t + LATER)), k1 = cam.clone(); k1.position.set(...c1.pos); k1.fov = c1.fov; k1.lookAt(...c1.at); k1.updateProjectionMatrix(); k1.updateMatrixWorld(true); const VP1 = new THREE.Matrix4().multiplyMatrices(k1.projectionMatrix, k1.matrixWorldInverse);
-  post.render({ motion: Q.get('still') ? null : (img) => motion.render(cam, VP1, furPass, img, DOG_SCALE), fur: furPass, focus: c.focus, blur: c.blur, near: cam.near, far: cam.far, exposure: look.exp, fade: TL.fade(t), seed: (Math.round(t * FPS) * 17.13) % 97 });
+  post.render({ motion: Q.get('still') ? null : (img) => motion.render(cam, VP1, furPass, img, DOG_SCALE), fur: furPass, focus: c.focus, blur: c.blur, near: cam.near, far: cam.far, exposure: look.exp, bloom: look.bloom || 0.24, fade: TL.fade(t), seed: (Math.round(t * FPS) * 17.13) % 97 });
   current = t;
 }
 window.renderFrame = (f) => { renderAt(f / FPS); return renderer.domElement.toDataURL('image/jpeg', 0.96); };
