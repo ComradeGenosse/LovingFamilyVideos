@@ -19,7 +19,7 @@ document.getElementById('stage').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, WIDTH / HEIGHT, 0.08, 120);
 const house = buildHouse(); scene.add(house.group);
-const dog = buildDog(); dog.root.scale.setScalar(DOG_SCALE); scene.add(dog.root);
+const dog = buildDog(); dog.root.scale.setScalar(DOG_SCALE); scene.add(dog.root); dog.root.userData.collar.material.color.setRGB(2.5, 1.8, 1.8); /* in the evening light the band lies deep in the shade of her ruff; this keeps its red readable */
 
 /* lighting: warm practicals against a blue night */
 const L = {};
