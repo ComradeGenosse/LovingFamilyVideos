@@ -32,9 +32,9 @@ const EYE_FRAG = `
   float ePup = smoothstep(uPupil + 0.070, uPupil - 0.060, eRho + 0.010 * (eF - 0.5)); eIris = mix(eIris, vec3(0.0016, 0.0014, 0.0018), ePup);
   // white of the eye: creamy grey, pinker and darker toward the corners, with a few fine vessels
   float eVein = smoothstep(0.80, 0.97, 1.0 - abs(eNoise(vec2(atan(eP.y, eP.x) * 7.0 + 2.0 * eNoise(eP.xy * 14.0), eR * 9.0)) * 2.0 - 1.0)) * smoothstep(0.80, 0.98, eR);
-  float eNasal = smoothstep(0.15, 0.75, -eP.x * uSide); vec3 eWhite = mix(mix(vec3(0.055, 0.036, 0.032), vec3(0.250, 0.210, 0.212), eNasal), vec3(0.060, 0.036, 0.036), smoothstep(0.84, 1.0, eR)); // brown beside the iris, pale only toward the nose
+  float eNasal = smoothstep(0.15, 0.75, -eP.x * uSide); vec3 eWhite = mix(mix(vec3(0.050, 0.033, 0.030), vec3(0.190, 0.155, 0.156), eNasal), vec3(0.060, 0.036, 0.036), smoothstep(0.84, 1.0, eR)); // brown beside the iris, pale only toward the nose
   eWhite = mix(eWhite, vec3(0.26, 0.070, 0.060), 0.40 * eVein);
-  float eIn = smoothstep(LIMBUS + 0.030, LIMBUS - 0.035, eR) * step(0.0, eP.z); diffuseColor.rgb = mix(eWhite * 0.62, eIris * 0.62, eIn);
+  float eIn = smoothstep(LIMBUS + 0.030, LIMBUS - 0.035, eR) * step(0.0, eP.z); diffuseColor.rgb = mix(eWhite * 0.62, eIris * 0.88, eIn);
   diffuseColor.rgb *= mix(1.0, 0.28, smoothstep(0.075, 0.0, abs(eR - LIMBUS)));
 `;
 export function makeEyes(attach) {

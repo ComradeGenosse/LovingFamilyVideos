@@ -90,8 +90,8 @@ const relief = (ax, y, z) =>
 // the rest pose turns the jaw back up by JAW_OPEN and the lips meet.
 export const CORNER = [0.396, -0.744, -0.075], TMJ = [0, -0.300, -0.740], JAW_OPEN = 0.060;
 // height of the closed lips along the muzzle: low at the front, lifting into a small natural smile
-const lipLine = pchip([-0.22, -0.085, 0.00, 0.10, 0.22, 0.36, 0.50, 0.62, 0.76], [-0.690, -0.728, -0.764, -0.802, -0.836, -0.858, -0.864, -0.852, -0.840]);
-export const lipY = (z, ax = 0) => lipLine(z) + (z > 0.25 ? sstep(0.25, 0.50, z) * (0.012 * Math.exp(-((ax / 0.045) ** 2)) * sstep(0.50, 0.62, z) + 0.026 * sstep(0.10, 0.26, ax)) : 0); // seen from the front the lips are two soft lobes that part under the nose
+const lipLine = pchip([-0.22, -0.085, 0.00, 0.10, 0.22, 0.36, 0.50, 0.62, 0.76], [-0.690, -0.728, -0.764, -0.801, -0.830, -0.846, -0.850, -0.848, -0.842]);
+export const lipY = (z, ax = 0) => lipLine(z) + (z > 0.25 ? sstep(0.25, 0.50, z) * (0.012 * Math.exp(-((ax / 0.045) ** 2)) * sstep(0.50, 0.62, z) + 0.012 * sstep(0.10, 0.26, ax)) : 0); // seen from the front the lips are two soft lobes that part under the nose
 export const turnJaw = (y, z, a) => { const dy = y - TMJ[1], dz = z - TMJ[2], c = Math.cos(a), s = Math.sin(a); return [TMJ[1] + dy * c - dz * s, TMJ[2] + dy * s + dz * c]; };
 // How much a point of the sculpt follows the jaw. In front of the corner the lips part cleanly; toward the corner both lips
 // share the movement, so the mouth opens as a soft curve; behind it the cheek stretches, and the throat fades into the neck.
@@ -103,7 +103,7 @@ export function jawWeight(ax, y, z) {
   const mid = lipY(CORNER[2], ax) - 0.5 * JAW_OPEN * (CORNER[2] - TMJ[2]) + 0.42 * q, bw = 0.10 + 0.55 * q; return band(y - mid, bw) * fade;
 }
 const chinCap = ellipsoid(0, -0.860, 0.060, 0.44, 0.300, 0.690), throat = cone([0, -0.960, -0.120], [0, -1.150, -0.440], 0.120, 0.190);
-const slim = pchip([0.0, 0.10, 0.20, 0.30, 0.45, 0.60, 0.70], [0, 0.09, 0.27, 0.42, 0.38, 0.20, 0.10]); // how much narrower the lower jaw is than the upper lips: from behind the canines it is a slender U (smiling photograph)
+export const slim = pchip([0.0, 0.10, 0.20, 0.30, 0.45, 0.60, 0.70], [0, 0.09, 0.27, 0.42, 0.38, 0.20, 0.10]); // how much narrower the lower jaw is than the upper lips: from behind the canines it is a slender U (smiling photograph)
 // the front of the muzzle is blunt: it rises almost straight from the lips and carries the nose (true profile)
 const capUp = pchip([0.30, 0.45, 0.60, 0.70, 0.78], [0.62, 0.56, 0.42, 0.31, 0.272]), capLow = pchip([0.30, 0.45, 0.60, 0.80], [0.47, 0.42, 0.365, 0.350]), capX = pchip([0.30, 0.50, 0.75], [0.390, 0.372, 0.325]);
 const muzzleCap = (ax, y, z) => { const rx = capX(z), b0 = y + 0.655, ry = b0 > 0 ? capUp(z) : capLow(z), a = ax / rx, b = Math.abs(b0) / ry, c = (z - 0.300) / 0.532, k = Math.cbrt(a * a * a + b * b * b + c * c * c); if (k < 1e-4) return -0.3; const g = Math.hypot((a * a) / rx, (b * b) / ry, (c * c) / 0.532) / (k * k); return (k - 1) / Math.max(g, 0.6); };
@@ -131,14 +131,14 @@ export function mouthField(ax, y, z) { // negative in the gap between the lips a
 export function tuck(lower, x, y, z, m) { const f = lower ? formLower : formClosed; let ax = Math.abs(x); for (let k = 0; k < 6; k++) { const d = f(ax, y, z); if (d < -m) break; const e = 0.004, gx = f(ax + e, y, z) - f(Math.abs(ax - e), y, z), gz = f(ax, y, z + e) - f(ax, y, z - e), l = Math.hypot(gx, gz) || 1; ax = Math.max(0, ax - (gx / l) * (d + m) * 0.8); z -= (gz / l) * (d + m) * 0.8; } return [x < 0 ? -ax : ax, z]; }
 
 /* ----------------------------------------------------------------- eyes -- */
-export const EYE = { c: [0.330, -0.008, -0.140], r: 0.150, iris: 0.1085, yaw: 0.600, pitch: 0.0, roll: 0.0 }; // set back behind the bridge and the brow, as in the true profile
+export const EYE = { c: [0.330, -0.008, -0.140], r: 0.150, iris: 0.1165, yaw: 0.600, pitch: 0.0, roll: 0.0 }; // set back behind the bridge and the brow, as in the true profile
 const [e1, e2, e3] = (() => { // outward, up, forward
   const { yaw: a, pitch: p, roll: r } = EYE, f = [Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p)], o = [Math.cos(a), 0, -Math.sin(a)], u = [f[1] * o[2] - f[2] * o[1], f[2] * o[0] - f[0] * o[2], f[0] * o[1] - f[1] * o[0]], cr = Math.cos(r), sr = Math.sin(r); return [o.map((v, i) => v * cr + u[i] * sr), u.map((v, i) => v * cr - o[i] * sr), f];
 })();
 export const EYE_AXES = [e1, e2, e3];
 export const eyeLocal = (ax, y, z) => { const a = ax - EYE.c[0], b = y - EYE.c[1], c = z - EYE.c[2]; return [a * e1[0] + b * e1[1] + c * e1[2], a * e2[0] + b * e2[1] + c * e2[2], a * e3[0] + b * e3[1] + c * e3[2]]; };
 // the opening between the lids, wide awake: traced on five close photographs. An almond with a long inner corner that points down to the nose
-export const LID_LINE = [[0.1040, 0.0060], [0.1000, 0.0360], [0.0830, 0.0660], [0.0520, 0.0890], [0.0120, 0.0990], [-0.0310, 0.0950], [-0.0680, 0.0780], [-0.0950, 0.0500], [-0.1120, 0.0160], [-0.1220, -0.0170], [-0.1290, -0.0430], [-0.1325, -0.0570], [-0.1270, -0.0660], [-0.1110, -0.0695], [-0.0850, -0.0750], [-0.0480, -0.0850], [-0.0050, -0.0890], [0.0380, -0.0820], [0.0740, -0.0620], [0.0960, -0.0310]];
+export const LID_LINE = [[0.0976, 0.0060], [0.0938, 0.0360], [0.0778, 0.0660], [0.0485, 0.0890], [0.0107, 0.0990], [-0.0300, 0.0950], [-0.0649, 0.0780], [-0.0904, 0.0500], [-0.1065, 0.0160], [-0.1159, -0.0170], [-0.1226, -0.0430], [-0.1259, -0.0570], [-0.1207, -0.0660], [-0.1056, -0.0695], [-0.0810, -0.0750], [-0.0460, -0.0850], [-0.0054, -0.0890], [0.0353, -0.0820], [0.0693, -0.0620], [0.0901, -0.0310]];
 export const lidMargin = (ex, ey) => mix(mix(0.0160, 0.0084, sstep(-0.055, 0.045, ey)), 0.0130, sstep(-0.098, -0.130, ex)); // the lower lid shows a moist edge, the upper one a thin dark one
 export const openingField = outlineField(LID_LINE, -0.34, 0.34, -0.30, 0.30, 130);
 const [lidTop, lidLow] = (() => { const L = LID_LINE, m = L.reduce((b, p, i) => (p[0] < L[b][0] ? i : b), 0), up = L.slice(0, m + 1).reverse(), lo = [...L.slice(m), L[0]], f = (P) => { const X = [], Y = []; for (const [x, y] of P) if (!X.length || x > X[X.length - 1] + 1e-4) { X.push(x); Y.push(y); } return pchip(X, Y); }; return [f(up), f(lo)]; })();
@@ -179,10 +179,10 @@ export function earCoords(ax, y, z) { // -> [across (arc length, + = outer edge)
 }
 // cartilage on the inner face, placed from the photographs (s: across, + = outer edge; v: up): positive = ridge, negative = groove
 const earRelief = (s, v, rim) => {
-  const G = (d, w) => Math.exp(-((d / w) ** 2)), up = sstep(-0.02, 0.12, v), low = sstep(-0.02, 0.07, v) * sstep(0.34, 0.17, v), mid = sstep(0.28, 0.38, v) * sstep(0.66, 0.52, v), sp = 0.232 + 0.46 * (v - 0.05);
+  const G = (d, w) => Math.exp(-((d / w) ** 2)), up = sstep(-0.02, 0.12, v), low = sstep(-0.02, 0.07, v) * sstep(0.34, 0.17, v), mid = sstep(0.20, 0.32, v) * sstep(0.80, 0.64, v), sp = 0.232 + 0.46 * (v - 0.05), gv = 0.252 - 0.327 * (v - 0.46);
   return up * (0.015 * G(s + 0.215 + 0.10 * v, 0.062) * sstep(0.80, 0.35, v)                                   // thick front edge
     + 0.013 * G(s - 0.125 + 0.12 * v, 0.036) * sstep(0.56, 0.32, v) - 0.010 * G(s + 0.030, 0.085) * sstep(0.55, 0.25, v)  // ridge beside the hollow
-    + mid * (-0.015 * G(s - 0.236 - 0.05 * (v - 0.46), 0.030) + 0.009 * G(s - 0.292, 0.034) + 0.006 * G(s - 0.180, 0.034))  // long groove in the outer third
+    + mid * (-0.011 * G(s - gv, 0.034) + 0.008 * G(s - gv - 0.060, 0.036) + 0.005 * G(s - gv + 0.060, 0.036))  // long groove in the outer third, slanting outward as it comes down (ten pictures)
     + low * (-0.026 * G(s - sp, 0.023) + 0.026 * G(s - sp - 0.062, 0.036) + 0.010 * G(s - sp + 0.050, 0.032))             // pocket fold on the outer edge
     + 0.0040 * Math.sin((v * 0.9 + 0.35 * s) * 58) * G(s + 0.02, 0.10) * sstep(0.40, 0.18, v))                            // fine folds running into the ear
     ; };

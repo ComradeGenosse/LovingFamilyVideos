@@ -8,7 +8,7 @@ if (!isMainThread) { // shape and coat are cached separately: changing a colour 
   if (!m) { m = sculptPart(d); fs.mkdirSync(cache, { recursive: true }); const h = Buffer.from(JSON.stringify({ shape, n: [m.position.length, m.normal.length, m.index.length] })), l = Buffer.alloc(4); l.writeUInt32LE(h.length); fs.writeFileSync(file, Buffer.concat([l, h, ...[m.position, m.normal, m.index].map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength))])); }
   parentPort.postMessage(pack(dressPart(m, own, NAMES, nearCollar)));
 } else {
-  const hash = md5(['head', 'body', 'sdf', 'coat', 'markings', 'photo', 'detail', 'config', 'dress', 'frame']), out = at('../dist/sculpt.js');
+  const hash = md5(['head', 'body', 'sdf', 'coat', 'markings', 'photo', 'ears', 'detail', 'config', 'dress', 'frame']), out = at('../dist/sculpt.js');
   if (fs.existsSync(out) && fs.readFileSync(out, 'utf8').slice(0, 60).includes(hash)) console.log('sculpt and coat are up to date');
   else {
     const t = Date.now(), res = {}, order = PARTS.map((_, i) => i).sort((a, b) => PARTS[b].name.length - PARTS[a].name.length);
