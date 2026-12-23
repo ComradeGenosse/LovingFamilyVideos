@@ -15,7 +15,7 @@ export function makeEnv(renderer, kind) {
         float hs = az * 2.3 + 40.3, id = floor(hs), f = fract(hs), roof = .075 + .070 * h1(id) + .055 * (1. - 2. * abs(f - .5)); float tree = .13 + .05 * sin(az * 13.) + .03 * sin(az * 29. + 1.); roof = h1(id + 7.) < .3 ? tree : roof; // houses and a few trees
         float dark = smoothstep(roof + .012, roof - .012, el); c = mix(c, vec3(.040, .036, .044), dark);
         c = mix(c, vec3(.36, .25, .165) * mix(.35, 1.15, smoothstep(-.06, -.9, el)), smoothstep(.012, -.012, el)); // the drive, lit from the garage
-        c += vec3(1., .86, .62) * 26. * smoothstep(.040, .026, length((p - vec2(-.44, .33)) * vec2(.95, 1.)));
+        c += vec3(1., .90, .74) * 17. * smoothstep(.078, .046, length((p - vec2(-.44, .40)) * vec2(.95, 1.))); // the lamp over the garage door of the neighbours: a small point of light, so neither eye is ever dull
         c = mix(c, vec3(.070, .045, .030), smoothstep(1.55, 2.05, abs(az))); // behind her eyes and nose is her own head, not the bright garage
         vec2 k = p - vec2(.60, .70); float lamp = smoothstep(1.25, .45, length(k / vec2(.21, .19))); c += vec3(1., .945, .87) * 15. * lamp; // a soft round lamp: one quiet point of light in each eye
         c += vec3(.78, .80, .90) * .50 * smoothstep(1.4, .3, length((p - vec2(-.85, .75)) / vec2(.55, .40))); // the last brightness of the sky on her other side
