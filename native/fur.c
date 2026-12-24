@@ -191,8 +191,8 @@ static Deep Dp[MAXL]; static const f32 LAYER[NLAY] = {0.0022f, 0.0055f, 0.0130f,
 API Deep *deep(int i) { return &Dp[i]; }
 API u32 deep_bytes(int R) { return (u32)R * R * (2 + NLAY) * 4; }
 IN int into(const Deep *d, V3 p, f32 *x, f32 *y, f32 *z) { f32 w = d->w[0] * p.x + d->w[1] * p.y + d->w[2] * p.z + d->w[3]; if (w < 1e-4f) return 0; w = 1.f / w; *x = (d->x[0] * p.x + d->x[1] * p.y + d->x[2] * p.z + d->x[3]) * w; *y = (d->y[0] * p.x + d->y[1] * p.y + d->y[2] * p.z + d->y[3]) * w; *z = d->z[0] * p.x + d->z[1] * p.y + d->z[2] * p.z + d->z[3]; return 1; }
-API void deep_body(int i, const f32 *P, int nv, const u32 *T, int nt, f32 *tmp) { // depth of the bare body from the light
-  Deep *d = &Dp[i]; int R = d->R; for (int k = 0; k < R * R; k++) d->body[k] = 1e9f; for (int v = 0; v < nv; v++) if (!into(d, ld(P, v), tmp + v * 3, tmp + v * 3 + 1, tmp + v * 3 + 2)) tmp[v * 3] = -1e6f;
+IN void body_into(Deep *d, const f32 *P, int nv, const u32 *T, int nt, f32 *tmp) { // depth of the bare body from the light
+  int R = d->R; for (int v = 0; v < nv; v++) if (!into(d, ld(P, v), tmp + v * 3, tmp + v * 3 + 1, tmp + v * 3 + 2)) tmp[v * 3] = -1e6f;
   if (d->soft > 0.f) { int r = (int)(0.0021f * Fr.scale / d->mm + 0.5f); r = r < 1 ? 1 : r > 3 ? 3 : r; for (int v = 0; v < nv; v++) { f32 x = tmp[v * 3], y = tmp[v * 3 + 1], z = tmp[v * 3 + 2]; if (x < r || y < r || x >= R - r || y >= R - r) continue; int u = (int)(x - 0.5f * (r - 1)), w = (int)(y - 0.5f * (r - 1)); for (int j = 0; j < r; j++) for (int k = 0; k < r; k++) { f32 *q = d->body + (w + j) * R + u + k; if (z < *q) *q = z; } } } // fine parts: every point fills a few pixels; nt then only counts the coarse triangles of the trunk
   for (int t = 0; t < nt; t++) {
     const f32 *a = tmp + T[t * 3] * 3, *b = tmp + T[t * 3 + 1] * 3, *c = tmp + T[t * 3 + 2] * 3; f32 x0 = mn(a[0], mn(b[0], c[0])), x1 = mx(a[0], mx(b[0], c[0])), y0 = mn(a[1], mn(b[1], c[1])), y1 = mx(a[1], mx(b[1], c[1])); if (x1 < 0 || y1 < 0 || x0 >= R || y0 >= R) continue;
@@ -201,6 +201,8 @@ API void deep_body(int i, const f32 *P, int nv, const u32 *T, int nt, f32 *tmp) 
     f32 iD = 1.f / D; for (int j = j0; j <= j1; j++) for (int k = i0; k <= i1; k++) { f32 px = k + 0.5f - a[0], py = j + 0.5f - a[1], u = (px * (c[1] - a[1]) - (c[0] - a[0]) * py) * iD, v = ((b[0] - a[0]) * py - px * (b[1] - a[1])) * iD; if (u < -0.02f || v < -0.02f || u + v > 1.02f) continue; f32 z = a[2] + u * (b[2] - a[2]) + v * (c[2] - a[2]); f32 *q = d->body + j * R + k; if (z < *q) *q = z; }
   }
 }
+API void deep_body(int i, const f32 *P, int nv, const u32 *T, int nt, f32 *tmp) { Deep *d = &Dp[i]; int R = d->R; for (int k = 0; k < R * R; k++) d->body[k] = 1e9f; body_into(d, P, nv, T, nt, tmp); }
+API void deep_more(int i, const f32 *P, int nv, const u32 *T, int nt, f32 *tmp) { body_into(&Dp[i], P, nv, T, nt, tmp); } // another dog standing in the same light
 // The same thinned-out set of hairs is drawn into the map of every light, so their shapes are worked out once: per hair [joints, opacity, half width, points …]
 API int curves(const Strand *S, int K, const f32 *P, const f32 *N, int stride, f32 *out) {
   f32 *o = out; int n = 0; Curve c; for (int s = 0; s < K; s += stride) { const Strand *st = S + s; int m = bend(st, P, N, &c); *o++ = (f32)m; *o++ = 0.0039f * st->root[3] * stride; *o++ = st->wid * Fr.scale; for (int j = 0; j <= m; j++) { *o++ = c.p[j].x; *o++ = c.p[j].y; *o++ = c.p[j].z; } n++; } return n; }
