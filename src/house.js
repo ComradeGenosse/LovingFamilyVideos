@@ -84,7 +84,8 @@ function stoneWall(x0, x1, y0, y1, z, holes, clip) {
   const mat = grain(std('#ffffff', { roughness: 0.95 }), 14, 0.45); if (clip) mat.clippingPlanes = clip; return instanced(blockGeo(0.05, 0.12), mat, items);
 }
 
-export function buildHouse() {
+// inside: false leaves out both garage doors and everything behind them, for a scene that brings its own garage (src/garage). It is all built first and then taken away, so that chance falls the same way for the rest of the house.
+export function buildHouse({ inside = true } = {}) {
   const H = new THREE.Group(), box = (w, h, d, x, y, z, mat, cast = false) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.receiveShadow = true; m.castShadow = cast; H.add(m); return m; };
   const white = std('#d9d5cb', { roughness: 0.6 }), shutterM = std('#1b1c1f', { roughness: 0.55 }), mortar = grain(std('#8d8478'), 20, 0.2), roofM = std('#2a2726'), dark = std('#141210', { roughness: 0.5 });
 
@@ -106,6 +107,7 @@ export function buildHouse() {
   shingles(GX[0] - 0.2, GX[1] + 0.25, 3.52, 0.36, 4.0, -1.2);
 
   /* doors: four hinged sections, each with four raised panels */
+  const own = [H.children.length];
   const doorM = grain(std('#9c9387', { roughness: 0.62, shadowSide: THREE.DoubleSide }), 9, 0.08), SH = DH / 4;
   const sectionGeo = (() => { // one slab + recessed raised panels, merged by hand
     const gs = [], add = (g, x, y, z) => { g.translate(x, y, z); gs.push(g.index ? g.toNonIndexed() : g); };
@@ -133,7 +135,7 @@ export function buildHouse() {
   { const l = new THREE.Group(), lm = std('#d8b04a', { roughness: 0.5 }); for (const s of [-0.2, 0.2]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 2.3, 0.07), lm); m.position.x = s; l.add(m); } for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.03, 0.06), lm); m.position.y = -0.95 + i * 0.32; l.add(m); } l.position.set(1.95, 1.17, zB + 0.35); l.rotation.x = -0.12; H.add(l); }
   { const b = new THREE.Group(), tube = (a, c, r = 0.016, m = std('#2f6f73', { roughness: 0.3, metalness: 0.4 })) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...c), g = new THREE.Mesh(new THREE.CylinderGeometry(r, r, A.distanceTo(B), 10), m); g.position.copy(A).lerp(B, 0.5); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.sub(A).normalize()); b.add(g); }; for (const z of [0, 1.02]) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.022, 10, 44), dark); t.rotation.y = Math.PI / 2; t.position.set(0, 0.34, z); b.add(t); for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI; tube([0, 0.34 + 0.31 * Math.sin(a), z + 0.31 * Math.cos(a)], [0, 0.34 - 0.31 * Math.sin(a), z - 0.31 * Math.cos(a)], 0.002, metal); } } tube([0, 0.34, 0], [0, 0.32, 0.44]); tube([0, 0.34, 0], [0, 0.78, 0.32]); tube([0, 0.32, 0.44], [0, 0.88, 0.28]); tube([0, 0.32, 0.44], [0, 0.78, 0.86]); tube([0, 0.80, 0.32], [0, 0.84, 0.86]); tube([0, 0.34, 1.02], [0, 0.98, 0.84]); tube([-0.25, 1.0, 0.86], [0.25, 1.0, 0.86], 0.014, dark); const s = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 10), dark); s.scale.set(0.8, 0.35, 1.4); s.position.set(0, 0.9, 0.27); b.add(s); b.position.set(-1.45, 0, -4.3); b.rotation.z = -0.12; H.add(b); }
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 14), new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 6.2, 3.2) })); bulb.position.set(0.0, 2.62, -3.0); H.add(bulb); const shade = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.16, 28, 1, true), std('#3d4a44', { roughness: 0.4, metalness: 0.4, side: THREE.DoubleSide })); shade.position.set(0, 2.74, -3.0); H.add(shade); box(0.012, 0.24, 0.012, 0, 2.9, -3.0, dark);
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.036, 20, 14), std('#c8d64a', { roughness: 0.95 })); ball.position.set(0.95, 0.036, -1.7); H.add(ball);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.036, 20, 14), std('#c8d64a', { roughness: 0.95 })); ball.position.set(0.95, 0.036, -1.7); H.add(ball); own.push(H.children.length);
 
   /* ---------------------------------------------- windows with a life ---- */
   const glow = (w, h, draw) => { const c = document.createElement('canvas'); c.width = 384; c.height = Math.round(384 * h / w); const k = c.getContext('2d'); draw(k, c.width, c.height); const e = document.createElement('canvas'); e.width = c.width; e.height = c.height; const q = e.getContext('2d'); q.filter = 'blur(2.2px) saturate(0.72)'; q.drawImage(c, 0, 0); q.filter = 'none'; q.globalAlpha = 0.4; q.drawImage(c, 0, 0); const t = new THREE.CanvasTexture(e); t.colorSpace = THREE.SRGBColorSpace; return t; };
@@ -206,7 +208,7 @@ export function buildHouse() {
   /* ----------------------------------------------------------- grounds -- */
   const conc = grounded(concrete(std('#918b81', { roughness: 0.86 }))), slab = (xa, xb, za, zb, y = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(xb - xa, 0.12, zb - za, 1, 1, 1), conc); m.position.set((xa + xb) / 2, y - 0.06, (za + zb) / 2); m.receiveShadow = true; H.add(m); };
   // driveway cast in slabs with real expansion joints
-  const jx = [-1.95, 1.6, 5.35], jz = [0.0, 2.9, 5.9, 8.9, 11.9, 14.9]; for (let i = 0; i < 2; i++) for (let k = 0; k < 5; k++) slab(jx[i] + 0.006, jx[i + 1] - 0.006, jz[k] + 0.006, jz[k + 1] - 0.006); box(7.4, 0.1, 15, 1.7, -0.065, 7.4, std('#2e2b28')); slab(GX[0], GX[1], -5.7, -0.004, 0.0);
+  const jx = [-1.95, 1.6, 5.35], jz = [0.0, 2.9, 5.9, 8.9, 11.9, 14.9]; for (let i = 0; i < 2; i++) for (let k = 0; k < 5; k++) slab(jx[i] + 0.006, jx[i + 1] - 0.006, jz[k] + 0.006, jz[k + 1] - 0.006); box(7.4, 0.1, 15, 1.7, -0.065, 7.4, std('#2e2b28')); slab(GX[0], GX[1], -5.7, -0.004, 0.0); own.push(H.children.length);
   slab(-9.5, -2.0, 1.55, 2.45); slab(-7.95, -6.9, 1.1, 1.55);
   box(60, 0.1, 40, 0, -0.09, 14, std('#1d2417')); box(7.4, 0.12, 1.25, -5.7, -0.02, 0.9, grain(std('#2c1f17', { roughness: 1 }), 24, 0.6)); box(1.6, 0.12, 14, 6.3, -0.02, 7, grain(std('#2c1f17', { roughness: 1 }), 24, 0.6));
   { // lawn: real blades
@@ -226,5 +228,6 @@ export function buildHouse() {
   /* sky */
   const sky = new THREE.Mesh(new THREE.SphereGeometry(70, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 d; float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
     void main(){ vec3 n=normalize(d); float t=clamp(n.y,0.,1.); vec3 c=mix(vec3(.085,.075,.115),vec3(.012,.024,.062),pow(t,.45)); c+=vec3(.10,.045,.02)*exp(-t*9.); vec3 q=n*150.; vec3 i=floor(q); float s=h(i); vec3 f=fract(q)-.5; float st=step(.9965,s)*smoothstep(.30,.0,length(f)); c+=vec3(.75,.8,1.)*st*(.25+.75*h(i+7.))*smoothstep(.08,.35,t); gl_FragColor=vec4(c,1.);} ` })); sky.frustumCulled = false; H.add(sky);
+  if (!inside) for (const o of [...H.children.slice(own[0], own[1]), H.children[own[2] - 1]]) H.remove(o);
   return { group: H, door: (o, shake) => setDoor(door1, o, shake), bulb, ball };
 }

@@ -10,7 +10,7 @@ const B = beat, CAD = BPM / 60, PI = Math.PI;
 const still = (x, z, yaw = 0) => () => [x, z, yaw];
 
 /* ------------------------------------------------ Prana: first and sure of herself */
-const runP = glide(B(7), B(18.7), 0.45, 0.60), P0 = -1.10, P1 = 2.35, turnP = (t) => 0.42 * ease(clamp((t - B(21.0)) / 0.75)) - 0.34 * ease(clamp((t - B(23.6)) / 0.7)) + 0.40 * ease(clamp((t - B(25.0)) / 0.6));
+const runP = glide(B(7), B(18.7), 0.45, 0.60), P0 = -0.50, P1 = 2.35, /* the left car's rear is a yard behind the door: she stands between the two */ turnP = (t) => 0.42 * ease(clamp((t - B(21.0)) / 0.75)) - 0.34 * ease(clamp((t - B(23.6)) / 0.7)) + 0.40 * ease(clamp((t - B(25.0)) / 0.6));
 export const prana = actor({ paws: PAWS.prana, scale: SCALE, seed: 0, carry: [-0.05, -0.02], bounce: 1, wiggle: 0.55, pant: 3.2, smile: 0.24, tongue: 0.16, earYaw: 0, earsBack: 0.4 }, [
   { from: 0, to: 27, path: (t) => [0, mix(P0, P1, runP(t)[0]), turnP(t)], speed: (t) => runP(t)[1], gaits: [{ from: B(6.8), to: B(20.5), cad: CAD, ...TROT }, { from: B(20.9), to: B(27), cad: 2.4, lift: 0.045, ...WALKING }],
     turn: [[0, 0.12], [7.4, 0.12], [8.4, 0.18], [10.2, 0.16], [11.0, -0.36], [12.6, -0.32], [13.5, 0.16], [15.0, 0.12], [15.8, 0.40], [17.0, 0.30], [17.8, 0.02], [19.3, 0.02], [19.9, -0.42], [20.7, -0.38], [21.7, 1.12], [23.6, 1.16], [24.3, 0.0], [25.0, 0.0], [25.6, 1.10], [27, 1.14]],
@@ -43,7 +43,7 @@ export const koba = actor({ paws: PAWS.koba, scale: SCALE, seed: 1, carry: [0.26
   { from: 39, to: 47, path: (t) => { const p = wayOut.at(outAt(t)[0]), k = ease(clamp((t - B(44.1)) / 0.5)); return [p[0], p[1], mix(-PI / 2 + 0.12, p[2], k)]; }, speed: (t) => 0.95 * outAt(t)[1], gaits: [{ from: B(43.9), to: B(47.5), cad: CAD, lift: 0.075, land: 0.30, ...TROT }],
     turn: [[39, 0.98], [44.0, 1.0], [45.2, 0.30], [47, 0.10]], nod: [[39, -0.02]], neck: [[39, 0.30], [44, 0.26], [45, 0]], roll: [[39, 0], [41.2, 0], [41.8, 0.38], [43.1, 0.36], [43.8, -0.36], [44.2, -0.32], [44.9, 0]], ear: [[39, -0.06], [44.4, 0], [45, 0.15]], happy: [[39, 0], [43.9, 0], [44.4, 1]], browL: [[39, 0.8], [44, 0.5]], browR: [[39, 0.8], [44, 0.5]],
     blinks: [[40.4], [42.9], [45.6]], listen: [[40.0, 'R', 0.2, 0.4]], wag: [[39, 0.25], [43.6, 0.3], [44.4, 1]], wagHz: 3.0, tailUp: [[39, 0.3], [44.4, 0.9]], tailCurl: [[39, 0.6], [44.4, 1.5]], tailYaw: 0 },
-  { from: 47, to: 54, path: (t) => [0.10 + 0.05 * Math.sin(t * 0.9), mix(-0.60, 2.75, runK(t)[0]), 0.02 * Math.cos(t * 0.9)], speed: (t) => runK(t)[1], gaits: [{ from: B(46), to: B(56), cad: CAD, lift: 0.078, land: 0.30, ...TROT }],
+  { from: 47, to: 54, path: (t) => [0.10 + 0.05 * Math.sin(t * 0.9), mix(-0.36, 2.75, runK(t)[0]), 0.02 * Math.cos(t * 0.9)], speed: (t) => runK(t)[1], gaits: [{ from: B(46), to: B(56), cad: CAD, lift: 0.078, land: 0.30, ...TROT }],
     turn: [[47, 0.10], [48.4, 0.12], [49.1, -0.34], [50.6, -0.30], [51.3, 0.22], [54, 0.14]], nod: [[47, 0], [50, -0.03]], roll: [[47, 0], [49.1, 0], [49.8, 0.12], [51, 0], [52, -0.10], [53, 0]], happy: 1, ear: [[47, 0.12], [49, 0.02], [51, 0.16], [54, 0.10]], earOut: 0.06, browL: 0.5, browR: 0.5, squint: 0.10,
     blinks: [[48.9], [51.1], [53.0]], listen: [[49.6, 'L', 0.2, 0.4], [51.8, 'R', 0.24, 0.35]], wag: 0.85, wagHz: 3.0, tailUp: 0.85, tailCurl: 1.35, tailYaw: 0 },
   { from: 54, to: 63, path: (t) => [0.0, mix(0.30, 1.575, runM(t)[0]) - 0.05 * ease(clamp((t - B(60.7)) / 0.35)), 0], speed: (t) => runM(t)[1], gaits: [{ from: B(53), to: B(58.6), cad: CAD, lift: 0.07, land: 0.26, ...TROT }],

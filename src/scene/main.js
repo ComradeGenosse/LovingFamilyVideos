@@ -5,6 +5,7 @@ import { buildDog as buildPrana } from '../dog.js'; import { poseDog as posePran
 import { buildDog as buildKoba } from 'dog:koba/dog.js'; import { poseDog as poseKoba } from 'dog:koba/pose.js'; import { followThrough as followKoba } from 'dog:koba/follow.js';
 import { FurPass, furLook } from '../fur.js';
 import { buildHouse } from '../house.js';
+import { buildGarage } from '../garage/index.js'; import { evening } from '../garage/lights.js'; import { FILM } from '../garage/spec.js';
 import { makePost } from '../post.js';
 import { makeEnv } from '../env.js';
 import { Ambient, blend, clearGround } from '../ambient.js';
@@ -17,7 +18,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuff
 renderer.setSize(W, H, false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.localClippingEnabled = true; renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.shadowMap.autoUpdate = true;
 document.getElementById('stage').appendChild(renderer.domElement);
 
-const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, WIDTH / HEIGHT, 0.08, 120), house = buildHouse(); scene.add(house.group);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, WIDTH / HEIGHT, 0.08, 120), house = buildHouse({ inside: false }), garage = buildGarage(); scene.add(house.group, garage.group);
 const make = (name, build, pose, follow) => { const dog = build(); dog.root.scale.setScalar(SCALE); scene.add(dog.root); dog.root.position.set(0, 0, -50); return { name, dog, pose, follow, act: TL.DOGS[name], swing: [] }; };
 const cast = [make('prana', buildPrana, posePrana, followPrana), make('koba', buildKoba, poseKoba, followKoba)]; globalThis.SCULPT = globalThis.SCULPTS = null; // the packed sculpts are not needed again
 cast[0].dog.root.userData.collar.material.color.setRGB(2.5, 1.8, 1.8); /* as in the first film: keeps her red band readable in the shade of the ruff */
@@ -27,14 +28,14 @@ for (const { name, dog } of cast) { const L = dog.legs, P = PAWS[name], hind = L
 const L = {};
 L.hemi = new THREE.HemisphereLight('#7388b4', '#857462', 0.42);
 L.moon = new THREE.DirectionalLight('#9fb2de', 0.38); L.moon.position.set(6, 9, 10);
-L.garage = new THREE.SpotLight('#ffe1bd', 54, 16, 1.30, 0.35, 1.6); L.garage.position.set(0.0, 2.45, -3.0); L.garage.target.position.set(0, 0.1, 0.6); L.garage.castShadow = true; L.garage.shadow.mapSize.set(2048, 2048); L.garage.shadow.camera.near = 0.25; L.garage.shadow.camera.far = 14; L.garage.shadow.bias = -0.0006; L.garage.shadow.normalBias = 0.012; L.garage.shadow.radius = 3;
-L.room = new THREE.PointLight('#ffdfb5', 8, 4.4, 1.3); L.room.position.set(0.7, 2.1, -3.9);
+/* the garage's own lamps (src/garage/lights.js), brought to the size of the set: light falls off with distance, so it grows with the square of the scale. Its spot light has to come before the key lamp: the ground tells them apart by their order (src/ambient.js) */
+{ const E = evening().group; for (const l of [...E.children]) if (l.isHemisphereLight) E.remove(l); E.traverse((l) => { l.position.multiplyScalar(FILM); if (l.isLight) { l.intensity *= Math.pow(FILM, l.decay ?? 2); l.distance *= FILM; } if (l.isSpotLight) { L.garage = l; l.shadow.camera.near = 0.25; l.shadow.camera.far = 16; l.shadow.radius = 3; } }); L.inside = E; }
 L.sconceA = new THREE.PointLight('#ffdcb2', 8.5, 7.5, 1.7); L.sconceA.position.set(-1.62, 1.95, 0.55);
 L.sconceB = new THREE.PointLight('#ffdcb2', 8.5, 7.5, 1.7); L.sconceB.position.set(4.88, 1.95, 0.55);
 L.porch = new THREE.PointLight('#ffeed6', 14, 8, 1.6); L.porch.position.set(-4.0, 2.75, -0.55);
 L.key = new THREE.SpotLight('#fff2e4', 0, 9, 0.42, 0.9, 1.4); L.key.castShadow = true; L.key.shadow.mapSize.set(1024, 1024); L.key.shadow.camera.near = 0.8; L.key.shadow.camera.far = 8; L.key.shadow.bias = -0.0012; L.key.shadow.normalBias = 0.012; L.key.shadow.radius = 5;
 L.porch.castShadow = true; L.porch.shadow.mapSize.set(512, 512); L.porch.shadow.bias = -0.004; L.porch.shadow.normalBias = 0.03; L.porch.shadow.camera.near = 0.2; L.porch.shadow.autoUpdate = false; L.porch.shadow.needsUpdate = true; // never moves, so baked once
-for (const k in L) { scene.add(L[k]); if (L[k].target) scene.add(L[k].target); }
+for (const k of ['inside', ...Object.keys(L).filter((n) => n !== 'garage' && n !== 'inside')]) { scene.add(L[k]); if (L[k].target) scene.add(L[k].target); }
 /* how each shot is lit. key: the large soft lamp beside the camera; from: where it stands, seen from what it is aimed at; aim: the dog it follows, or a place; wide: opening angle */
 const LOOK = {
   house: { key: 0, aim: [0, 0.3, 1], from: [2, 2, 3], hemi: 0.34, exp: 1.25, moon: 0.34, sconce: 11, porch: 14, bloom: 0.40, bounce: [1.5, 1.22, 0.96], wb: [0.985, 1.02, 1.11] },
@@ -47,7 +48,7 @@ const LOOK = {
   pair: { key: 15, aim: [0.02, 0.36, 2.66], from: [0.8, 2.0, 2.2], hemi: 0.60, exp: 1.10, wb: [0.96, 1.02, 1.17], wide: 0.50 },
 };
 const post = makePost(renderer, W, H), env = makeEnv(renderer, 'night'); for (const c of cast) c.dog.setEnv(env, 1);
-L.key.userData.soft = 0.85; L.key.userData.n = 6; L.garage.userData.soft = 0.32; L.garage.userData.n = 3; for (const k of ['room', 'sconceA', 'sconceB', 'porch']) Object.assign(L[k].userData, { soft: 0.05, n: 1 });
+L.key.userData.soft = 0.85; L.key.userData.n = 6; L.garage.userData.soft = 0.32; L.garage.userData.n = 3; for (const l of [L.sconceA, L.sconceB, L.porch, ...L.inside.children.filter((c) => c.isPointLight)]) Object.assign(l.userData, { soft: 0.05, n: 1 });
 const furPass = Object.assign(new FurPass(renderer, W, H, post.target), { edges: true }); furLook.wind = [0.8, 0.4, 0.8];
 const swing = (c, q) => (c.swing[q.n] ||= c.follow(c.dog, (s) => c.act.pose(q.t0 + s, q), q.t1 - q.t0 + 0.05)); // how the fur swings: worked out when a part of the performance is first drawn
 
@@ -57,7 +58,7 @@ const placeOf = (who, t) => { const a = TL.DOGS[who], q = a.takeAt(t) || a.list[
 function lights(i, t) {
   const look = LOOK[SHOTS[i]], u = (t - CUTS[i]) / (CUTS[i + 1] - CUTS[i]), aim = typeof look.aim === 'string' ? (([x, z]) => [x, 0.49 * SCALE, z])(placeOf(look.aim, t)) : look.aim, f = look.to ? look.from.map((v, k) => v + (look.to[k] - v) * u) : look.from;
   L.key.position.set(aim[0] + f[0], f[1], aim[2] + f[2]); L.key.target.position.set(...aim); L.key.angle = look.wide || 0.42; L.key.intensity = look.key; L.key.castShadow = L.key.visible = look.key > 0; L.hemi.intensity = look.hemi; L.moon.intensity = look.moon || 0.38; L.sconceA.intensity = L.sconceB.intensity = look.sconce || 8.5; L.porch.intensity = look.porch || 14;
-  if (look.bounce) L.hemi.groundColor.setRGB(...look.bounce); else L.hemi.groundColor.set('#857462'); L.moon.color.set(i ? '#9fb2de' : '#b3b9da'); house.door(TL.doorOpen(t), TL.doorShake(t)); return look;
+  if (look.bounce) L.hemi.groundColor.setRGB(...look.bounce); else L.hemi.groundColor.set('#857462'); L.moon.color.set(i ? '#9fb2de' : '#b3b9da'); garage.door(TL.doorOpen(t), TL.doorShake(t) / FILM); return look;
 }
 // light from the set itself, looked at from the place of each dog twice a second and blended in between
 function around(who, i, t) {
@@ -65,6 +66,9 @@ function around(who, i, t) {
 
 // how many pixels a metre of this dog takes up when it is nearest in shot i: one number for the whole shot, so its fur never changes density while one looks at it
 const nearest = {}, size = (d, i) => (nearest[d.name + i] ??= (() => { let m = 1; for (let k = 0; k <= 60; k++) { const t = Math.min(CUTS[i + 1] - 1e-4, CUTS[i] + (k / 60) * (CUTS[i + 1] - CUTS[i])), q = d.act.takeAt(t); if (!q) continue; const c = TL.camera(t, i), [x, z, a] = q.path(t), far = Math.hypot(c.pos[0] - x - 0.2 * SCALE * Math.sin(a), c.pos[1] - 0.45 * SCALE, c.pos[2] - z - 0.2 * SCALE * Math.cos(a)); m = Math.max(m, (HEIGHT / 2) / Math.tan((c.fov * Math.PI) / 360) / far); } return m; })());
+
+/* what the cars' paint and glass mirror: the lit garage and the street, doors open, without the dogs */
+hidden(() => { lights(2, CUTS[2] + 0.1); L.key.visible = false; garage.mirrors(renderer, scene); });
 
 const motion = new Motion(renderer, W, H, cast.map((c) => c.dog)), LATER = 0.25 / FPS, shift = Q.get('still') === null; let current = -1, draft = +(Q.get('draft') || 1); // draft: draw only every n-th hair
 export function renderAt(t) {
@@ -82,7 +86,7 @@ export function renderAt(t) {
 }
 window.renderFrame = (f, q = 0.96) => { renderAt(f / FPS); return renderer.domElement.toDataURL('image/jpeg', q); };
 window.timeFrame = (f) => { const a = performance.now(); renderAt(f / FPS); const g = renderer.getContext(), px = new Uint8Array(4); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); return performance.now() - a; };
-window.film = { TL, around, furLook, scene, cam, L, LOOK, cast, house, renderer, THREE, post, furPass };
+window.film = { TL, around, furLook, scene, cam, L, LOOK, cast, house, garage, renderer, THREE, post, furPass };
 
 /* live preview controls, as in index.html */
 if (Q.get('render') === null) {
