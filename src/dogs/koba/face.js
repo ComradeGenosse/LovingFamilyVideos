@@ -1,0 +1,21 @@
+// Koba's facial muscles: Prana's (../../face.js), except round the shut mouth.
+// Hers tuck the lower jaw a centimetre up behind the upper lips and hold a quiet, lopsided smile. On him that hid the jaw that had been
+// measured on the photographs: his lips simply lie on each other, the chin stays below them in full depth, and the corners rest where they were sculpted.
+import * as H from './head.js';
+import { CONTROLS as HERS, muscles as hers } from 'base:face.js';
+import { clamp, mix, sstep } from '../../sdf.js';
+
+const V = (k, v) => (k <= 1e-5 ? null : v.map((q) => q * k));
+const lowS = (y, z, x) => { const [b, c] = H.turnJaw(y, z, -H.JAW_OPEN); return b - H.lipY(c, Math.abs(x)); }; // height above the edge of the lower lip, mouth shut
+export const CONTROLS = { ...HERS };
+// the lower jaw is a slender U when he pants; shut, its lips spread until they lie flush under the upper ones
+CONTROLS.lipShut = (x, y, z, j, n) => {
+  if (z < -0.05 || n === 'nose' || /^(teeth|gum)/.test(n)) return null; const a = Math.abs(x);
+  if (j < 0.05) { const up = y - H.lipY(z, a), beside = Math.exp(-(((a - 0.200) / 0.115) ** 2)); if (up > 0.24) return null; // the upper lips hang down on both sides of the chin and close over the lower one; in the middle, under the nose, they part (front photographs)
+    return V(Math.exp(-((up / 0.070) ** 2)) * sstep(-0.05, 0.12, z) * sstep(0.78, 0.66, z), [-0.016 * Math.sign(x) * beside * sstep(0.25, 0.50, z), -0.014 * sstep(0.10, 0.20, a) - 0.026 * beside * sstep(0.28, 0.50, z), 0]); }
+  const lo = lowS(y, z, x), on = j * sstep(-0.02, 0.10, z), wide = H.his([a, y, z])[0] / Math.max(1e-3, a), edge = Math.exp(-((lo / 0.075) ** 2)), front = sstep(0.34, 0.54, z); // wide: how much narrower he is here than the form
+  return V(on, [mix(0.12, mix(0.78, 0.10, front), sstep(-0.012, -0.070, lo)) * Math.exp(-((Math.min(0, lo + 0.07) / 0.13) ** 2)) * x * H.slim(z) * wide, 0.050 * edge * front - 0.020 * sstep(-0.05, -0.12, lo) * sstep(0.70, 0.50, z), 0.014 * edge * front]);
+};
+export function muscles(s) {
+  const L = hers({ ...s, lop: 0 }), grin = clamp(s.smile, 0, 1.2), open = sstep(0.02, 0.35, clamp(s.jaw, 0, 1.2)); L.smileL = L.smileR = 0.72 * grin + 0.08 * open; L.lipUpL = L.lipUpR = 0.28 * grin * open + 0.10 * open; L.chinIn *= 0; L.gumIn *= 0.4; return L;
+}

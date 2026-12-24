@@ -1,0 +1,8 @@
+// cuts through the posed head: node measure/koba/helpers/slice.mjs out.json '{"smile":0.2}' 0.1 0.3 0.5   (z in eye units on his own head) -> segments [x0,y0,x1,y1,jaw weight,muscle shift]
+import { open } from '../../../scripts/browser.mjs'; import fs from 'fs';
+const [, , out, st, ...zs] = process.argv, { b, p } = await open(process.env.PAGE||'koba.html', 300, 300);
+const r = await p.evaluate(({ st, zs }) => {
+  pose(st); const S = dog.surface, g = S.pieces[0], T = cfg.THREE, k = dog.skeleton, h = k.bones.findIndex((q) => q.name === 'head') >= 0 ? k.bones.findIndex((q) => q.name === 'head') : S.names.indexOf('head'), M = new T.Matrix4().multiplyMatrices(k.bones[h].matrixWorld, k.boneInverses[h]).invert(), EU = 0.146, HO = [0, 0.638, 0.466], P = new Float32Array(g.n * 3), v = new T.Vector3();
+  for (let i = 0; i < g.n; i++) { v.fromArray(S.point(i)).applyMatrix4(M); P[i * 3] = (v.x - HO[0]) / EU; P[i * 3 + 1] = (v.y - HO[1]) / EU; P[i * 3 + 2] = (v.z - HO[2]) / EU; }
+  const o = {}; for (const z of zs) { const L = (o[z] = []); for (let t = 0; t < g.index.length; t += 3) { const a = [g.index[t], g.index[t + 1], g.index[t + 2]], d = a.map((i) => P[i * 3 + 2] - z); if ((d[0] > 0) === (d[1] > 0) && (d[1] > 0) === (d[2] > 0)) continue; const q = []; for (let e = 0; e < 3; e++) { const i = a[e], j = a[(e + 1) % 3], u = d[e], w = d[(e + 1) % 3]; if ((u > 0) !== (w > 0)) { const f = u / (u - w); q.push(P[i * 3] + (P[j * 3] - P[i * 3]) * f, P[i * 3 + 1] + (P[j * 3 + 1] - P[i * 3 + 1]) * f); } } if (Math.abs(q[1]) < 2 && q.length === 4) L.push([...q, S.jaw[g.first + a[0]]].map((x) => +x.toFixed(4))); } } return o;
+}, { st: JSON.parse(st), zs: zs.map(Number) }); fs.writeFileSync(out, JSON.stringify(r)); await b.close();

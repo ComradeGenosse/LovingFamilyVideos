@@ -39,7 +39,7 @@ export function poseBones(dog, s0) { // skeleton only; returns what the skin nee
   b.head.rotation.set(s.headPitch + 0.22, s.headYaw * 0.65, s.headRoll * 0.75, 'YXZ');
   { const w = s.tail, c = s.tailCurl || 0, y = s.tailYaw || 0; b.tail.rotation.set(-0.45 * (s.tailUp || 0), w * 0.42 + y, 0); b.tail2.rotation.set(-0.30 * (s.tailUp || 0) - 0.30 * c, w * 0.30 + 0.5 * y, 0); b.tail3.rotation.set(-0.45 * c, w * 0.26 + 0.5 * y, 0); b.tail4.rotation.set(-0.45 * c, w * 0.22 + 0.4 * y, 0); } // KOBA: tail wags from side to side, tailUp lifts it, tailCurl rolls it toward his back, tailYaw lays it to one side
   /* face */
-  const jaw = -JAW_OPEN * 1.42 * (1 - Math.min(1, s.jaw * 4)) - JAW_OPEN * Math.min(1, s.jaw * 4) + s.jaw * 0.40, lids = [0, 0, 0, 0]; b.jaw.rotation.x = jaw; // the rest angle brings the lips together
+  const jaw = -JAW_OPEN * 1.04 * (1 - Math.min(1, s.jaw * 4)) - JAW_OPEN * Math.min(1, s.jaw * 4) + s.jaw * 0.40, lids = [0, 0, 0, 0]; b.jaw.rotation.x = jaw; // the rest angle brings the lips together (KOBA: 1.04 instead of 1.42, so his jaw keeps its measured depth)
   for (const [k, sg] of [['L', 1], ['R', -1]]) {
     const E = dog.eyes[k], lid = clamp(s['lid' + k], -0.3, 1), sq = 0.10 + 0.90 * s.squint, i = sg > 0 ? 0 : 1;
     // lid 0 = relaxed, 1 = shut, below 0 = wide awake; the upper lid also rides on the eyeball as it looks up and down, squint pushes the lower lid up (smiling eyes)

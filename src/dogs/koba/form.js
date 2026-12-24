@@ -72,7 +72,7 @@ const LOFT = (() => {
 })();
 
 /* thickness of the coat, so skin + fur together land on the measured outline */
-export const coatDepth = (ax, y, z) => { const muz = sstep(0.05, 0.38, z), top = sstep(0.05, 0.45, y), back = sstep(-0.55, -1.0, z), low = sstep(-0.55, -0.95, y) * sstep(0.15, -0.25, z); const eye = Math.exp(-(((ax - 0.40) / 0.20) ** 2 + ((y + 0.01) / 0.17) ** 2 + ((z + 0.02) / 0.22) ** 2)); return mix(mix(mix(mix(0.052, 0.030, top), 0.012, muz), 0.070, Math.max(back * (1 - 0.6 * top), low * 0.5)), 0.016, eye); }; // KOBA: 0.070 and 0.5 instead of 0.115 and 0.7: a shorter coat over jaw and throat
+export const coatDepth = (ax, y, z) => { const muz = sstep(0.05, 0.38, z), top = sstep(0.05, 0.45, y), back = sstep(-0.55, -1.0, z), low = sstep(-0.55, -0.95, y) * sstep(0.15, -0.25, z); const eye = Math.exp(-(((ax - 0.40) / 0.20) ** 2 + ((y + 0.01) / 0.17) ** 2 + ((z + 0.02) / 0.22) ** 2)); const under = sstep(-0.70, -0.88, y) * sstep(0.34, 0.10, z) * sstep(-0.62, -0.30, z); return mix(mix(mix(mix(0.052, 0.030, top), 0.012, muz), 0.070, Math.max(back * (1 - 0.6 * top), low * 0.5)), 0.016, eye) * (1 - 0.55 * under); }; // KOBA: 0.070 and 0.5 instead of 0.115 and 0.7: a shorter coat over jaw and throat; under: along the underside of his jaw the hair is shorter still, so the bone runs straight from the chin to below the ear
 
 const g3 = (x, y, z, cx, cy, cz, rx, ry, rz) => { const a = (x - cx) / rx, b = (y - cy) / ry, c = (z - cz) / rz, q = a * a + b * b + c * c; return q > 7 ? 0 : Math.exp(-q); };
 // soft anatomy laid over the main form: positive = fuller, negative = hollow
