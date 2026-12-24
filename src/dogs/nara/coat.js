@@ -8,6 +8,7 @@ import { flow, tint, eyeTint } from '../../detail.js';
 import { photoTone } from '../../photo.js';
 import { earTone } from '../../ears.js';
 import { COAT } from './config.js';
+import { longHair, UNDER } from './long.js';
 import { clamp, mix, sstep, noise3 } from '../../sdf.js';
 
 const lin = (h) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
@@ -214,9 +215,10 @@ export function coat(x, y, z, n) {
   const root = head * (1 - ear) * bump((ax - 0.82) / 0.20, (hy - 0.02) / 0.26) * sstep(-0.34, -0.56, hz) * sstep(-1.05, -0.85, hz); // where the coat climbs onto the ear it lies flat, and light reaches down to the skin
   lift *= 1 - 0.36 * root; lit = Math.max(lit, 0.85 * root);
   const hd = head + neck * onCheek, nk = neck * (1 - onCheek); // the tan at the back of the cheek is cheek, wherever it grows
+  const reg0 = ear > 0.5 ? (x > 0 ? 1 : 2) : nk > 0.45 || (hd > 0.45 && len > 0.018) ? (x > 0 ? 1 : 2) : hd > 0.45 ? 0 : z > 0.13 ? 3 : z < -0.22 ? 5 : y < 0.27 ? 6 : 4, lh = bare ? null : longHair({ x, y, z, n, hx, hy, hz, ax, sg, n1, n2, w, T, Wc, W: clamp(W), region: reg0 }); if (lh) { const k = sstep(0.030, 0.070, lh[3]); len = mix(len, Math.min(len, UNDER), k); lift = mix(lift, Math.min(lift, 0.34), k); } /* NARA: long hair on top, a shorter undercoat below it */
   const long = sstep(0.012, 0.030, len), ruffy = clamp(nk + 0.5 * torso + tail), leg = clamp(front + paw + thigh + shin + foot);
   const region = ear > 0.5 ? 7 : nk > 0.45 || (hd > 0.45 && len > 0.018) ? (x > 0 ? 1 : 2) : hd > 0.45 ? 0 : z > 0.13 ? 3 : z < -0.22 ? 5 : y < 0.27 ? 6 : 4;
-  return { tan: T, white: Wc, W: clamp(W), len, dens: bare ? 0 : dens, lift, comb, skin, lit, thin, calm: Math.max(ear * (1 - 0.8 * woolly), mix(0.62, 0.36, top) * torso + nk * mix(0.34, 0.55, back) + 0.55 * thigh + 0.3 * front + 0.62 * hd * (1 - ear) * (1 - 0.6 * wispy), lidNear), soft: clamp(nk + 0.6 * torso),
+  return { long: lh, tan: T, white: Wc, W: clamp(W), len, dens: bare ? 0 : dens, lift, comb, skin, lit, thin, calm: Math.max(ear * (1 - 0.8 * woolly), mix(0.62, 0.36, top) * torso + nk * mix(0.34, 0.55, back) + 0.55 * thigh + 0.3 * front + 0.62 * hd * (1 - ear) * (1 - 0.6 * wispy), lidNear), soft: clamp(nk + 0.6 * torso),
     wet, clump: mix(0.22, mix(0.54, 0.52, clamp(W)), sstep(0.012, 0.027, len)) * (1 - 0.55 * ear) * (1 - 0.48 * clamp(torso + thigh) - nk * mix(0.18, 0.40, back) + 0.95 * hd * (1 - ear) * (1 - 0.40 * clamp(W))) + 0.25 * wispy, curl: (0.036 * ruffy + 0.018 * leg) * (1 - chin) + 0.10 * woolly, occ: mix(mix(0.18, 0.34, hd * (1 - ear)), 0.38, sstep(0.010, 0.026, len)) * (1 - 0.62 * ear) * (1 - 0.46 * clamp(W)) * (1 - 0.45 * root), fly: (0.012 - 0.004 * long + 0.05 * wispy) * (1 - 0.7 * ear) * (1 - 0.9 * chin), dark: (mix(0.030, 0.003, hd * (1 - ear)) + (0.03 + 0.07 * top) * torso) * (1 - W) + 0.55 * shade, band: clamp(0.56 * hd * (1 - ear) * (1 - lidNear) + 0.12 * ear + torso * mix(0.14, 0.70, sstep(0.365, 0.450, y + 0.010 * n1)) + 0.16 * thigh + 0.20 * nk + 0.14 * front), gloss: mix(0.48, 0.26, clamp(W)) * (1 - 0.55 * ear) * (1 - 0.35 * hd) * (1 - 0.75 * lidNear), reg: region, flex: mix(0.25, 1, long), wide: mix(1, 0.66, hd * (1 - ear) * sstep(0.020, 0.013, len)), mixw: mix(0.70, 1, hd * (1 - ear)) * mix(1, 0.40, sstep(0.0095, 0.0170, len)) }; // long hair meets the white in tufts, not hair by hair
 }
 

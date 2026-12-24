@@ -7,6 +7,7 @@ import { lidAngle, jawWeight, toEU, hp, EU, EYE, EYE_AXES, TMJ } from './head.js
 import { bodySdf } from './body.js';
 import { FUR } from './config.js';
 import { shadeGround } from './ambient.js';
+const LONG = 24, LONGWIDE = FUR.long || 0.00024; // numbers per point with long hair (LN in dress.js), half width of a long strand (m)
 
 // one engine and one memory for every dog in the picture, whichever copy of this file made her (scripts/dogs.mjs)
 const SHARED = (globalThis.furShared ??= { E: { ...new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob(WASM), (c) => c.charCodeAt(0))), {}).exports }, pool: { n: 0, nv: 0, deep: [], floors: [], floor: 0, curves: 0 } }), E = SHARED.E; if (typeof window !== 'undefined') { window.furE = E; window.furWrap = (w) => { for (const k of ['curves', 'deep_body', 'deep_more', 'deep_hair', 'floor_light', 'light_skin', 'draw', 'clear', 'finish', 'deform']) E[k] = w(k); }; } // furWrap: for timing
@@ -21,6 +22,7 @@ export class Surface {
   addSkin(parts) {
     const cat = (T, k, off) => { const o = new T(parts.reduce((s, p) => s + p[k].length, 0)); let n = 0, v = 0; for (const p of parts) { if (off) for (let i = 0; i < p[k].length; i++) o[n + i] = p[k][i] + v; else o.set(p[k], n); n += p[k].length; v += p.position.length / 3; } return o; };
     this.trunk = parts[0].index.length / 3; this.coatF = cat(Float32Array, 'F'); this.own = cat(Uint8Array, 'own'); this.wetV = cat(Float32Array, 'wet'); this.thinV = cat(Float32Array, 'thin'); const col = cat(Float32Array, 'color'); this.albedo = col;
+    if (parts.some((p) => p.gi)) { let v = 0, n = 0; const L = parts.reduce((s, p) => s + (p.gi ? p.gi.length : 0), 0), id = new Uint32Array(L), d = new Float32Array(L * LONG); for (const p of parts) { if (p.gi) { for (let i = 0; i < p.gi.length; i++) id[n + i] = p.gi[i] + v; d.set(p.G, n * LONG); n += p.gi.length; } v += p.position.length / 3; } this.longV = { id, d }; } // where long hair grows (Nara)
     return this.add({ name: 'skin', position: cat(Float32Array, 'position'), normal: cat(Float32Array, 'normal'), index: cat(Uint32Array, 'index', true), color: col.slice(), extra: { aAlb: [col, 3] }, si: cat(Uint8Array, 'si'), sw: cat(Float32Array, 'sw'), jaws: cat(Float32Array, 'jaw'), lids: cat(Float32Array, 'lid') });
   }
   // any other piece; bone: follows that bone only, jaw / lid: constant or function of the point (defaults follow the skin)
@@ -52,8 +54,20 @@ export class Surface {
   }
   growHair(density, extra) { // extra: hand-placed long hairs (whiskers, lashes)
     const g = this.pieces[0], a = E.mark(), F = put(this.coatF), own = put(this.own), cdf = E.alloc(g.tn * 4), tri = this.p.tri, tot = E.grow_area(this.p.rest, tri, g.tn, own, F, cdf), K = Math.round(tot * density), S = E.strand_size(), tmp = E.alloc(K * S), n = E.grow(this.p.rest, this.p.nrest, tri, g.tn, F, cdf, tot, K, 11, FUR.width, tmp), sorted = E.alloc(n * 4); E.arrange(tmp, n, this.p.rest, this.p.nrest, E.alloc(n * 4), sorted, E.alloc(n * 4)); const from = new Uint32Array(E.memory.buffer, tmp, n * S / 4).slice(), at = u32(sorted, n).slice(), w = S / 4; E.release(a);
-    const x = extra ? extra(this) : new Uint8Array(0); this.K = n + x.length / S; this.S = E.alloc(this.K * S); { const to = u32(this.S, n * w); for (let i = 0, o = 0; i < n; i++) for (let k = at[i] * w, e = k + w; k < e;) to[o++] = from[k++]; } if (x.length) u8(this.S + n * S, x.length).set(x); this.n1 = x.length / S; this.key = E.alloc(this.K * 4); this.softAt = E.alloc(this.K * E.soft_size()); this.order = E.alloc(this.K * 4); this.gid = E.alloc(this.K * 4); this.coatF = null; return n;
+    const y = this.longV ? this.growLong(density) : new Uint32Array(0), n2 = y.length / w;
+    const x = extra ? extra(this) : new Uint8Array(0); this.K = n + n2 + x.length / S; this.S = E.alloc(this.K * S); { const to = u32(this.S, n * w); for (let i = 0, o = 0; i < n; i++) for (let k = at[i] * w, e = k + w; k < e;) to[o++] = from[k++]; } if (n2) u32(this.S + n * S, y.length).set(y); if (x.length) u8(this.S + (n + n2) * S, x.length).set(x); this.n1 = x.length / S; this.key = E.alloc(this.K * 4); this.softAt = E.alloc(this.K * E.soft_size()); this.order = E.alloc(this.K * 4); this.gid = E.alloc(this.K * 4); this.coatF = null; return n;
   }
+  /* long, hanging hair (see "long hair" in native/fur.c): the guides, the points of the body it may not pass through, and the strands */
+  growLong(density) {
+    const g = this.pieces[0], { id, d } = this.longV, GJ = E.long_joints(), n = id.length, S = E.strand_size(), at = new Int32Array(this.nv).fill(-1), P = this.rest, I = u32(this.p.tri, g.tn * 3).slice(); id.forEach((v, i) => { at[v] = i; });
+    const cid = [], cell = new Set(); for (let i = 0; i < g.n; i++) { if (this.thinV[i] > 0.05 || this.wetV[i] > 0.05) continue; const q = `${Math.floor(P[i * 3] / 0.010)},${Math.floor(P[i * 3 + 1] / 0.010)},${Math.floor(P[i * 3 + 2] / 0.010)}`; if (!cell.has(q)) { cell.add(q); cid.push(i); } }
+    const pair = new Set(); for (let t = 0; t < I.length; t += 3) for (let k = 0; k < 3; k++) { const a = at[I[t + k]], b = at[I[t + ((k + 1) % 3)]]; if (a >= 0 && b >= 0) pair.add(Math.min(a, b) * n + Math.max(a, b)); } const link = new Uint32Array(pair.size * 2); { let o = 0; for (const q of pair) { link[o++] = Math.floor(q / n); link[o++] = q % n; } }
+    const cells = 260000, L = [n, put(id), put(d), E.alloc(n * GJ * 24), put(at), cid.length, put(Uint32Array.from(cid)), E.alloc(cid.length * 24), E.alloc((cells + 2) * 4), E.alloc(cid.length * 4), cells, pair.size, put(link), E.alloc(n * GJ * 24), E.alloc(n * 4)];
+    this.long = E.alloc(E.long_size()); u32(this.long, E.long_size() >> 2).fill(0); i32(this.long, L.length).set(L); this.gust = [0, 0, 0];
+    const a = E.mark(), own = put(this.own), cdf = E.alloc(g.tn * 4), tot = E.grow_long_area(this.p.rest, this.p.tri, g.tn, own, L[4], L[2], cdf), K = Math.round(tot * density), tmp = E.alloc(K * S), m = E.grow_long(this.p.rest, this.p.nrest, this.p.tri, g.tn, L[4], L[2], cdf, tot, K, 12, LONGWIDE, tmp), sorted = E.alloc(m * 4); E.arrange(tmp, m, this.p.rest, this.p.nrest, E.alloc(m * 4), sorted, E.alloc(m * 4));
+    const w = S / 4, from = u32(tmp, m * w), order = u32(sorted, m), out = new Uint32Array(m * w); for (let i = 0; i < m; i++) out.set(from.subarray(order[i] * w, order[i] * w + w), i * w); E.release(a); this.longInfo = { guides: n, body: cid.length, links: pair.size, strands: m }; return out;
+  }
+  fall(gust, floor) { f32(this.long, 20).set([...(gust || this.gust), floor], 15); E.drape(this.head, this.long); } // lays the long hair over the body as it stands now; the frame (scale, wind, swing) has to be set before
   point(i) { return f32(this.p.pos + i * 12, 3); } // where a point of skin is now
   // bones: three.js skeleton; face: {control: weight}; jaw: radians the lower jaw turns down from where it was sculpted; lids: 0 open … 1 shut
   pose(skeleton, face, jaw, lids, scale) {
@@ -123,7 +137,7 @@ export class FurPass { // lays the drawn hair over what three.js rendered: rgb =
     const ground = list.map(({ dog, o }, i) => this.lightDog(scene, cam, dog, o, i, list.filter((q) => q.dog !== dog && q.dog.root.position.distanceTo(dog.root.position) < 2.5).map((q) => q.dog.surface), list.length > 1)).filter(Boolean);
     if (ground.length === 1) shadeGround(ground[0].data, FLOOR, ground[0].x, ground[0].z, ground[0].size); else if (ground.length) joinGround(ground);
   }
-  lightDog(scene, cam, dog, { stride = 1, time = 0, lag = null, deepRes = 1536, softRes = 560, focusAt = null, focusR = 0.62, dome = null }, who, others, many) {
+  lightDog(scene, cam, dog, { stride = 1, time = 0, lag = null, deepRes = 1536, softRes = 560, focusAt = null, focusR = 0.62, dome = null, gust = null }, who, others, many) {
     const { W, H } = this, S = dog.surface;
     const sc = dog.root.scale.x, c = focusAt || new THREE.Vector3(0, 0.36, dog.middle || 0).applyMatrix4(dog.root.matrixWorld), R = (dog.reach || focusR) * sc, sky = new THREE.Color(0, 0, 0), gnd = new THREE.Color(0, 0, 0), a = new THREE.Vector3(), b = new THREE.Vector3(), lights = [], maps = [], soft = (d, r) => maps.push({ d, soft: r }) - 1;
     scene.traverseVisible((l) => {
@@ -136,12 +150,12 @@ export class FurPass { // lays the drawn hair over what three.js rendered: rgb =
     });
     if (dome) for (const { d, c: q } of dome) { const e = new THREE.Vector3(...d); lights.push([0, 0, 0, 0, ...d, ...q, 0, 0, 0, 0, soft(e, 0.022 * sc), 0.30]); }
     // reserve first: growing the memory would detach every view of it
-    maps.forEach((m, i) => { const res = m.soft ? softRes : deepRes, o = pool.deep[who * MAPS + i]; if (!o || o.res < res) pool.deep[who * MAPS + i] = { res, at: E.alloc(E.deep_bytes(res)) }; m.res = res; }); const every = stride * (S.K > 7e5 ? 3 : 1), need = Math.ceil(S.K / every) * 84 + S.n1 * 64; if (need > pool.curves) { pool.curves = need; pool.cv = E.alloc(need); } if (!pool.floors[who]) pool.floors[who] = E.alloc(FLOOR * FLOOR * 4); if (!pool.floorT) { pool.floorT = E.alloc(FLOOR * FLOOR * 8); pool.floor2 = E.alloc(FLOOR * FLOOR * 8); } const floor = pool.floors[who]; let ground = null;
+    maps.forEach((m, i) => { const res = m.soft ? softRes : deepRes, o = pool.deep[who * MAPS + i]; if (!o || o.res < res) pool.deep[who * MAPS + i] = { res, at: E.alloc(E.deep_bytes(res)) }; m.res = res; }); const every = stride * (S.K > 7e5 ? 3 : 1), need = Math.ceil(S.K / every) * (S.long ? 100 : 84) + S.n1 * 64; if (need > pool.curves) { pool.curves = need; pool.cv = E.alloc(need); } if (!pool.floors[who]) pool.floors[who] = E.alloc(FLOOR * FLOOR * 4); if (!pool.floorT) { pool.floorT = E.alloc(FLOOR * FLOOR * 8); pool.floor2 = E.alloc(FLOOR * FLOOR * 8); } const floor = pool.floors[who]; let ground = null;
     const f = f32(E.frame(), E.frame_size() >> 2), fi = i32(E.frame(), E.frame_size() >> 2), vp = new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), cp = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld);
     f.set(vp.elements, 0); f.set([cp.x, cp.y, cp.z, cam.projectionMatrix.elements[5] * H * 0.5], 16); fi[20] = W; fi[21] = H; f[22] = cam.near; f[23] = sc; f32(E.lights(), 48 * 16).set(lights.slice(0, 48).flat());
     f.set([sky.r, sky.g, sky.b, 0, gnd.r, gnd.g, gnd.b, 0, 0, 1, 0, 0, 0, 0, 0, 0], 24); fi[40] = Math.min(48, lights.length); fi[41] = stride; f[42] = Math.sqrt(stride); f[43] = time; f.fill(0, 44, 428); if (lag) f.set(lag, 44); f.set(furLook.wind, 428); f[431] = furLook.gloss; f[432] = furLook.through; f[433] = 17 / sc; f[434] = 0.0012 * sc; f[435] = 0.0009 * sc;
     const fs = 2.1 * sc, g0 = dog.root.position; fi[436] = 0; fi[437] = FLOOR; f.set([g0.x - fs / 2, g0.z - fs / 2 - 0.05 * sc, fs, g0.y], 438); f.set(furLook.pass, 442);
-    const nc = E.curves(S.S, S.K, S.p.pos, S.p.nor, every, pool.cv); maps.forEach((m, i) => this.deep(i, m, c, R, S, nc, who, others)); if (dome) { E.floor_light(floor, pool.floor2, pool.floorT); fi[436] = floor; ground = { data: f32(pool.floor2, FLOOR * FLOOR * 2), x: f[438], z: f[439], size: fs }; if (many) ground.data = ground.data.slice(); }
+    if (S.long) S.fall(gust, g0.y); const nc = S.long ? E.curves_long(S.S, S.K, S.p.pos, S.p.nor, every, pool.cv, S.long) : E.curves(S.S, S.K, S.p.pos, S.p.nor, every, pool.cv); maps.forEach((m, i) => this.deep(i, m, c, R, S, nc, who, others)); if (dome) { E.floor_light(floor, pool.floor2, pool.floorT); fi[436] = floor; ground = { data: f32(pool.floor2, FLOOR * FLOOR * 2), x: f[438], z: f[439], size: fs }; if (many) ground.data = ground.data.slice(); }
     const g = S.gl, at = S.pieces[0].mesh.geometry.attributes.color; E.light_skin(g.n, g.alb, g.thin, S.p.pos, S.p.nor, g.out); at.array.set(f32(g.out, g.n * 3)); at.needsUpdate = true;
     this.sets.push({ dog, S, far: c.distanceTo(cp), state: many && [[E.frame(), E.frame_size() >> 2], [E.lights(), MAPS * 16], ...maps.map((_, i) => [E.deep(i), 24])].map(([p, n]) => [p, u32(p, n).slice()]) }); return ground;
   }
@@ -154,7 +168,7 @@ export class FurPass { // lays the drawn hair over what three.js rendered: rgb =
     const { W, H, r } = this; this.mz.uniforms.near.value = cam.near; this.mz.uniforms.far.value = cam.far; this.pass(this.mz, this.zt);
     if (this.on) {
       if (this.edges) this.sets.forEach(({ dog }, i) => this.outlines(cam, dog, !i)); const m = pool; r.readRenderTargetPixels(this.zt, 0, 0, W, H, this.zb); { const z = f32(m.sz, W * H), b = this.zb; for (let i = 0, j = 0; i < z.length; i++, j += 4) z[i] = b[j]; } E.clear(m.fb, W * H * 4); E.clear(m.fz, W * H);
-      this.count = 0; for (const { S, state } of [...this.sets].sort((a, b) => a.far - b.far)) { if (state) for (const [p, d] of state) u32(p, d.length).set(d); this.count += E.draw(S.S, S.K, S.p.pos, S.p.nor, S.key, S.order, m.fb, m.fz, m.f0, m.sz, S.softAt, S.gid); } /* the nearest dog first */ E.finish(m.fb, m.fz, W * H);
+      this.count = 0; for (const { S, state } of [...this.sets].sort((a, b) => a.far - b.far)) { if (state) for (const [p, d] of state) u32(p, d.length).set(d); this.count += S.long ? E.draw_long(S.S, S.K, S.p.pos, S.p.nor, S.key, S.order, m.fb, m.fz, m.f0, m.sz, S.softAt, S.gid, S.long) : E.draw(S.S, S.K, S.p.pos, S.p.nor, S.key, S.order, m.fb, m.fz, m.f0, m.sz, S.softAt, S.gid); } /* the nearest dog first */ E.finish(m.fb, m.fz, W * H);
       const up = (t, d, fm) => { if (t.image.width !== W || t.image.height !== H) { t.dispose(); t.image = { data: d, width: W, height: H }; } else t.image.data = d; t.format = fm; t.needsUpdate = true; }; up(this.tH, f32(m.fb, W * H * 4), THREE.RGBAFormat); up(this.tZ, f32(m.fz, W * H), THREE.RedFormat);
     }
     this.mc.uniforms.on.value = this.on ? 1 : 0; this.pass(this.mc, this.out); return this.out;
@@ -163,6 +177,6 @@ export class FurPass { // lays the drawn hair over what three.js rendered: rgb =
     const m = pool, t = Math.abs(d.y) > 0.95 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0), D = E.deep(i), q = f32(D, 24), qi = i32(D, 24); let ax, mm, X, Y, Z, Wr;
     if (soft || l.isDirectionalLight) { ax = d.clone().negate(); const u = t.clone().cross(ax).normalize(), v = ax.clone().cross(u), k = res / (2 * R); X = [u.x * k, u.y * k, u.z * k, -u.dot(c) * k + res / 2]; Y = [v.x * k, v.y * k, v.z * k, -v.dot(c) * k + res / 2]; Wr = [0, 0, 0, 1]; Z = [ax.x, ax.y, ax.z, -ax.dot(c) + 4 * R]; mm = 1 / k; }
     else { ax = c.clone().sub(p); const dist = ax.length(); ax.normalize(); const u = t.clone().cross(ax).normalize(), v = ax.clone().cross(u), k = (res / 2) / Math.tan(Math.asin(Math.min(0.95, R / dist))), row = (e) => { const w = e.clone().multiplyScalar(k).addScaledVector(ax, res / 2); return [w.x, w.y, w.z, -w.dot(p)]; }; X = row(u); Y = row(v); Wr = Z = [ax.x, ax.y, ax.z, -ax.dot(p)]; mm = dist / k; }
-    q.set([...X, ...Y, ...Wr, ...Z], 0); qi[16] = res; const n = res * res, b = m.deep[who * MAPS + i].at; qi[17] = b; qi[18] = b + n * 4; qi[19] = b + n * 8; q[20] = mm; q[21] = soft; E.deep_body(i, S.p.pos, soft ? S.pieces[0].n : S.nv, S.p.tri, soft ? S.trunk : S.pieces[0].tn, m.tmp); for (const o of others) E.deep_more(i, o.p.pos, soft ? o.pieces[0].n : o.nv, o.p.tri, soft ? o.trunk : o.pieces[0].tn, m.tmp); E.deep_hair(i, m.cv, nc, soft ? 4 : 1);
+    q.set([...X, ...Y, ...Wr, ...Z], 0); qi[16] = res; const n = res * res, b = m.deep[who * MAPS + i].at; qi[17] = b; qi[18] = b + n * 4; qi[19] = b + n * 8; q[20] = mm; q[21] = soft; E.deep_body(i, S.p.pos, soft ? S.pieces[0].n : S.nv, S.p.tri, soft ? S.trunk : S.pieces[0].tn, m.tmp); for (const o of others) E.deep_more(i, o.p.pos, soft ? o.pieces[0].n : o.nv, o.p.tri, soft ? o.trunk : o.pieces[0].tn, m.tmp); (S.long ? E.deep_hair_long : E.deep_hair)(i, m.cv, nc, soft ? 4 : 1);
   }
 }
