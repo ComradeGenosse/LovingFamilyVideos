@@ -14,7 +14,7 @@ export function longHair(c) { // c: what coat() knows about this place. Returns 
   /* back and flanks: parted along the spine, falling down the sides like a skirt */
   { const q = S('torso'), top = sstep(0.35, 0.92, up), front = sstep(0.10, 0.19, z) * sstep(-0.25, 0.35, n[2] + 0.25), under = sstep(-0.45, -0.85, up), rump = sstep(-0.24, -0.36, z);
     const part = clamp(x / 0.030, -1, 1), dir = [mix(0.10 * x, 0.62 * part, top), mix(-1, -0.42, top), mix(mix(-0.46, -1.0, top), -0.05, front)];
-    const len = mix(mix(mix(0.118, 0.080, top), 0.090, under), 0.135, front) * mix(1, 1.10, rump * (1 - top));
+    const len = mix(mix(mix(0.142, 0.118, top), 0.100, under), 0.140, front) * mix(1, 1.08, rump * (1 - top)) * mix(1, 0.86, sstep(0.30, 0.20, y) * (1 - front));
     grow(q, len, dir, { lift: mix(mix(0.30, 0.20, top), 0.40, front), fall: mix(mix(0.42, 0.34, top), 0.55, front), over: mix(0.17, 0.13, top), flex: 0.9, dens: mix(0.80, 1.0, top), clump: mix(0.80, 0.70, top), wave: WAVES * mix(mix(0.050, 0.110, top), 0.060, front), wl: mix(mix(0.095, 0.052, top), 0.085, front), pale: mix(0.20, 0.10, top) + 0.18 * sstep(0.30, 0.18, y), dark: mix(0.10, 0.26, top), high: mix(0.020, 0.016, top), size: front > 0.5 ? 3 : 0 }); }
   grow(S('tail'), 0.110, [x * 2, -0.45, -1], { lift: 0.35, fall: 0.40, over: 0.16, flex: 1, dens: 1.1, clump: 0.75, wave: 0.07 * WAVES, wl: 0.07, pale: 0.25, dark: 0.12, high: 0.022 });
   /* neck: the ruff; at the throat and chest it is the bib */
@@ -30,8 +30,8 @@ export function longHair(c) { // c: what coat() knows about this place. Returns 
   /* ears: wisps from the lower outer edge, from the foot of the ear and from the front edge fall past the cheek like sideburns */
   if (w.earL || w.earR) {
     const [s, v, h, rim] = H.earCoords(ax, hy, hz), edge = sstep(-0.075, -0.012, rim), outer = sstep(0.0, 0.10, s), fr = sstep(-0.04, -0.14, s), low = sstep(0.62, 0.30, v + 0.05 * n1), foot = sstep(0.26, 0.04, v), q = S('earL', 'earR'), inner = sstep(-0.002, 0.010, h);
-    const k = clamp(Math.max(edge * outer * low, 0.95 * foot, 0.75 * edge * fr * sstep(0.48, 0.20, v), 0.5 * inner * sstep(0.34, 0.12, v)));
-    grow(q * sstep(0.05, 0.35, k), mix(0.045, 0.150, k) * mix(0.75, 1, Math.max(foot, sstep(0.60, 0.25, v))), [sg * 0.42, -1, 0.05], { lift: mix(0.45, 0.30, foot), fall: 0.42, over: 0.14, flex: 1.2, dens: 1.5, clump: 0.86, wave: 0.060 * WAVES, wl: 0.085, pale: mix(0.35, 0.60, inner), dark: 0.12, high: 0.020, size: 1 });
+    const rear = sstep(-0.10, 0.06, s), k = clamp(Math.max(edge * outer * low, 0.95 * foot * rear, 0.30 * edge * fr * sstep(0.30, 0.10, v), 0.5 * inner * sstep(0.34, 0.12, v) * sstep(-0.16, 0.0, s)));
+    grow(q * sstep(0.05, 0.35, k), mix(0.045, 0.150, k) * mix(0.75, 1, Math.max(foot * rear, sstep(0.60, 0.25, v))), [sg * 0.42, -1, 0.05], { lift: mix(0.45, 0.30, foot), fall: 0.42, over: 0.14, flex: 1.2, dens: 1.5, clump: 0.86, wave: 0.060 * WAVES, wl: 0.085, pale: mix(0.35, 0.60, inner), dark: 0.12, high: 0.020, size: 1 });
   }
   if (q0 < 0.05 || o.len < 0.016) return null; for (const k in o) if (k !== 'len') o[k] /= q0; { const l = Math.hypot(...comb) || 1; for (let i = 0; i < 3; i++) comb[i] /= l; }
   const T = c.T, W = c.Wc; return [...comb, o.len, o.lift, o.fall, o.over, o.flex, c.region, o.dens, o.clump, size, o.wave, o.wl, c.W, ...T, ...W, o.pale, o.dark, o.high];
