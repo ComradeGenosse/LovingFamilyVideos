@@ -69,5 +69,5 @@ while (todo().length) {
 // put the pieces and the sound together
 const list = path.join(dir, 'list.txt'), out = path.join(root, 'out', name + '.mp4'), part = path.join(root, 'out', name + '.part.mp4');
 fs.writeFileSync(list, pieces.map((q) => `file '${base(q)}.mp4'`).join('\n'));
-execFileSync(ffmpeg, ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-ss', String(from / FPS), '-i', path.join(root, 'audio', sound), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-t', String((to - from + 1) / FPS), '-movflags', '+faststart', part], { stdio: 'inherit', windowsHide: true });
+execFileSync(ffmpeg, ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', 'list.txt', '-ss', String(from / FPS), '-i', path.join(root, 'audio', sound), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-t', String((to - from + 1) / FPS), '-movflags', '+faststart', part], { cwd: dir, stdio: 'inherit', windowsHide: true }); // from inside that folder: on Windows FFmpeg does not find the pieces next to a list given with its whole path
 await rename(part, out); console.log(`Done${made ? ` in ${clock((Date.now() - t0) / 1000)}` : ''}: ${out}`);

@@ -81,7 +81,7 @@ export function renderAt(t) {
   furPass.prepare(scene, cam, cast.map((d) => d.dog), { time: t, each });
   renderer.setRenderTarget(post.target); renderer.clear(); renderer.render(scene, cam); furPass.render(cam);
   const c1 = TL.camera(Math.min(CUTS[i + 1] - 1e-4, t + LATER), i), k1 = cam.clone(); k1.position.set(...c1.pos); k1.fov = c1.fov; k1.lookAt(...c1.at); k1.updateProjectionMatrix(); k1.updateMatrixWorld(true); const VP1 = new THREE.Matrix4().multiplyMatrices(k1.projectionMatrix, k1.matrixWorldInverse);
-  post.render({ motion: shift ? (img) => motion.render(cam, VP1, furPass, img, SCALE) : null, fur: furPass, focus: c.focus, blur: c.blur, foreground: SHOTS[i] === 'call' /* over her shoulder */, near: cam.near, far: cam.far, exposure: look.exp, bloom: look.bloom || 0.24, wb: look.wb, fade: TL.fade(t), seed: (Math.round(t * FPS) * 17.13) % 97 });
+  post.render({ motion: shift ? (img) => motion.render(cam, VP1, furPass, img, SCALE) : null, fur: furPass, focus: c.focus, blur: c.blur, foreground: SHOTS[i] === 'call', smooth: true /* over her shoulder */, near: cam.near, far: cam.far, exposure: look.exp, bloom: look.bloom || 0.24, wb: look.wb, fade: TL.fade(t), seed: (Math.round(t * FPS) * 17.13) % 97 });
   current = t;
 }
 window.renderFrame = (f, q = 0.96) => { renderAt(f / FPS); return renderer.domElement.toDataURL('image/jpeg', q); };
