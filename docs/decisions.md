@@ -126,9 +126,19 @@ With it came fifteen photos and a four-second video from above. `npm run check` 
 
 They were enough. The dishwasher, the cabinet doors and the floorboards give the scale; both dogs stand on the same floor.
 
-*Result:* one unit is 25.3 inches for both dogs. Koba stands about 14 inches at the shoulder, Prana about 12½, and the difference is all leg. His legs, chest, belly, back, paws and tail were rebuilt (`docs/koba.md`, `measure/koba/kitchen/`). Prana was not touched: "as approved" afterwards. **Shown; not approved yet.** Not animated.
+*Result:* one unit is 25.3 inches for both dogs. Koba stands about 14 inches at the shoulder, Prana about 12½, and the difference is all leg. His legs, chest, belly, back, paws and tail were rebuilt (`docs/koba.md`, `measure/koba/kitchen/`). Prana was not touched: "as approved" afterwards. **Approved** the same morning (tag `koba-approved`): "that looks great go aehad nad render the scene please!"
 
 **Lessons.** Ask for one picture with both dogs on the same floor and something of known size in it; that settles more than ten portraits. Look into the hidden data of every photo and video before it goes into a public repository: this video carried the coordinates of the home. A comb of long white hair goes blotchy when it is too dense, not when it is too thin.
+
+### 12. The scene with both dogs (24 December)
+
+*Owner,* to the third round of stills and the question whether Koba looks right and should be animated for the suggested scene: "that looks great go aehad nad render the scene please!"
+
+The suggestion he said yes to: 30 to 45 seconds on the same driveway. Prana trots out and waits, and Koba peeks around the garage door. He comes out wagging, and they end side by side with a head tilt.
+
+*Result:* "Koba Comes Out", 37.5 seconds, eight shots (`docs/koba-comes-out.md`). The fur engine draws any number of dogs into one picture. The first film comes out unchanged: "as approved", no difference. SCENE_STATE
+
+**Lessons.** Write the acting as directions in beats, one list per dog, and let a small program turn them into poses; then two dogs can answer each other to the tenth of a second. Draw the whole scene small and thinly furred before judging a single picture: most corrections were about framing and timing, not about the dogs. Three renders side by side do not fit into 8 GB of memory; two do.
 
 ## Choices worth knowing
 

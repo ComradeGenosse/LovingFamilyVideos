@@ -1,10 +1,10 @@
 # Koba
 
-The owner's second corgi, he/him. Not animated, not in any scene.
+The owner's second corgi, he/him. **Approved on 24 December 2026** (tag `koba-approved`): "that looks great go aehad nad render the scene please!" Keep him as he is. He plays in "Koba Comes Out" (`docs/koba-comes-out.md`).
 
 - **Round 1** (23 December, tag `koba-1`): shown, **head rejected**. The owner: "look at kobs head, his face/snout is all pulled out and elongated can you fix it and make it more real loking", "like u made him look like he has a tiny jaw lol".
 - **Round 2** (24 December, branch `koba-v2`, tag `koba-2`): new head, eyes, ears, mouth and coat. Shown.
-- **Round 3** (24 December, tag `koba-3`): his real size, build, legs and tail, after the owner sent two kitchen photos and a video of both dogs. **Shown, waiting for the owner's yes.**
+- **Round 3** (24 December, tag `koba-3`): his real size, build, legs and tail, after the owner sent two kitchen photos and a video of both dogs. **Approved.**
 
 ## Round 3: size and build
 
@@ -73,8 +73,8 @@ Run `node measure/koba/mesh.mjs` first; the Python tools read what it writes to 
 
 ## Not known, not tested
 
-- **Walking and wagging were never drawn as movement.** For the walk, from the kitchen pictures: the head goes far forward (`neckPitch` about 0.8, `headPitch` about -0.9), and a front paw reaching out needs about -0.35 of paw pitch, or the leg kinks at the wrist.
-- `src/follow.js` (fur and ears lagging behind a movement) still looks for its points where Prana's body has them.
+- **Sniffing along the ground was never drawn.** In the kitchen video his head goes far forward when he walks (`neckPitch` about 0.8, `headPitch` about -0.9). In the scene he trots with his head up.
 - No photo shows a collar, so he has none. `COLLAR_ON` in his `config.js` turns one on; the tag would still say PRANA.
+- Drawn as movement, in the scene: trotting, small steps, wagging, peeking round a corner, sniffing, a lick, a play bow, a boof, head tilts, looking round.
 - Drawn as stills: standing, tail down and up, mouth shut to wide open, smiling, eyes shut, ears and head turned, neck stretched, low and high.
 - Three of the first photos show people. One is not in the repository; from `selfie` and `lookup` only the dog was kept, the rest is painted over. The kitchen video stays out: it carries the place where it was filmed, and a person is in it.

@@ -6,13 +6,17 @@ This guide is for whoever continues the project: Codex, Claude, any other AI, or
 
 "Prana Steps Out" is a finished 15-second 3D film. The owner's real corgi, Prana (she/her), peeks under the opening garage door of the owner's real house, trots down the driveway, tilts her head and smiles into the camera.
 
+A second scene, **"Koba Comes Out"** (37.5 s), has both of the owner's corgis in it: Prana and Koba (he/him).
+
 All of it is code: three.js, shapes made from formulas, a fur engine written for this film, music worked out sample by sample. There is no generative video model, and there are no downloaded models, textures or samples.
 
 | | |
 |---|---|
 | Finished film | 15.0 s, 1920 × 1080, 30 frames per second, H.264 with sound; approved on 23 December 2026 ("yay we love it!") |
 | Approved state | `film-1`, commit `64c18bf5`; pictures of it in `docs/approved/` |
-| Next | **a longer scene with more dogs.** Koba, the second dog: the owner rejected the head of round 1; round 2 brought a new head, round 3 his measured size and build (branch `koba-v2`, tag `koba-3`). It is **shown and waits for the yes** (`docs/koba.md`). Do not animate him before it. Of the scene itself nothing has been built. Read `docs/next-film.md` |
+| Koba, the second dog | approved on 24 December 2026 after three rounds ("that looks great go aehad nad render the scene please!"), tag `koba-approved`; `docs/koba.md`. **Keep him as he is, like Prana** |
+| The scene with both dogs | "Koba Comes Out", branch `two-dogs`; `docs/koba-comes-out.md` has the story, the files and how to change it. SCENE_STATE |
+| Next | whatever the owner says about the scene; for more dogs, read `docs/next-film.md` |
 
 ## The owner's rules
 
@@ -41,9 +45,14 @@ npm run check                                       is it still the approved fil
 npm run dogs                                        builds the other dogs (src/dogs/); koba.html then shows Koba with a double-click
 npm run koba                                        builds Koba and draws his stills: frames/k_*.jpg
 npm run render                                      the whole film: out/Prana_Steps_Out_1080p.mp4
+
+npm run scene                                       the scene with both dogs: build it after any change in src/
+node scripts/scene.mjs beats 28.7,60 0.5            moments of it as pictures: frames/s_0404.jpg …
+npm run scene:music                                 its score and sounds, after a change of timing
+npm run scene:render                                the whole scene: out/Koba_Comes_Out_1080p.mp4
 ```
 
-Run every command from the project folder. `index.html` plays the film live in Chrome, and `lookdev.html` shows Prana alone, to turn and look at closely. Both open with a double-click once `dist/` exists.
+Run every command from the project folder. `index.html` plays the film live in Chrome, `scene.html` the scene with both dogs. `lookdev.html` shows Prana alone and `koba.html` Koba, to turn and look at closely. All open with a double-click once `dist/` exists.
 
 In a copy from a git repository, `dist/` is missing because it is generated: run `npm install`, then `npm run build`.
 
@@ -58,6 +67,7 @@ In a copy from a git repository, `dist/` is missing because it is generated: run
 | `src/fur.js`, `native/fur.c` | the fur engine; `furwasm.js` is the compiled form |
 | `src/face.js`, `pose.js` | 35 facial controls; how an acting state becomes joints and muscles |
 | `src/dog.js` | puts one complete dog together |
+| `src/scene/` | the scene with both dogs: story, acting, walking, camera and light (`docs/koba-comes-out.md`) |
 | `src/dogs/koba/` | what is different about Koba. Files that are not there are taken from Prana; `scripts/dogs.mjs` explains how |
 | `src/house.js`, `main.js`, `post.js`, `motion.js` | the set, the light of each shot, lens and colour, motion blur |
 | `scripts/` | build, preview, check, render, music, comparison sheets |
@@ -68,7 +78,7 @@ In a copy from a git repository, `dist/` is missing because it is generated: run
 
 `README.md` has a longer table, "I want to change…".
 
-**Generated, never edit by hand:** `dist/`, `src/furwasm.js`, `src/markings.js`, `src/detail.js`, `src/photo.js`, `src/ears.js`, `audio/soundtrack.wav`, `audio/events.json`.
+**Generated, never edit by hand:** `audio/scene.wav`, `audio/scene_events.json`, `dist/`, `src/furwasm.js`, `src/markings.js`, `src/detail.js`, `src/photo.js`, `src/ears.js`, `audio/soundtrack.wav`, `audio/events.json`.
 
 ## How one frame is made
 
@@ -101,6 +111,7 @@ In a copy from a git repository, `dist/` is missing because it is generated: run
 - **Judge by measuring, not by eye.** The first version was modelled by eye and rejected as "cursed". It became Prana once each feature was measured in photos with a solved camera.
 - **Do not take colours from one photo.** Each photo has its own light. Compare the tan with the white fur beside it, and use several photos.
 - **Browser flags matter.** `scripts/browser.mjs` uses `--use-angle=swiftshader-webgl`. Plain `swiftshader` takes about twice as long.
+- **Work out the fur swing before posing a dog.** `followThrough()` moves the bones; done after the pose, eyes and collar float beside the dog.
 - **Memory.** One render needs about 3 GB. `scripts/render.mjs` picks how many run side by side from the free memory.
 - **A stopped render is not lost.** Run the same command again and it carries on. Finished pieces are in `out/pieces-…`; any change to the film starts a new set.
 - **White hair can glitter.** The share of light bounced between hairs is limited to 0.92 in `native/fur.c`; higher values give coloured specks.
@@ -113,4 +124,5 @@ In a copy from a git repository, `dist/` is missing because it is generated: run
 - `docs/inputs.md`: every photo and what it was used for, other sources, versions of the tools
 - `docs/outputs.md`: every file that came out and how to make it again
 - `docs/decisions.md`: what the owner asked for in each round, what was approved, what is still not perfect
+- `docs/koba.md`: how Koba was made; `docs/koba-comes-out.md`: the scene with both dogs
 - `docs/next-film.md`: more dogs and a longer scene: what to ask for, what to change in the code, how long it will take

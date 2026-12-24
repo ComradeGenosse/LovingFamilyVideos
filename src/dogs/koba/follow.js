@@ -5,9 +5,9 @@ import * as THREE from 'three';
 import { poseBones } from './pose.js';
 import { HO, EU } from './head.js';
 // parts of the coat (numbered as in coat.js): the bone they ride on, a point on it, how fast and how loosely they swing
-const PARTS = [ // KOBA: the same places on his longer legs and higher chest
-  ['head', [0, HO[1], HO[2] + 0.01], 34, 0.42, 0.35], ['neck', [0.10, 0.575, 0.24], 17, 0.24, 0.8], ['neck', [-0.10, 0.575, 0.24], 16.2, 0.24, 0.8], ['chest', [0, 0.42, 0.26], 15, 0.22, 0.8],
-  ['spine', [0, 0.52, -0.08], 22, 0.32, 0.6], ['hips', [0, 0.42, -0.36], 16, 0.24, 0.9], ['tail3', [0, 0.40, -0.62], 14, 0.24, 1.1], ['earTipL', [HO[0] + 0.12, HO[1] + 0.16, HO[2] - 0.12], 30, 0.35, 0.4],
+const PARTS = [ // KOBA: the same places on his longer legs and higher chest. His coat is short and lies flat, so it swings only a little: more would press it into the skin, which shows as grey specks
+  ['head', [0, HO[1], HO[2] + 0.01], 34, 0.42, 0.35], ['neck', [0.10, 0.575, 0.24], 17, 0.24, 0.2], ['neck', [-0.10, 0.575, 0.24], 16.2, 0.24, 0.2], ['chest', [0, 0.42, 0.26], 15, 0.22, 0.2],
+  ['spine', [0, 0.52, -0.08], 22, 0.32, 0.2], ['hips', [0, 0.42, -0.36], 16, 0.24, 0.35], ['tail3', [0, 0.40, -0.62], 14, 0.24, 1.1], ['earTipL', [HO[0] + 0.12, HO[1] + 0.16, HO[2] - 0.12], 30, 0.35, 0.4],
 ];
 export function followThrough(dog, pose, seconds, hz = 120) {
   const n = Math.ceil(seconds * hz) + 2, h = 1 / hz, P = PARTS.map(() => new Float32Array((n + 2) * 3)), v = new THREE.Vector3(), keep = dog.root.position.clone();

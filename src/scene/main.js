@@ -42,9 +42,9 @@ const LOOK = {
   wait: { key: 17.5, aim: 'prana', from: [2.2, 1.9, 1.5], hemi: 0.72, exp: 1.14, wb: [0.96, 1.02, 1.17] },
   peek: { key: 11, aim: [1.2, 0.42, -0.30], from: [-2.2, 1.35, 1.5], hemi: 0.52, exp: 1.0, wb: [0.95, 1.02, 1.18], wide: 0.46 },
   call: { key: 19, aim: [0.30, 0.35, 1.3], from: [-2.0, 2.1, 1.0], hemi: 0.62, exp: 1.08, wb: [0.955, 1.02, 1.17], wide: 0.62 },
-  koba: { key: 17, aim: 'koba', from: [2.4, 1.85, 1.5], to: [0.9, 1.85, 1.9], hemi: 0.55, exp: 0.98, wb: [0.95, 1.02, 1.18] },
-  meet: { key: 21, aim: [0, 0.32, 1.92], from: [2.1, 2.0, 0.6], hemi: 0.62, exp: 1.08, wb: [0.965, 1.02, 1.16], wide: 0.56 },
-  pair: { key: 15, aim: [0.02, 0.36, 2.66], from: [2.5, 1.9, 1.1], hemi: 0.60, exp: 1.10, wb: [0.96, 1.02, 1.17], wide: 0.50 },
+  koba: { key: 17, aim: 'koba', from: [2.4, 1.85, 1.5], to: [-1.1, 1.85, 1.9], hemi: 0.55, exp: 0.98, wb: [0.95, 1.02, 1.18] },
+  meet: { key: 14.5, aim: [0, 0.32, 1.92], from: [1.2, 2.3, 1.5], hemi: 0.47, exp: 1.08, wb: [0.965, 1.02, 1.16], wide: 0.56 },
+  pair: { key: 15, aim: [0.02, 0.36, 2.66], from: [0.8, 2.0, 2.2], hemi: 0.60, exp: 1.10, wb: [0.96, 1.02, 1.17], wide: 0.50 },
 };
 const post = makePost(renderer, W, H), env = makeEnv(renderer, 'night'); for (const c of cast) c.dog.setEnv(env, 1);
 L.key.userData.soft = 0.85; L.key.userData.n = 6; L.garage.userData.soft = 0.32; L.garage.userData.n = 3; for (const k of ['room', 'sconceA', 'sconceB', 'porch']) Object.assign(L[k].userData, { soft: 0.05, n: 1 });

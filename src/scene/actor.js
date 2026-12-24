@@ -31,12 +31,12 @@ export function actor(dog, takes) {
     s.bob = g('bob') - 0.006 * w + 0.011 * J * w * Math.cos(2 * T * (P + 0.10)) + 0.0015 * breath * (1 - w) - 0.05 * bow - 0.018 * q.boofs.reduce((m, c) => m + pulse(t, c + 0.10, 0.12), 0);
     s.hipSway = 0.95 * w * Math.sin(T * (P + 0.02)) + dog.wiggle * wagA * Math.sin(wagP - 0.5) + g('sway'); s.roll = 0.030 * w * Math.sin(T * (P + 0.10)); s.pitch = 0.018 * w * Math.sin(2 * T * (P + 0.2)) + 0.30 * bow + g('lean');
     s.spineBend = 0.55 * w * Math.sin(T * (P + 0.25)) + 0.9 * dog.wiggle * wagA * Math.sin(wagP + 0.6);
-    const lick = at(q.licks, t, 0.17), boof = at(q.boofs, t, 0.085), draw = at(q.boofs, t, 0.09, 0.10), sniff = at(q.sniffs, t, 0.07), nod = g('nod');
+    const lick = at(q.licks, t, 0.19), boof = at(q.boofs, t, 0.085), draw = at(q.boofs, t, 0.09, 0.10), sniff = at(q.sniffs, t, 0.07), nod = g('nod');
     s.neckPitch = 0.26 + g('neck') + dog.carry[0] * w - 0.30 * bow; s.headPitch = -0.22 + nod - g('neck') * 0.96 + dog.carry[1] * w - 0.10 * bow + 0.03 * w * Math.sin(2 * T * (P + 0.32)) + 0.10 * boof - 0.12 * draw;
     s.headYaw = g('turn') + 0.03 * w * Math.sin(T * P) + 0.010 * wander(t, 2); s.headRoll = g('roll') - 0.025 * w * Math.sin(T * (P + 0.1)) + 0.012 * wander(t * 0.7, 11);
     // mouth
-    const pant = 0.5 + 0.5 * pantWave, open = Math.max(boof * 0.40, lick * 0.13); s.jaw = happy * (0.205 + 0.070 * pant + 0.025 * wander(t, 4)) * (1 - 0.6 * lick) + open; s.puff = 0.9 * draw; s.pant = happy * pant; s.smile = Math.max(dog.smile, happy * (0.58 + 0.05 * wander(t * 0.7, 6)), g('smile')); s.lop = 0.16 + 0.10 * wander(t * 0.55, 9);
-    s.tongue = Math.max(happy * (dog.tongue + 0.09 * pant), lick * 0.42); s.tongueSway = happy * (0.022 + 0.006 * Math.sin(T * P) * w + 0.008 * wander(t * 0.6, 8)) + lick * 0.05 * Math.sin(t * 30);
+    const pant = 0.5 + 0.5 * pantWave, open = Math.max(boof * 0.40, lick * 0.21); s.jaw = happy * (0.205 + 0.070 * pant + 0.025 * wander(t, 4)) * (1 - 0.6 * lick) + open; s.puff = 0.9 * draw; s.pant = happy * pant; s.smile = Math.max(dog.smile, happy * (0.58 + 0.05 * wander(t * 0.7, 6)), g('smile')); s.lop = 0.16 + 0.10 * wander(t * 0.55, 9);
+    s.tongue = Math.max(happy * (dog.tongue + 0.09 * pant), lick * 1.55); s.lick = lick; s.tongueSway = happy * (0.022 + 0.006 * Math.sin(T * P) * w + 0.008 * wander(t * 0.6, 8)) + lick * 0.05 * Math.sin(t * 30);
     s.squint = g('squint') + 0.12 * happy + 0.3 * boof; s.browL = g('browL') + 0.25 * happy; s.browR = g('browR') + 0.25 * happy; const b = blink(q, t); s.lidL = b; s.lidR = blink(q, t - 0.012);
     const [ex, ey] = gaze(q, t); s.lookX = clamp(g('lookX') + ex, -1, 1); s.lookY = clamp(g('lookY') + ey, -0.9, 0.9); s.pupil = 0.51 + 0.020 * wander(t, 5) + g('pupil'); s.sniff = 0.8 * sniff; s.frown = g('frown');
     s.breath = mix(0.95 * calm, 0.42 * pantWave, happy); s.shift = (1 - w) * (0.35 * wander(t * 0.8, 3) + g('shift'));

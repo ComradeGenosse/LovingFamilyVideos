@@ -67,7 +67,7 @@ export function makeTongue(parent, origin) {
         for (let l = 0; l < 2; l++) { const th = (l ? -thick * 0.80 : thick) * e + arch * (l ? 1 - back : 1) + cup + (l ? -0.040 * back * e : groove + ripple), // the sides slope down to the teeth; underneath, the root fills the floor of the mouth
             [yy, zz] = open(y + th * Math.cos(ang), z + th * Math.sin(ang)), p = hp([0, yy, zz]), o = (l * N * M + i * M + k) * 3; a[o] = (u * wd + sway * 5 * s * s * out) * EU; a[o + 1] = p[1] - origin.y; a[o + 2] = p[2] - origin.z; }
       }
-      if (z < zLip) { const y1 = H.lipY(z + ds) + up - mix(0.048, 0.055 - 0.120 * over, sstep(0.18, 0.46, z + ds)); if (ds > 0) ang = Math.atan2(y - y1, ds); y = y1; z += ds; } else { ang = Math.min(1.32, ang + out * 0.20 * (ds / (L / 43))); y -= Math.sin(ang) * ds; z += Math.cos(ang) * ds; }
+      if (z < zLip) { const y1 = H.lipY(z + ds) + up - mix(0.048, 0.055 - 0.120 * over, sstep(0.18, 0.46, z + ds)); if (ds > 0) ang = Math.atan2(y - y1, ds); y = y1; z += ds; } else { ang = Math.min(1.32, ang + (out * 0.20 * (1 - Math.min(1, curl)) + (z < zLip + 0.10 ? 0.18 : -0.10) * Math.min(1, curl) /* a lick: over the lip, then the tip comes up */) * (ds / (L / 43))); y -= Math.sin(ang) * ds; z += Math.cos(ang) * ds; }
     }
     g.attributes.position.needsUpdate = true; g.computeVertexNormals();
   };

@@ -2,7 +2,7 @@
 
 What the owner said: "build on this and make a longer scene with more dogs". That is all that is decided. This page collects what the first film taught, so the next one starts further along.
 
-**Koba is modelled** (`docs/koba.md`); he waits for the owner's yes. His files live in `src/dogs/koba/`, and Prana did not have to move: a dog folder holds only what differs. So step 2 of "A safe order" below is solved another way. Drawing two dogs in one picture (step 3) has not been started; the size sheet lays two separate drawings over each other. Both dogs are modelled at one scale, 25.3 inches to the unit, so nothing has to be resized when they meet.
+**The first such scene exists:** "Koba Comes Out", 37.5 seconds with Prana and Koba (`docs/koba-comes-out.md`). Koba's files live in `src/dogs/koba/`, and Prana did not have to move: a dog folder holds only what differs. So step 2 of "A safe order" below is solved another way, and steps 3 to 8 have been done once for two dogs. Both dogs are modelled at one scale, 25.3 inches to the unit, so nothing has to be resized when they meet. **A third dog** needs its own folder in `src/dogs/`, a line in `cast` in `src/scene/main.js`, its resting paws in `src/scene/config.js` and a performance in `timeline.js`; the engine takes any number, up to 48 light maps in all.
 
 Everything marked *estimate* is worked out from measurements of the first film, not tried.
 
@@ -46,24 +46,23 @@ Original files from the phone, no filters, no portrait mode, no screenshots. Abo
 
 What to expect from other breeds: the head and body are formulas fitted to Prana, so another breed means new curves in `head.js` and `body.js`, not a slider. Facial controls, eyelids, mouth, skeleton and leg movement are a good starting point if the new head is built in the same "eye units" with the same landmarks; expect to adjust them. **Short and medium coats are proven. Long, curly or wiry coats are not:** the fur engine draws a hair as two to five short pieces that follow the combing direction, with a slight wave, and curls or long locks were never tried. Floppy ears are not proven either; the ear is a stiff, upright shell with a bending tip.
 
-## 3. What is built for one dog only
+## 3. What was built for one dog only, and how it is solved
 
-The film was written for a single dog. These are all the places that need work. None of it has been started.
+The first film was written for a single dog. For the scene with Koba all of these places were opened up, without changing the first film.
 
-| Place | Now | Needed |
-|---|---|---|
-| `src/head.js`, `body.js`, `frame.js`, `coat.js`, `markings.js`, `detail.js`, `photo.js`, `ears.js`, `eyes.js`, `mouth.js`, `nose.js`, `claws.js`, `face.js`, `collar.js`, `dress.js`, `pose.js`, `follow.js`, `dog.js`, and `COAT`, `DOG_SCALE`, `FUR`, `BODY`, `WALK` in `config.js` | constants of Prana | one folder per dog, see below |
-| `src/fur.js` | imports eye, jaw and lid positions straight from Prana's `head.js`, and bone weights from her `coat.js` | hand them to `new Surface(…)` as part of the dog |
-| `src/fur.js`, `prepare()` | light maps contain one dog and are centred on it. `deep_body()` and `deep_hair()` in `native/fur.c` empty a map before filling it | empty once, then add every dog that is near, so that dogs shade each other. Scale and fur swing (`Fr.scale`, `Fr.lag`) belong to one dog and must be set before each one is worked on. One dog uses 27 of at most 48 maps |
-| `src/fur.js`, `render()` | empties the hair picture, draws one dog, finishes | empty once, call `draw()` for each dog, **nearest first**, finish once. Hairs are sorted within one call only. That is exact while the dogs do not touch; for cuddling, their hairs need one common order |
-| `src/ambient.js` | the soft shadow on the ground is one square around one dog | a larger square, or one per dog |
-| `src/motion.js` | motion blur follows one skin | a list of dogs |
-| `src/main.js` | one dog, one key light aimed at her, how thin the fur is drawn is set per shot | per dog; thin the fur by how large the dog is in the picture |
-| `src/timeline.js` | one performance, with times in seconds written into it; walking only straight ahead along z | one performance per dog, from its own list of actions and its own random numbers, so that two dogs never blink or step together |
-| `src/collar.js` | red band, tag says "PRANA" | colour and name per dog |
-| `scripts/bake.mjs` | writes one `dist/sculpt.js` | one file per dog |
-| `scripts/render.mjs` | works for any length; notices changes in `film.js`, `sculpt.js`, `index.html` | also watch the new files; new file name |
-| `scripts/music.py` | melody written by hand for exactly 32 beats; sounds for one dog | a new score; paws, tag and voice per dog |
+| Place | How it works now |
+|---|---|
+| shape, coat, face, bones of one dog | `src/dogs/<name>/` holds only the files in which a dog differs from Prana; `scripts/dogs.mjs` puts them together. A dog sees its own files first |
+| `src/fur.js`, `prepare()` | takes a list of dogs. Each has its own light maps, thinning, focus and fur swing (`options.each`); a dog within 2.5 m is drawn into the maps of the others, so they shade each other |
+| `src/fur.js`, `render()` | draws the nearest dog first. That is exact while the dogs do not touch; for cuddling, their hairs would need one common order |
+| shadow on the ground | one square per dog, joined where they overlap (`joinGround()`) |
+| `src/motion.js` | motion blur follows every dog in the list |
+| light, camera, thinning of the fur | `src/scene/main.js` |
+| acting | one list of directions per dog in `src/scene/timeline.js`, each with its own random numbers, so two dogs never blink together |
+| walking | `src/scene/walk.js`: any path, also a curved one; paws are planted in the set |
+| rendering | `node scripts/render.mjs --film scene` |
+| score | `scripts/scene_music.py` with `scripts/instruments.py`; boof, sniff, lick and paws per dog |
+| `src/collar.js` | **still Prana's alone:** a red band whose tag says "PRANA" |
 
 ### A safe order
 
@@ -78,13 +77,12 @@ The film was written for a single dog. These are all the places that need work. 
 
 ## 4. Movement: what exists and what does not
 
-**Exists:** standing, breathing, shifting weight, trotting straight ahead with paws that do not slide, head turn and tilt, gaze, blink, brows, ears that listen one at a time, sniff, pant, bark, smile, tail, fur that swings after a movement.
+**Exists:** standing, breathing, shifting weight, trotting and small steps along any path with paws that do not slide, turning while walking, head turn and tilt, stretching the neck, gaze, blink, brows, ears that listen one at a time, sniff, lick, pant, bark, smile, a small play bow, wagging, tail up and down, fur that swings after a movement. Two dogs nose to nose, a finger's breadth apart.
 
-**Does not exist:** sitting, lying down, running, turning while walking, stairs, shaking, scratching, a play bow, carrying something, two dogs touching.
+**Does not exist:** sitting, lying down, running, stairs, shaking, scratching, a deep play bow with the elbows on the ground, carrying something, two dogs leaning on each other.
 
 Tips:
 
-- `poseBones()` already accepts a sideways position (`x`) and a direction (`yaw`), but the paws are planted for a straight path. For curves, plant each paw in the set and let it stay there until it lifts.
 - Sitting and lying bend the hips far beyond anything tested. Expect to correct how the skin follows the bones (`weights()` in `src/coat.js`), and look at the bare sculpt while doing so.
 - Dogs make a scene through **timing between them**: a look, a pause, a reaction half a second later. Plan who looks at whom in every shot.
 - Prana's build is long and low, and each step is short. A longer-legged dog needs its own stride length (`STRIDE`) and rhythm.

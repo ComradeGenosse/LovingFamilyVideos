@@ -13,7 +13,10 @@
     "render": "node scripts/render.mjs",
     "sheet": "node scripts/sheet.mjs && python3 scripts/sheet.py",
     "dogs": "node scripts/dogs.mjs",
-    "koba": "node scripts/dogs.mjs koba && node scripts/kobasheet.mjs"
+    "koba": "node scripts/dogs.mjs koba && node scripts/kobasheet.mjs",
+    "scene": "node scripts/scene.mjs build",
+    "scene:music": "node scripts/scene_events.mjs && python3 scripts/scene_music.py",
+    "scene:render": "node scripts/render.mjs --film scene"
   },
   "keywords": [],
   "author": "",

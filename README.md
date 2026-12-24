@@ -1,6 +1,6 @@
 # Prana Steps Out: editable three.js project
 
-15 seconds, 1080p, 30 FPS. Everything is code: no generative video, no downloaded models, textures or samples.
+15 seconds, 1080p, 30 FPS. There is a second scene, **"Koba Comes Out"** (37.5 seconds), with Prana and Koba: `docs/koba-comes-out.md`. Everything is code: no generative video, no downloaded models, textures or samples.
 
 **To continue this project in a new chat**, with Claude, Codex or any other AI, copy the text from `docs/start-prompt.md`. The AI's own guide is `AGENTS.md`; Codex and Claude Code read it by themselves.
 
@@ -10,10 +10,13 @@
 | what went in: photos, words, tools | `docs/inputs.md` |
 | what came out, and how to make it again | `docs/outputs.md` |
 | what was decided and why | `docs/decisions.md` |
-| what a longer scene with more dogs needs | `docs/next-film.md` |
+| how the second dog, Koba, was made | `docs/koba.md` |
+| the scene with both dogs: story, files, how to change it | `docs/koba-comes-out.md` |
+| what more dogs or a longer film need | `docs/next-film.md` |
 
 ## See it live
 Open `index.html` in Chrome (double-click works). While it plays, her fur is drawn thinner so that it keeps up; pause for the full coat.
+`scene.html` plays the scene with both dogs in the same way, and `koba.html` shows Koba alone.
 `lookdev.html` shows Prana alone in neutral light, for working on the character: drag to turn her, scroll to come closer or step back, and use the sliders for smile, mouth and eyes. Add `?bald=1` to see the bare sculpt.
 
 ## Change things
@@ -43,6 +46,7 @@ Open `index.html` in Chrome (double-click works). While it plays, her fur is dra
 | depth of field, glow, colour grade | `src/post.js` |
 | motion blur | `src/motion.js` (add `?still=1` to the page to switch it off) |
 | music and sound effects | `scripts/music.py` |
+| anything in the scene with both dogs | `src/scene/`, see `docs/koba-comes-out.md` |
 
 ## Render the film on your computer
 On Windows, double-click `Render Prana.cmd`. Anywhere else, with Node.js 20 or newer, run `node scripts/film.mjs` in this folder.
@@ -63,6 +67,9 @@ Needs Node.js 20 or newer. FFmpeg comes with `npm install`. Python 3 with numpy 
     npm run render -- --frames 345-449 --name closeup    # only some frames, with their sound
     npm run render -- --jobs 4         # how many renders work side by side; left out, as many as the computer has room for
     npm run render -- --minutes 9      # stop after nine minutes; run it again to carry on
+    npm run scene                      # the scene with both dogs: build it after any change in src/
+    npm run scene:music                # its music, after a change of timing
+    npm run scene:render               # the whole scene -> out/Koba_Comes_Out_1080p.mp4
 
 The fur is worked out on the processor. On a computer with two cores a frame takes about seven to eleven seconds and the full film about 40 minutes. Each render needs about 3 GB of memory. `--gpu` moves everything but the fur to the graphics card; the picture can then differ a little.
 

@@ -1,5 +1,6 @@
 // node scripts/render.mjs                       the whole film -> out/Prana_Steps_Out_1080p.mp4
 // node scripts/render.mjs --frames 345-449 --name closeup     only these frames, with their sound -> out/closeup.mp4
+// node scripts/render.mjs --film scene          the second scene, with both dogs -> out/Koba_Comes_Out_1080p.mp4
 // Options: --jobs 4       how many renders work side by side; left out, as many as this computer has room for
 //          --minutes 9    stops after about nine minutes
 //          --gpu          uses the graphics card for everything except the fur; the picture can then differ a little
@@ -8,16 +9,17 @@
 import { open, root } from './browser.mjs'; import { ffmpeg } from './ffmpeg.mjs';
 import { spawn, fork, execFileSync } from 'child_process'; import { once } from 'events'; import { fileURLToPath } from 'url';
 import crypto from 'crypto'; import fs from 'fs'; import os from 'os'; import path from 'path';
-import { CUTS, FPS, DURATION } from '../src/config.js';
 
 const has = (n) => process.argv.includes('--' + n), arg = (n, d) => (has(n) ? process.argv[process.argv.indexOf('--' + n) + 1] : d);
+const scene = arg('film', 'prana') === 'scene', { CUTS, FPS, DURATION } = await import(scene ? '../src/scene/config.js' : '../src/config.js'); // which film: its page, its parts, its sound
+const page = scene ? 'scene.html' : 'index.html', parts = scene ? ['dist/scene.js', 'dist/sculpt.js', 'dist/koba/sculpt.js', page] : ['dist/film.js', 'dist/sculpt.js', page], sound = scene ? 'scene.wav' : 'soundtrack.wav';
 const helper = has('helper'), total = Math.round(DURATION * FPS), PIECE = 15;
-const [from, to] = arg('frames', `0-${total - 1}`).split('-').map(Number), name = arg('name', 'Prana_Steps_Out_1080p'), until = +arg('until', Date.now() + 60000 * +arg('minutes', 1e6));
+const [from, to] = arg('frames', `0-${total - 1}`).split('-').map(Number), name = arg('name', scene ? 'Koba_Comes_Out_1080p' : 'Prana_Steps_Out_1080p'), until = +arg('until', Date.now() + 60000 * +arg('minutes', 1e6));
 if (has('gpu')) process.env.GPU = '1';
 if (!ffmpeg) { console.error('No FFmpeg that can write H.264 was found. Run "npm install" in this folder, then start again.'); process.exit(1); }
 
 // the film in pieces of at most half a second; a piece never runs across a cut
-const hash = crypto.createHash('md5'); for (const f of ['dist/film.js', 'dist/sculpt.js', 'index.html']) hash.update(fs.readFileSync(path.join(root, f)));
+const hash = crypto.createHash('md5'); for (const f of parts) hash.update(fs.readFileSync(path.join(root, f)));
 const dir = path.join(root, 'out', `pieces-${hash.digest('hex').slice(0, 8)}${process.env.GPU === '1' ? '-gpu' : ''}`); fs.mkdirSync(dir, { recursive: true });
 const cuts = new Set(CUTS.map((t) => Math.ceil(t * FPS - 1e-6))), pieces = [];
 for (let a = 0; a < total; ) { let b = a + 1; while (b < total && !cuts.has(b) && b - a < PIECE) b++; if (b > from && a <= to) pieces.push([Math.max(a, from), Math.min(b - 1, to)]); a = b; }
@@ -29,7 +31,7 @@ async function rename(a, b) { for (let i = 0; ; i++) try { return fs.renameSync(
 
 // one render: takes the next piece that nobody is working on, until none are left
 async function work(tell) {
-  const { b: browser, p } = await open('index.html?render=1'); let each = 10000;
+  const { b: browser, p } = await open(page + '?render=1'); let each = 10000;
   for (const q of todo()) {
     if (fs.existsSync(file(q))) continue; try { fs.writeFileSync(busy(q), String(process.pid), { flag: 'wx' }); } catch { continue; }
     if (Date.now() + each * size(q) > until) { fs.rmSync(busy(q), { force: true }); break; }
@@ -51,7 +53,7 @@ const threads = os.cpus().length, room = Math.floor(os.freemem() / 3e9); // a re
 let jobs = Math.max(1, Math.min(+arg('jobs', 0) || Math.min(8, Math.max(2, Math.round(threads / 4)), Math.max(1, room)), todo().length));
 const all = frames(pieces), t0 = Date.now(), before = all - frames(todo()); let made = 0, shown = 0;
 const clock = (s) => (s > 90 ? `${Math.round(s / 60)} min` : `${Math.max(5, Math.ceil(s / 5) * 5)} s`), live = process.stdout.isTTY;
-const show = (end) => { const n = Math.min(all, before + made); if (!end && Date.now() - shown < (live ? 500 : 15000)) return; shown = Date.now(); const s = (Date.now() - t0) / 1000, left = made >= 3 * jobs ? `, about ${clock((s / made) * (all - n))} left` : ''; const t = `${String(Math.floor((100 * n) / all)).padStart(3)} %   frame ${n} of ${all}${end ? '' : left}`; if (live) { process.stdout.write('\r' + t.padEnd(70) + (end ? '\n' : '')); process.title = `Prana ${Math.floor((100 * n) / all)} %`; } else console.log(t); };
+const show = (end) => { const n = Math.min(all, before + made); if (!end && Date.now() - shown < (live ? 500 : 15000)) return; shown = Date.now(); const s = (Date.now() - t0) / 1000, left = made >= 3 * jobs ? `, about ${clock((s / made) * (all - n))} left` : ''; const t = `${String(Math.floor((100 * n) / all)).padStart(3)} %   frame ${n} of ${all}${end ? '' : left}`; if (live) { process.stdout.write('\r' + t.padEnd(70) + (end ? '\n' : '')); process.title = `${scene ? 'Koba' : 'Prana'} ${Math.floor((100 * n) / all)} %`; } else console.log(t); };
 if (before && todo().length) console.log(`${before} of ${all} frames are already done; carrying on.`);
 while (todo().length) {
   const start = made; console.log(jobs > 1 ? `${jobs} renders working side by side. The first frames take a moment.` : 'Rendering. The first frames take a moment.');
@@ -67,5 +69,5 @@ while (todo().length) {
 // put the pieces and the sound together
 const list = path.join(dir, 'list.txt'), out = path.join(root, 'out', name + '.mp4'), part = path.join(root, 'out', name + '.part.mp4');
 fs.writeFileSync(list, pieces.map((q) => `file '${base(q)}.mp4'`).join('\n'));
-execFileSync(ffmpeg, ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-ss', String(from / FPS), '-i', path.join(root, 'audio', 'soundtrack.wav'), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-t', String((to - from + 1) / FPS), '-movflags', '+faststart', part], { stdio: 'inherit', windowsHide: true });
+execFileSync(ffmpeg, ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-ss', String(from / FPS), '-i', path.join(root, 'audio', sound), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-t', String((to - from + 1) / FPS), '-movflags', '+faststart', part], { stdio: 'inherit', windowsHide: true });
 await rename(part, out); console.log(`Done${made ? ` in ${clock((Date.now() - t0) / 1000)}` : ''}: ${out}`);

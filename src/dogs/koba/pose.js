@@ -49,7 +49,7 @@ export function poseBones(dog, s0) { // skeleton only; returns what the skin nee
     e1.rotation.set(-s['ear' + k] * 0.8, sg * (s['ear' + k] * -0.25 - s['earYaw' + k]), -sg * s['earOut' + k]); // + = swept back
     e2.rotation.set(-s['earTip' + k], 0, -sg * s['earOut' + k] * 0.5);
   }
-  dog.setTongue(s.tongue, s.tongueSway, clamp(s.jaw * 2.6), 0, clamp((s.jaw - 0.38) / 0.10)); dog.pupil.value = s.pupil;
+  dog.setTongue(s.tongue, s.tongueSway, clamp(s.jaw * 2.6), s.lick || 0, clamp((s.jaw - 0.38) / 0.10)); dog.pupil.value = s.pupil;
   { const o = Math.max(0, s.neckPitch - 0.27), h = dog.tag.userData.home || (dog.tag.userData.home = dog.tag.position.clone()); dog.tag.position.set(h.x, h.y + 0.05 * o, h.z + 0.17 * o); } // keep the tag on top of the coat when the head drops
   dog.tag.rotation.set(s.tagX, 0, s.tagZ);
   /* legs, solved in root space so planted paws stay planted */
