@@ -1,0 +1,74 @@
+{
+ "profR": {
+  "earL": -0.285,
+  "earYawL": -0.52,
+  "earOutL": 0.096,
+  "earR": 0.022,
+  "earYawR": -0.275,
+  "earOutR": -0.346
+ },
+ "profL": {
+  "earL": 0.077,
+  "earYawL": -0.394,
+  "earOutL": 0.159,
+  "earR": -0.097,
+  "earYawR": -0.702,
+  "earOutR": -0.065
+ },
+ "front34": {
+  "earL": 0.421,
+  "earYawL": -0.672,
+  "earOutL": 0.014,
+  "earR": 0.345,
+  "earYawR": -0.409,
+  "earOutR": 0.09
+ },
+ "selfie": {
+  "earL": -0.848,
+  "earYawL": -0.128,
+  "earOutL": 0.433,
+  "earR": -0.257,
+  "earYawR": 0.053,
+  "earOutR": 0.59
+ },
+ "lookup": {
+  "earL": -0.442,
+  "earYawL": -0.698,
+  "earOutL": -0.049,
+  "earR": -0.537,
+  "earYawR": -0.186,
+  "earOutR": 0.113
+ },
+ "lying": {
+  "earL": 0.127,
+  "earYawL": -0.841,
+  "earOutL": 0.091,
+  "earR": -0.073,
+  "earYawR": -0.387,
+  "earOutR": -0.039
+ },
+ "lick": {
+  "earL": 0.728,
+  "earYawL": -0.534,
+  "earOutL": 0.128,
+  "earR": 0.723,
+  "earYawR": -0.547,
+  "earOutR": 0.012
+ },
+ "front_above": {
+  "earL": 0.155,
+  "earYawL": 0.771,
+  "earOutL": 0.007,
+  "earR": -0.04,
+  "earYawR": 0.01,
+  "earOutR": -0.115
+ },
+ "smile": {
+  "earL": 0.502,
+  "earYawL": -0.529,
+  "earOutL": 0.106,
+  "earR": -0.524,
+  "earYawR": -0.484,
+  "earOutR": 0.243
+ }
+}

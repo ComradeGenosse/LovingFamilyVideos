@@ -8,5 +8,5 @@ export const VIEWS = {
 };
 const only = process.argv[2] && new RegExp(process.argv[2]), Q = process.argv[3] || '', { b, p } = await open('koba.html' + (Q ? '?' + Q : ''), 900, 900), save = (n, u) => fs.writeFileSync(`frames/k_${n}.jpg`, Buffer.from(u.split(',')[1], 'base64')); console.log(await p.evaluate(() => infoText));
 for (const n in HEADS) { if (only && !only.test(n)) continue; const o = HEADS[n]; await p.evaluate((o) => { setLight(o); pose(o.st); }, o); save(n, await p.evaluate(([n, o]) => photo(n, o.box, 900, 1.4, o.lt, !!o.look), [n, o])); }
-for (const n in VIEWS) { if (only && !only.test(n)) continue; const o = VIEWS[n]; await p.evaluate((o) => { setLight(o.world ? { bg: [0.30, 0.31, 0.32] } : { key: [1, 0.97, 0.92], ki: 2.2, sky: [0.60, 0.60, 0.60], low: [0.28, 0.27, 0.25], bg: [0.055, 0.058, 0.064] }); pose({ smile: 0.2, neckPitch: 0.28 }); }, o); save(n, await p.evaluate((o) => shot(o), o)); }
+for (const n in VIEWS) { if (only && !only.test(n)) continue; const o = VIEWS[n]; await p.evaluate((o) => { setLight(o.world ? { key: [1, 0.98, 0.95], ki: 1.95, sky: [0.52, 0.53, 0.55], bg: [0.30, 0.31, 0.32] } : { key: [1, 0.97, 0.93], ki: 1.75, sky: [0.48, 0.49, 0.50], low: [0.22, 0.21, 0.20], bg: [0.055, 0.058, 0.064] }); pose({ smile: 0, neckPitch: 0.28, headPitch: -0.31 }); }, o); save(n, await p.evaluate((o) => shot(o), o)); }
 await b.close();

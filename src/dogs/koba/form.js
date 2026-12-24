@@ -111,7 +111,8 @@ const capUp = pchip([0.30, 0.45, 0.60, 0.70, 0.78], [0.62, 0.56, 0.42, 0.31, 0.2
 const muzzleCap = (ax, y, z) => { const rx = capX(z), b0 = y + 0.655, ry = b0 > 0 ? capUp(z) : capLow(z), a = ax / rx, b = Math.abs(b0) / ry, c = (z - 0.300) / 0.532, k = Math.cbrt(a * a * a + b * b * b + c * c * c); if (k < 1e-4) return -0.3; const g = Math.hypot((a * a) / rx, (b * b) / ry, (c * c) / 0.532) / (k * k); return (k - 1) / Math.max(g, 0.6); };
 const formClosed = (ax, y, z) => { // everything but the openings, mouth shut
   const nar = z > 0.0 && y < -0.70 ? 1 + slim(z) * (z > 0.42 ? mix(sstep(0.012, -0.034, y - lipY(z, ax)), sstep(-0.012, -0.085, y - lipY(z, ax)), sstep(0.42, 0.56, z)) : sstep(0.012, -0.034, y - lipY(z, ax))) : 1; // the lower jaw is narrower than the upper lips
-  let d = LOFT(ax * nar, y, z) + coatDepth(ax, y, z) - relief(ax, y, z); if (z < -0.95) d = smax(d, -1.44 - z, 0.45); // rounded back of the skull
+  const round = z < 0.30 && y < -0.50 ? 0.36 * sstep(-0.54, -1.00, y) * sstep(0.30, 0.0, z) * sstep(-1.05, -0.60, z) : 0; // KOBA: behind the mouth his jaw draws in toward the throat, it is not a box (her ruff hides that on Prana)
+  let d = LOFT(ax * (nar + round), y, z) + coatDepth(ax, y, z) - relief(ax, y, z); if (z < -0.95) d = smax(d, -1.44 - z, 0.45); // rounded back of the skull
   if (z > 0.08) d = smax(d, muzzleCap(ax, y > -0.655 ? -0.655 + (y + 0.655) * mix(0.20, 1, sstep(0.14, 0.44, z)) : y, Math.max(z, 0.300)), 0.002 + 0.098 * sstep(0.08, 0.50, z)); // blended in slowly, so no edge shows on the side of the muzzle
   if (z > -0.18 && y < -0.60) { // the upper lip hangs a little over the lower one, both with a soft rounded edge
     const s = y - lipY(z, ax), k = sstep(-0.12, 0.05, z); d += k * (0.007 * sstep(0.012, -0.020, s) * sstep(-0.22, -0.05, s) - 0.012 * Math.exp(-(((s - 0.040) / 0.040) ** 2)) - 0.010 * Math.exp(-(((s + 0.045) / 0.026) ** 2)) + 0.008 * Math.exp(-(((s + 0.100) / 0.030) ** 2)));

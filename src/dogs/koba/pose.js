@@ -9,10 +9,10 @@ export const NEUTRAL = {
   x: 0, z: 0, yaw: 0, bob: 0, roll: 0, pitch: 0, hipSway: 0, spineBend: 0, 
   neckPitch: 0.26, headYaw: 0, headPitch: -0.22, headRoll: 0,
   jaw: 0, smile: 0, browL: 0, browR: 0, lidL: 0, lidR: 0, squint: 0, frown: 0, sniff: 0, puff: 0, pant: 0, lop: 0.16, lookX: 0, lookY: 0, cross: 0, pupil: 0.58, breath: 0, face: null,
-  earL: 0, earR: 0, earTipL: 0, earTipR: 0, earOutL: 0, earOutR: 0, earYawL: 0, earYawR: 0, shift: 0, tongue: 0, tongueSway: 0, tail: 0, tagX: 0, tagZ: 0,
+  earL: 0, earR: 0, earTipL: 0, earTipR: 0, earOutL: 0, earOutR: 0, earYawL: -0.40, earYawR: -0.40, /* KOBA: at rest his ears open to the side (mean of nine photographs, measure/koba/ears.mjs) */ shift: 0, tongue: 0, tongueSway: 0, tail: 0, tagX: 0, tagZ: 0,
   feet: null, // {FL,FR,HL,HR}: [dx, dy, dz, pawPitch] offsets from the rest stance
 };
-export const LID_REST = [0.29, 0.20]; // how far her lids sit over the eyes when she is at ease: upper, lower
+export const LID_REST = [0.17, 0.17]; /* KOBA: round, wide-awake eyes (photographs from the front) */ // how far her lids sit over the eyes when she is at ease: upper, lower
 const M = new THREE.Matrix4(), T = new THREE.Vector3();
 const ang = (y, z) => Math.atan2(z, -y);
 

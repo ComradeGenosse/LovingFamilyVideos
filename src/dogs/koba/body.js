@@ -15,7 +15,7 @@ const HIND = { x: 0.092, a: [0.27, -0.275], b: [0.165, -0.232], c: [0.082, -0.32
 export const LEG = { front: { x: 0.088, a: [0.255, 0.165], b: [0.15, 0.135], c: [0.058, 0.172], paw: 0.20 }, hind: { x: HIND.x, a: back(HIND.a), b: back(HIND.b), c: back(HIND.c), paw: stretched(HIND.paw) } };
 
 /* KOBA: his tail, as he carries it when he stands at ease: a gentle sickle, thick with fur. Length from the video from above. [x, y, z, half thickness], in the coordinates of modelled() */
-export const TAIL = [[0, 0.370, -0.370, 0.030], [0, 0.374, -0.432, 0.0350], [0, 0.388, -0.496, 0.0400], [0, 0.416, -0.556, 0.0390], [0, 0.460, -0.604, 0.0310], [0, 0.512, -0.634, 0.0140]];
+export const TAIL = [[0, 0.368, -0.366, 0.0400], [0, 0.373, -0.432, 0.0410], [0, 0.387, -0.496, 0.0420], [0, 0.414, -0.556, 0.0405], [0, 0.455, -0.602, 0.0350], [0, 0.500, -0.630, 0.0235]];
 const TL = TAIL.map(() => 0); for (let i = 1; i < TAIL.length; i++) TL[i] = TL[i - 1] + Math.hypot(TAIL[i][1] - TAIL[i - 1][1], TAIL[i][2] - TAIL[i - 1][2]);
 export function tailAt(y, z) { let best = 9, t = 0, dir = [0, 0, -1]; for (let i = 1; i < TAIL.length; i++) { const a = TAIL[i - 1], b = TAIL[i], ey = b[1] - a[1], ez = b[2] - a[2], l = ey * ey + ez * ez, h = Math.min(1, Math.max(0, ((y - a[1]) * ey + (z - a[2]) * ez) / l)), d = Math.hypot(y - a[1] - ey * h, z - a[2] - ez * h); if (d < best) { best = d; t = (TL[i - 1] + Math.sqrt(l) * h) / TL[TL.length - 1]; dir = [0, ey / Math.sqrt(l), ez / Math.sqrt(l)]; } } return [t, dir]; } // how far along the tail (0 root, 1 tip) and which way it runs there
 
@@ -31,7 +31,7 @@ export const G = {
   neck: [
     [cone([0, 0.396, 0.112], [0, HO[1] - 0.058, HO[2] - 0.166], 0.118, 0.094), 0.08], ...two(0.034, HO[1] - 0.092, HO[2] - 0.192, 0.077, 0.078, 0.068, 0.06), [ellipsoid(0, 0.410, 0.220, 0.097, 0.094, 0.082), 0.10],
   ],
-  tail: TAIL.slice(1).map((b, i) => [cone(TAIL[i].slice(0, 3), b.slice(0, 3), TAIL[i][3], b[3]), 0.015]), // KOBA: a full tail
+  tail: TAIL.slice(1).map((b, i) => [cone(TAIL[i].slice(0, 3), b.slice(0, 3), TAIL[i][3], b[3]), 0.030]), // KOBA: a full tail
 };
 export const LEGS = {};
 for (const [s, S] of [['L', 1], ['R', -1]]) {
@@ -51,7 +51,7 @@ for (const [s, S] of [['L', 1], ['R', -1]]) {
 export const headM = (x, y, z) => headField(...toEU(x, y, z)) * EU;
 // the muscles and folds that show through a short coat: the groove behind the shoulder blade, the hollow in front of the thigh, the last ribs
 const line = (y, z, y0, z0, y1, z1, w) => { const a = y1 - y0, b = z1 - z0, t = Math.min(1, Math.max(0, ((y - y0) * a + (z - z0) * b) / (a * a + b * b))), q = Math.hypot(y - y0 - a * t, z - z0 - b * t) / w; return Math.exp(-q * q); };
-const folds = (ax, y, z) => { if (ax < 0.03 || y < 0.12 || y > 0.50) return 0; const k = sstep(0.03, 0.075, ax); return k * (-0.0052 * line(y, z, 0.425, 0.040, 0.235, 0.062, 0.022) + 0.0050 * line(y, z, 0.415, 0.090, 0.270, 0.110, 0.028) - 0.0045 * line(y, z, 0.350, -0.185, 0.190, -0.196, 0.026) + 0.0040 * line(y, z, 0.330, -0.140, 0.230, -0.120, 0.030)); };
+const folds = (ax, y, z) => { if (ax < 0.03 || y < 0.12 || y > 0.50) return 0; const k = 0.55 * sstep(0.03, 0.075, ax); /* KOBA: 0.55, a short coat hides less */ return k * (-0.0052 * line(y, z, 0.425, 0.040, 0.235, 0.062, 0.022) + 0.0050 * line(y, z, 0.415, 0.090, 0.270, 0.110, 0.028) - 0.0045 * line(y, z, 0.350, -0.185, 0.190, -0.196, 0.026) + 0.0040 * line(y, z, 0.330, -0.140, 0.230, -0.120, 0.030)); };
 export function trunkSdf(x, y, z) { // everything but the head
   let d = 9; z = modelled(z);
   if (y < 0.62) d = smin(evalGroup(G.torso, x, y, z), evalGroup(G.tail, x, y, z), 0.04);
