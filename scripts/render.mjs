@@ -49,8 +49,8 @@ if (helper) { process.on('disconnect', () => process.exit(1)); await work((n) =>
 // what a stopped run left behind
 for (const f of fs.readdirSync(dir)) if (f.endsWith('.busy')) { const own = path.join(dir, f); if (!alive(+fs.readFileSync(own, 'utf8'))) { fs.rmSync(own, { force: true }); fs.rmSync(own.replace('.busy', '.part.mp4'), { force: true }); } }
 
-const threads = os.cpus().length, room = Math.floor(os.freemem() / 2.8e9); // a render needs up to 2.8 GB
-let jobs = Math.max(1, Math.min(+arg('jobs', 0) || Math.min(24, Math.max(2, Math.round(threads / 2)), Math.max(1, room)) /* everything the computer has: one render for every two threads, as far as memory goes */, todo().length));
+const threads = os.cpus().length, room = Math.floor(os.freemem() / 3e9); // a render needs 3 GB and keeps about one processor core busy
+let jobs = Math.max(1, Math.min(+arg('jobs', 0) || Math.min(24, Math.max(2, Math.round(threads * 0.75)), Math.max(1, room)) /* everything the computer has: a render for every core, as far as memory goes */, todo().length));
 const all = frames(pieces), t0 = Date.now(), before = all - frames(todo()); let made = 0, shown = 0;
 const clock = (s) => (s > 90 ? `${Math.round(s / 60)} min` : `${Math.max(5, Math.ceil(s / 5) * 5)} s`), live = process.stdout.isTTY;
 const show = (end) => { const n = Math.min(all, before + made); if (!end && Date.now() - shown < (live ? 500 : 15000)) return; shown = Date.now(); const s = (Date.now() - t0) / 1000, left = made >= 3 * jobs ? `, about ${clock((s / made) * (all - n))} left` : ''; const t = `${String(Math.floor((100 * n) / all)).padStart(3)} %   frame ${n} of ${all}${end ? '' : left}`; if (live) { process.stdout.write('\r' + t.padEnd(70) + (end ? '\n' : '')); process.title = `${scene ? 'Koba' : 'Prana'} ${Math.floor((100 * n) / all)} %`; } else console.log(t); };
