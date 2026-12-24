@@ -9,6 +9,8 @@ export const HEADS = {
   leaves: { box: [380, 620, 700, 940], st: { lidL: 0.35, lidR: 0.35, smile: 0.1 }, lt: [2.5, 4, 1.5], ...DAY },
   front_above: { box: [640, 440, 1245, 1170], st: { lookY: -0.4 }, lt: [1.5, 4, 3], ...ROOM },
   profR: { box: [950, 180, 1650, 960], st: { lookY: -0.1, earYawR: -0.45, earYawL: 0.1 }, lt: [1.0, 3, 4], ...ROOM },
+  selfie: { box: [130, 430, 740, 1010], st: { earYawR: -0.75, earR: 0.25, earYawL: 0.1 }, lt: [1.0, 3, 4], ...ROOM, bg: [0.02, 0.02, 0.022] },
+  lookup: { box: [340, 800, 690, 1180], st: { earYawR: -0.6, earR: 0.3, lookY: 0.2 }, lt: [-1.0, 3, 4], ...ROOM, key: [1, 0.97, 0.94], bg: [0.05, 0.06, 0.08] },
   profL: { box: [330, 370, 900, 1030], st: { lidL: 0.72, lidR: 0.72, earYawL: -0.45 }, lt: [-1.0, 3, 4], ...ROOM },
 };
 const V = (o) => ({ w: 900, h: 900, ss: 1.4, ...o });

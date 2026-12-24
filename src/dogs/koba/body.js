@@ -1,6 +1,6 @@
 // Koba from the neck down: Prana's build, with his long tail. The differences are marked KOBA.
 import { smin, smax, sstep, ellipsoid, cone, surfaceNets, trim, relax } from '../../sdf.js';
-import { EU, HO, toEU, headField, lipNearness } from './head.js';
+import { EU, HO, hp, toEU, headField, lipNearness } from './head.js';
 import { BODY } from './config.js';
 
 const two = (cx, cy, cz, rx, ry, rz, k) => [[ellipsoid(cx, cy, cz, rx, ry, rz), k], [ellipsoid(-cx, cy, cz, rx, ry, rz), k]];
@@ -27,10 +27,9 @@ export const G = {
     ...two(0.070, 0.366, 0.100, 0.070, 0.092, 0.098, 0.09),       // shoulder blades, carrying the line of the neck into the back
     [ellipsoid(0, 0.338, 0.186, 0.100, 0.118, 0.086), 0.09], [ellipsoid(0, 0.292, 0.205, 0.046, 0.082, 0.062), 0.08],      // forechest: narrow, with the keel of the breastbone in front
   ],
-  // short thick neck, as wide as the skull, set low between the shoulders
+  // short thick neck, as wide as the skull, set low between the shoulders. KOBA: nothing under his chin, the jaw is free as far back as below the ear
   neck: [
     [cone([0, 0.396, 0.112], [0, HO[1] - 0.058, HO[2] - 0.166], 0.118, 0.094), 0.08], ...two(0.034, HO[1] - 0.092, HO[2] - 0.192, 0.077, 0.078, 0.068, 0.06), [ellipsoid(0, 0.410, 0.220, 0.097, 0.094, 0.082), 0.10],
-    [ellipsoid(0, HO[1] - 0.134, HO[2] - 0.108, 0.044, 0.054, 0.074), 0.09],      // full under the chin: the ruff hides the throat
   ],
   tail: TAIL.slice(1).map((b, i) => [cone(TAIL[i].slice(0, 3), b.slice(0, 3), TAIL[i][3], b[3]), 0.015]), // KOBA: a full tail
 };
@@ -77,14 +76,16 @@ const boxes = { // in eye units, grown by e
   ear: (x, y, z, e) => y > -0.06 - e && x > 0.26 - e && z < -0.30 + e && z > -1.38 - e,
   muzzle: (x, y, z, e) => y < -0.50 + e && y > -1.07 - e && z > -0.40 - e && !(Math.abs(x - 0.365) < 0.285 && y > -0.33 && z < 0.33),
 };
-const m2e = (b) => b.map((v, i) => (i === 0 ? v * EU : HO[i] + v * EU)), side = (S, a, b) => (S > 0 ? [a, b] : [-b, -a]);
+// KOBA: the boxes are drawn on the form; on his own head they end up elsewhere, so each part is searched for wherever its box lands
+const span = (a, b) => { const lo = [9, 9, 9], hi = [-9, -9, -9], N = 14; for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) for (let k = 0; k <= N; k++) { const p = hp([a[0] + ((b[0] - a[0]) * i) / N, a[1] + ((b[1] - a[1]) * j) / N, a[2] + ((b[2] - a[2]) * k) / N]); for (let c = 0; c < 3; c++) { lo[c] = Math.min(lo[c], p[c] - 0.004); hi[c] = Math.max(hi[c], p[c] + 0.004); } } return { min: lo, max: hi }; };
+const side = (S, a, b) => (S > 0 ? [a, b] : [-b, -a]);
 export const PARTS = [
   { name: 'body', min: [-0.21, -0.01, -0.665 - LO], max: [0.21, 0.68, 0.42], h: 0.0060, eps: 0.003, own: (x, y, z, e) => collarSide(y, z) < e * 0.004 },
   { name: 'skull', min: [-0.21, 0.31, 0.02], max: [0.21, 0.80, 0.62], h: 0.0026, eps: 0.0018, own: (x, y, z, e) => { if (collarSide(y, z) < -e * 0.004) return false; const p = toE(x, y, z); return !boxes.eye(...p, -0.015 * e) && !boxes.ear(...p, -0.022 * e) && !boxes.muzzle(...p, -0.015 * e); } },
-  { name: 'muzzle', min: m2e([-0.90, -1.27, -0.50]), max: m2e([0.90, -0.46, 1.00]), h: 0.0017, eps: 0.0009, own: (x, y, z, e) => { const p = toE(x, y, z); return boxes.muzzle(...p, 0.012 * e) && lipNearness(...p) > 0.055 - 0.014 * e; } },
-  { name: 'lips', min: m2e([-0.62, -1.27, -0.50]), max: m2e([0.62, -0.56, 1.00]), h: 0.00098, eps: 0.0006, own: (x, y, z, e) => { const p = toE(x, y, z); return boxes.muzzle(...p, 0.012 * e) && p[0] < 0.58 && lipNearness(...p) < 0.055 + 0.008 * e; } },
+  { name: 'muzzle', ...span([-0.90, -1.27, -0.50], [0.90, -0.46, 1.00]), h: 0.0017, eps: 0.0009, own: (x, y, z, e) => { const p = toE(x, y, z); return boxes.muzzle(...p, 0.012 * e) && lipNearness(...p) > 0.055 - 0.014 * e; } },
+  { name: 'lips', ...span([-0.62, -1.27, -0.50], [0.62, -0.56, 1.00]), h: 0.00098, eps: 0.0006, own: (x, y, z, e) => { const p = toE(x, y, z); return boxes.muzzle(...p, 0.012 * e) && p[0] < 0.58 && lipNearness(...p) < 0.055 + 0.008 * e; } },
   ...[1, -1].flatMap((S) => { const [a0, a1] = side(S, 0.22, 1.42), [b0, b1] = side(S, 0.05, 0.69), n = S > 0 ? 'L' : 'R'; return [
-    { name: 'ear' + n, min: m2e([a0, -0.12, -1.42]), max: m2e([a1, 1.62, -0.24]), h: 0.00185, eps: 0.0010, own: (x, y, z, e) => S * x > 0 && boxes.ear(...toE(x, y, z), 0.012 * e) },
-    { name: 'eye' + n, min: m2e([b0, -0.37, -0.31]), max: m2e([b1, 0.27, 0.40]), h: 0.00115, eps: 0.0007, own: (x, y, z, e) => S * x > 0 && boxes.eye(...toE(x, y, z), 0.012 * e) }]; }),
+    { name: 'ear' + n, ...span([a0, -0.12, -1.42], [a1, 1.62, -0.24]), h: 0.00185, eps: 0.0010, own: (x, y, z, e) => S * x > 0 && boxes.ear(...toE(x, y, z), 0.012 * e) },
+    { name: 'eye' + n, ...span([b0, -0.37, -0.31], [b1, 0.27, 0.40]), h: 0.00115, eps: 0.0007, own: (x, y, z, e) => S * x > 0 && boxes.eye(...toE(x, y, z), 0.012 * e) }]; }),
 ];
 export function sculptPart({ min, max, h, eps, own }, q = 1) { const m = trim(surfaceNets(bodySdf, min, max, h / q, eps), (x, y, z) => own(x, y, z, 1)); return relax(m, bodySdf, 3, eps, h / q); }

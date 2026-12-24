@@ -1,5 +1,5 @@
-// Prana's head as a coarse mesh of its outer outline, mouth shut, plus eyes and lip line: the starting shape for Koba.  node measure/koba/mesh.mjs  ->  ref/prana_mesh.json, ref/loftc.json
-import * as H from '../../src/head.js'; import { surfaceNets } from '../../src/sdf.js'; import fs from 'fs';
+// The head form (src/dogs/koba/form.js) as a coarse mesh of its outer outline, mouth shut, plus eyes and lip line: the starting shape for Koba.  node measure/koba/mesh.mjs  ->  ref/prana_mesh.json, ref/loftc.json
+import * as H from '../../src/dogs/koba/form.js'; import { surfaceNets } from '../../src/sdf.js'; import fs from 'fs';
 const ear=(x,y,z)=>H.earSheet(Math.abs(x),y,z);
 const f=(x,y,z)=>{const ax=Math.abs(x);const e=ear(x,y,z), s=H.headField(x,y,z); return e<0.05?s-0.012:s-0.92*H.coatDepth(ax,y,z);};
 const m=surfaceNets(f,[-1.45,-1.35,-1.6],[1.45,1.65,1.05],0.03,0.004);

@@ -20,7 +20,7 @@ export const dogs = { // import 'dog:koba/lookdev.js' = that file as seen by Kob
 const md5 = (L) => crypto.createHash('md5').update(L.map((f) => (fs.existsSync(f) ? fs.readFileSync(f) : '')).join('')).digest('hex');
 export async function build(dog) {
   const out = path.join(root, 'dist', dog), cache = path.join(out, 'cache'); fs.mkdirSync(cache, { recursive: true }); const own = fs.readdirSync(at(dog)).filter((f) => f.endsWith('.js') && !['pose.js', 'dog.js'].includes(f)).map((f) => path.join(at(dog), f)), S = (l) => l.map((f) => path.join(src, f + '.js'));
-  const json = path.join(root, 'measure', dog, 'warp.json'), shape = md5([json, ...own.filter((f) => /(head|body|config)\.js$/.test(f)), ...S(['head', 'sdf'])]), all = md5([json, ...own, ...S(['head', 'sdf', 'coat', 'detail', 'ears', 'dress'])]), file = path.join(out, 'sculpt.js');
+  const json = path.join(root, 'measure', dog, 'warp.json'), shape = md5([json, ...own.filter((f) => /(head|form|body|config)\.js$/.test(f)), ...S(['head', 'sdf'])]), all = md5([json, ...own, ...S(['head', 'sdf', 'coat', 'detail', 'ears', 'dress'])]), file = path.join(out, 'sculpt.js');
   if (fs.existsSync(file) && fs.readFileSync(file, 'utf8').slice(0, 60).includes(all)) console.log(`${dog}: sculpt and coat are up to date`);
   else {
     const t = Date.now(), wk = path.join(out, 'worker.mjs'); await esbuild.build({ stdin: { contents: `
