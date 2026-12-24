@@ -23,7 +23,7 @@ export const G = {
   // long, low and sturdy: one deep barrel from the shoulders to the rump
   torso: [
     [ellipsoid(0, 0.314, 0.100, 0.130, 0.150, 0.165), 0.05], [ellipsoid(0, 0.306, -0.030, 0.134, 0.150, 0.20), 0.08],
-    [ellipsoid(0, 0.311, -0.170, 0.127, 0.139, 0.16), 0.08], [ellipsoid(0, 0.322, -0.285, 0.137, 0.134, 0.120), 0.08],
+    [ellipsoid(0, 0.322, -0.170, 0.114, 0.119, 0.16), 0.08], [ellipsoid(0, 0.327, -0.285, 0.127, 0.123, 0.120), 0.08], // KOBA: slimmer in the waist, the belly rises toward the hind legs (0.311 0.127 0.139 and 0.322 0.137 0.134)
     ...two(0.070, 0.366, 0.100, 0.070, 0.092, 0.098, 0.09),       // shoulder blades, carrying the line of the neck into the back
     [ellipsoid(0, 0.338, 0.186, 0.100, 0.118, 0.086), 0.09], [ellipsoid(0, 0.292, 0.205, 0.046, 0.082, 0.062), 0.08],      // forechest: narrow, with the keel of the breastbone in front
   ],

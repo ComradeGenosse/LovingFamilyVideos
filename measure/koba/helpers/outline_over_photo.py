@@ -1,7 +1,7 @@
 # outline of the furry model (from the rendered picture) drawn over the photograph
 import cv2,numpy as np,re,sys,os
 sys.path.insert(0,'./scripts'); None
-src=open('scripts/kobasheet.mjs').read(); B={m[0]:list(map(int,m[1].split(','))) for m in re.findall(r"(\w+): \{ box: \[([\d, ]+)\]",src)}
+src=open('scripts/kobaheads.mjs').read(); B={m[0]:list(map(int,m[1].split(','))) for m in re.findall(r"(\w+): \{ box: \[([\d, ]+)\]",src)}
 def one(n,h):
     x0,y0,x1,y1=B[n]; w=int((x1-x0)*h/(y1-y0)); a=cv2.resize(cv2.imread(f'photos/koba/{n}.jpg')[y0:y1,x0:x1],(w,h),interpolation=cv2.INTER_AREA); b=cv2.resize(cv2.imread(f'frames/k_{n}.jpg'),(w,h),interpolation=cv2.INTER_AREA)
     bg=np.median(b[:6,:].reshape(-1,3),0) if n not in('lying',) else b[3,3]; bg=b[2,w//2] if n in('lick','front34') else b[2,2] if n not in('front_above','profR','selfie','lookup') else b[2,w-3]
