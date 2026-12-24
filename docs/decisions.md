@@ -136,7 +136,7 @@ They were enough. The dishwasher, the cabinet doors and the floorboards give the
 
 The suggestion he said yes to: 30 to 45 seconds on the same driveway. Prana trots out and waits, and Koba peeks around the garage door. He comes out wagging, and they end side by side with a head tilt.
 
-*Result:* "Koba Comes Out", 37.5 seconds, eight shots (`docs/koba-comes-out.md`). The fur engine draws any number of dogs into one picture. The first film comes out unchanged: "as approved", no difference. SCENE_STATE
+*Result:* "Koba Comes Out", 37.5 seconds, eight shots (`docs/koba-comes-out.md`). The fur engine draws any number of dogs into one picture. The first film comes out unchanged: "as approved", no difference. He found the first version choppy and Koba's legs too thin (24 December); both were corrected ("movement and legs are way better now"). Then he sent 17 photographs of his garage and asked for it, and for both cars, to be rebuilt from them (`docs/garage.md`). The owner approved the full render on 24 December 2026 ("looks good proceed with render"); it is made on his own computer.
 
 *Owner,* to the rough version: "the coba has kind of little thin stick legs and some of the animation was a little choppy and weird but I don't think it was because of the missing frames. He was kind of like wiggly when he was standing next to prana and they were facing the camera". And to the render time: "Whoa! The render's going to take 2 hours? Is it even using my CPU at like full bore". It was not: it ran on a cloud computer with two cores.
 

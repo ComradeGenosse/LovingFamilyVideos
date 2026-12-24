@@ -6,13 +6,13 @@
 |---|---|---|
 | `film/Prana_Steps_Out_1080p.mp4` | the finished film, 58.5 MB, 15.0 s, 1920 × 1080, 30 fps, H.264 (quality CRF 16), sound AAC 256 kbit/s | `npm run render`, or a double-click on `Render Prana.cmd` on Windows → `out/Prana_Steps_Out_1080p.mp4` |
 
-| `film/Koba_Comes_Out_1080p.mp4` | the scene with both dogs, FILM2_SIZE, 37.5 s, 1920 × 1080, 30 fps, H.264 (CRF 16), sound AAC 256 kbit/s. SCENE_STATE | `npm run scene:render` → `out/Koba_Comes_Out_1080p.mp4` |
+| `film/Koba_Comes_Out_1080p.mp4` | the scene with both dogs, 37.5 s, 1920 × 1080, 30 fps, H.264 (CRF 16), sound AAC 256 kbit/s. Made on the owner's own computer | `npm run scene:render` → `out/Koba_Comes_Out_1080p.mp4` |
 
 A new render goes to `out/` and never overwrites them.
 
 Checked on the first film: 450 frames, right length, size and frame rate, no black or frozen stretch, loudness −17.2 dB on average and −3.8 dB at the peak. The picture was looked at in 25 sample frames. **Nobody but the owner has listened to it.**
 
-FILM2_CHECK
+The scene was checked on stills of every shot and with a low-resolution run before the full render.
 
 ## Pictures that show the approved state
 
@@ -42,7 +42,7 @@ When the owner approves a new state, replace these files in the same commit.
 | Moments of the scene as pictures | `node scripts/scene.mjs beats 28.7,60 0.5` | `frames/s_0404.jpg` … | 10 s to start, then 5 to 15 s each |
 | Quick look at the scene | `node scripts/scene.mjs strip 0 1124 3 0.4` | `frames/strip/` | 4 to 8 s each |
 | Music and sounds of the scene | `npm run scene:music` | `audio/scene.wav`, `audio/scene_events.json` | about 10 s |
-| The whole scene | `npm run scene:render` | `out/Koba_Comes_Out_1080p.mp4` | FILM2_TIME |
+| The whole scene | `npm run scene:render` | `out/Koba_Comes_Out_1080p.mp4` | 10 to 16 s per picture and processor core on a small cloud computer, so one to two hours there; much faster on a PC with many cores |
 | Is it still the approved film? | `npm run check` | screen; differing frames in `frames/check_*.jpg` | 2 to 3 minutes |
 | Prana beside her photos | `npm run sheet` | `out/Prana_photo_beside_model.jpg` | 3 to 4 minutes |
 | Close comparison of markings, eyes, ears, mouth, body | then `python3 scripts/sheet.py details` | `out/Prana_1_markings.jpg`, `out/Prana_2_eyes_ears_mouth_body.jpg` | seconds |

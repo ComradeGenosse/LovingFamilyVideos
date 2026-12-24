@@ -12,10 +12,10 @@ Times are in beats; one beat is 0.469 s. Frame = beat × 14.06.
 
 | Shot | Beats | Seconds | What happens | Camera |
 |---|---|---|---|---|
-| house | 0 – 9 | 0 – 4.2 | Evening. The garage door goes up, Prana stands there and sets off | glides in from the street |
+| house | 0 – 9 | 0 – 4.2 | Evening. Both garage doors go up, the left one first. Prana stands behind the left car and sets off | glides in from the street |
 | out | 9 – 17 | 4.2 – 8.0 | She trots down the drive, pleased with herself | walks backward in front of her and round her |
 | wait | 17 – 27 | 8.0 – 12.7 | She stops. Nobody behind her. She looks at us, looks back, tilts her head at us, and calls into the garage: boof | low, slowly nearer |
-| peek | 27 – 39 | 12.7 – 18.3 | An empty garage. A nose, one eye, two ears. He ducks away, comes creeping back, tilts his head and smiles | at the door post, slowly nearer |
+| peek | 27 – 39 | 12.7 – 18.3 | Nobody between the two cars. A nose, one eye, two ears. He ducks away, comes creeping back, tilts his head and smiles | at the door post, slowly nearer |
 | call | 39 – 47 | 18.3 – 22.0 | Over her shoulder: she tilts her head, he tilts his; she the other way, he too; and out he comes | behind her; the focus goes from her to him |
 | koba | 47 – 54 | 22.0 – 25.3 | He trots out, tail up and wagging | in front of him, round to the other side |
 | meet | 54 – 63 | 25.3 – 29.5 | Nose to nose, sniffing. He kisses her on the nose, she pulls back, he bows: play with me | from the side, in front of the evening sky |
@@ -71,6 +71,6 @@ Prana's voice in the music is the whistle, with her tune from the first film. Ko
 
 ## Not perfect, not tested
 
-NOT_TESTED
+- **Not tested:** the double-click version had not been tried on Windows with this scene when this was written. `scene.html` in a browser window was never tried; the scene is made for rendering, not for live playback.
 
 The first film comes out the same as before: `npm run check` says "as approved", with no difference at all.

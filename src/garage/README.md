@@ -48,7 +48,7 @@ Paint and glass mirror the garage itself. A part that has such surfaces returns 
 - **The two cars** are there because the owner asked for them; the left one is his wife's, and she should recognise it by its outline. Size, proportions, stance, roofline and the outline of the glass as a whole come from the photographs, as exactly as you can. What is a maker's own styling stays out, as agreed with the owner: badges, lettering, plates, the grille shape, the graphics of the lamps, nose panel, window-corner kink, bumper sculpture, wheel design. Plain parts of our own take their place.
 - **No people**, and none of the neighbours' houses or cars.
 - The photographs in `ref/garage/` show licence plates and the neighbourhood. **They must never leave `ref/`** (not in git) except inside comparison pictures under `/tmp/garage/`. Never write down what is on a plate.
-- Dogs walk here: keep z -0.85 … 0 free of anything across x -0.95 … 2.5 (the mower and the wire shelf stand further left).
+- Dogs walk here: keep z -0.80 … 0 free of anything across x -0.95 … 1.85 (the mower and the wire shelf stand further left).
 
 ## Looking at it
 

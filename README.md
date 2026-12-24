@@ -42,6 +42,7 @@ Open `index.html` in Chrome (double-click works). While it plays, her fur is dra
 | assembly | `src/dog.js` |
 | collar and name tag | `src/collar.js` |
 | the house, garage, porch, garden, the concrete | `src/house.js` |
+| the garage with both cars in the scene with Koba | `src/garage/`, explained in `docs/garage.md` |
 | lighting for each shot | `LOOK` in `src/main.js` |
 | depth of field, glow, colour grade | `src/post.js` |
 | motion blur | `src/motion.js` (add `?still=1` to the page to switch it off) |
