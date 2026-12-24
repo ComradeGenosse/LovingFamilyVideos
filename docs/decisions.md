@@ -138,7 +138,11 @@ The suggestion he said yes to: 30 to 45 seconds on the same driveway. Prana trot
 
 *Result:* "Koba Comes Out", 37.5 seconds, eight shots (`docs/koba-comes-out.md`). The fur engine draws any number of dogs into one picture. The first film comes out unchanged: "as approved", no difference. SCENE_STATE
 
-**Lessons.** Write the acting as directions in beats, one list per dog, and let a small program turn them into poses; then two dogs can answer each other to the tenth of a second. Draw the whole scene small and thinly furred before judging a single picture: most corrections were about framing and timing, not about the dogs. Three renders side by side do not fit into 8 GB of memory; two do.
+*Owner,* to the rough version: "the coba has kind of little thin stick legs and some of the animation was a little choppy and weird but I don't think it was because of the missing frames. He was kind of like wiggly when he was standing next to prana and they were facing the camera". And to the render time: "Whoa! The render's going to take 2 hours? Is it even using my CPU at like full bore". It was not: it ran on a cloud computer with two cores.
+
+*Changed:* Koba's legs measured and made about a quarter thicker (`docs/koba.md`, round 4). The wiggle: his whole body had swayed with the wag, 16 mm to each side four times a second; now only the rump swings round the shoulders (`rear` in `pose.js`) and the chest moves less than 3 mm. Slower wag, calmer trot, slower creep round the door post. `Render Koba.cmd` renders the scene on the owner's own PC with a double-click.
+
+**Lessons.** From the front one does not see the tail, so a wag that moves the whole dog looks like a fault. Measure how far each part of a dog moves, not only how it looks in stills. Say at once on which computer a render runs, and offer the owner's own if it is faster. Write the acting as directions in beats, one list per dog, and let a small program turn them into poses; then two dogs can answer each other to the tenth of a second. Draw the whole scene small and thinly furred before judging a single picture: most corrections were about framing and timing, not about the dogs. Three renders side by side do not fit into 8 GB of memory; two do.
 
 ## Choices worth knowing
 

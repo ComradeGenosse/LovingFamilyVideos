@@ -48,8 +48,8 @@ Open `index.html` in Chrome (double-click works). While it plays, her fur is dra
 | music and sound effects | `scripts/music.py` |
 | anything in the scene with both dogs | `src/scene/`, see `docs/koba-comes-out.md` |
 
-## Render the film on your computer
-On Windows, double-click `Render Prana.cmd`. Anywhere else, with Node.js 20 or newer, run `node scripts/film.mjs` in this folder.
+## Render the films on your computer
+On Windows, double-click `Render Prana.cmd` for the first film or `Render Koba.cmd` for the scene with both dogs. Anywhere else, with Node.js 20 or newer, run `node scripts/film.mjs` in this folder.
 The first time it fetches a browser and FFmpeg into this folder. It uses as many processor cores as it sensibly can, keeps what is done if you stop it, and writes `out/Prana_Steps_Out_1080p.mp4`.
 
 ## Rebuild and export

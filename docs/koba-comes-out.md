@@ -46,6 +46,8 @@ npm run scene:render                             the whole scene: out/Koba_Comes
 npm run scene:render -- --frames 380-548 --name peek      one shot, with its sound
 ```
 
+On Windows, a double-click on `Render Koba.cmd` renders the whole scene and fetches what it needs.
+
 `npm run scene:render` carries on where it stopped, like the render of the first film.
 
 Directions look like this: `roll: [[69, 0], [69.6, -0.36], [71.6, -0.35], [72.2, 0.34]]` means "head straight at beat 69, tilted by beat 69.6, held, tilted the other way by 72.2". Moments are lists of beats: `boofs: [75.0]`, `blinks: [[64.6], [67.7]]`.
@@ -65,6 +67,7 @@ Prana's voice in the music is the whistle, with her tune from the first film. Ko
 - **One fur density per dog and shot**, worked out from the moment the dog is nearest. When it followed the camera instead, the fur changed its pattern in the middle of a shot.
 - **A soft foreground.** Seen over her shoulder, Prana is out of focus right in front of the lens, and her outline has to melt over the sharp garage behind her (`foreground` in `src/post.js`, used in the shot "call" only).
 - Motion blur (`src/motion.js`) follows every dog in the list.
+- **A wag stays in the rear.** `rear` in `pose.js` swings the rump round the shoulders; chest and head keep still. When the whole dog swayed with the tail, it looked like a jitter from the front.
 
 ## Not perfect, not tested
 

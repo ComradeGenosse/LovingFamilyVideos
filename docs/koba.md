@@ -1,10 +1,15 @@
 # Koba
 
-The owner's second corgi, he/him. **Approved on 24 December 2026** (tag `koba-approved`): "that looks great go aehad nad render the scene please!" Keep him as he is. He plays in "Koba Comes Out" (`docs/koba-comes-out.md`).
+The owner's second corgi, he/him. **Approved on 24 December 2026** (tag `koba-approved`): "that looks great go aehad nad render the scene please!" He plays in "Koba Comes Out" (`docs/koba-comes-out.md`).
 
 - **Round 1** (23 December, tag `koba-1`): shown, **head rejected**. The owner: "look at kobs head, his face/snout is all pulled out and elongated can you fix it and make it more real loking", "like u made him look like he has a tiny jaw lol".
 - **Round 2** (24 December, branch `koba-v2`, tag `koba-2`): new head, eyes, ears, mouth and coat. Shown.
 - **Round 3** (24 December, tag `koba-3`): his real size, build, legs and tail, after the owner sent two kitchen photos and a video of both dogs. **Approved.**
+- **Round 4** (24 December, after the rough version of the scene): "the coba has kind of little thin stick legs". Legs and paws about a quarter thicker, hair hanging down under his chest. ROUND4_STATE
+
+## Round 4: legs
+
+How wide his legs are had never been measured, only how long. Three pictures show it: `leaves` (sitting, seen from the front; the scale comes from his eyes), the kitchen video from the front, and the picture on the mat. With the fur on, from the front: paw 1.85 inches across, just above it 1.4, wrist 1.65, forearm 1.8 to 2.2. Round 3 had 1.4, 1.1, 1.25 and 1.5 to 1.8. The hind legs were about a fifth too thin below the hock. The numbers are in `LEGS` and `TOE` in `body.js`; `fringe` in `coat.js` is the longer hair under the chest, which hides the smooth line that made the legs look stuck on.
 
 ## Round 3: size and build
 
@@ -12,7 +17,7 @@ All of it measured in the kitchen, where both dogs stand on the same floor: `mea
 
 - **Taller, on longer legs.** About 14 inches at the shoulder against Prana's 12½. The difference is all leg: his belly is 6½ inches off the floor, hers 3. Heights go from her to him and back through `lifted()` and `lowered()` in `body.js`, so the code that dresses him can go on thinking in her heights.
 - **Shallower chest, tucked belly, shorter back** (`BODY.longer` 0.135, hers 0.19). From the front the chest is a wedge.
-- **Hind feet well under him** (`UNDER` in `pose.js`), front paws 1.7 inches across, about a fifth narrower than hers, pale claws (`claws.js`).
+- **Hind feet well under him** (`UNDER` in `pose.js`), front paws narrower than hers (too narrow, see round 4), pale claws (`claws.js`).
 - **Tail:** a full brush, about 10 inches, smooth tan and a long white fan at the end. At ease it hangs down his thighs and the white end curls forward (`tailUp` -1, the resting pose); happy it goes up over his back (`tailUp` 0.9, `tailCurl` 1.5).
 - **Coat:** white belly to the groin, a paler ridge along the shoulder blade with a dark seam behind it, longer hair on the bib and rump.
 - **Neck:** he walks with his head stretched far forward. Prana's skin weights folded the bib into a sharp crease there; on him the front of the neck gives way evenly (`neckShare` in `coat.js`).

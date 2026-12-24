@@ -12,7 +12,7 @@ Measured on 24 December from two photos and one 16-second video of both dogs in 
 | elbow | 6.0 to 6.9 | 2.6 to 3.0 |
 | wrist, hock | 2.7 to 3.1, 3.4 to 3.7 | 1.1, 1.9 |
 | front to hind paws, standing | 13 to 14.6 | 15.5 |
-| front paw across | 1.7 | not measured |
+| front paw across | 1.85 (first read as 1.7; corrected with the photo among the leaves, see `docs/koba.md`, round 4) | not measured |
 
 With the size left free, the models come out at 24.0 to 26.2 inches per unit for Koba (five pictures) and 25.6 for Prana (the picture that shows both). So the dogs are right against each other to about 4 %, half an inch in height.
 
