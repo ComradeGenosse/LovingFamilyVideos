@@ -3,11 +3,13 @@
 // measured on the photographs: his lips simply lie on each other, the chin stays below them in full depth, and the corners rest where they were sculpted.
 import * as H from './head.js';
 import { CONTROLS as HERS, muscles as hers } from 'base:face.js';
+import { lowered } from './body.js';
 import { clamp, mix, sstep } from '../../sdf.js';
 
 const V = (k, v) => (k <= 1e-5 ? null : v.map((q) => q * k));
 const lowS = (y, z, x) => { const [b, c] = H.turnJaw(y, z, -H.JAW_OPEN); return b - H.lipY(c, Math.abs(x)); }; // height above the edge of the lower lip, mouth shut
 export const CONTROLS = { ...HERS };
+for (const k of ['ribs', 'bib']) CONTROLS[k] = (x, y, z, ...q) => HERS[k](x, (lowered(H.HO[1] + y * H.EU) - H.HO[1]) / H.EU, z, ...q); // breathing: the same places on a taller dog
 // the lower jaw is a slender U when he pants; shut, its lips spread until they lie flush under the upper ones
 CONTROLS.lipShut = (x, y, z, j, n) => {
   if (z < -0.40 || n === 'nose' || /^(teeth|gum)/.test(n)) return null; const a = Math.abs(x);

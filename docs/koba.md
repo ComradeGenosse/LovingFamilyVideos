@@ -3,7 +3,21 @@
 The owner's second corgi, he/him. Not animated, not in any scene.
 
 - **Round 1** (23 December, tag `koba-1`): shown, **head rejected**. The owner: "look at kobs head, his face/snout is all pulled out and elongated can you fix it and make it more real loking", "like u made him look like he has a tiny jaw lol".
-- **Round 2** (24 December, branch `koba-v2`, tag `koba-2`): new head, eyes, ears, mouth and coat. **Shown, waiting for the owner's yes.**
+- **Round 2** (24 December, branch `koba-v2`, tag `koba-2`): new head, eyes, ears, mouth and coat. Shown.
+- **Round 3** (24 December, tag `koba-3`): his real size, build, legs and tail, after the owner sent two kitchen photos and a video of both dogs. **Shown, waiting for the owner's yes.**
+
+## Round 3: size and build
+
+All of it measured in the kitchen, where both dogs stand on the same floor: `measure/koba/kitchen/README.md` has the numbers. **One unit is 25.3 inches (0.64 m), for both dogs.**
+
+- **Taller, on longer legs.** About 14 inches at the shoulder against Prana's 12½. The difference is all leg: his belly is 6½ inches off the floor, hers 3. Heights go from her to him and back through `lifted()` and `lowered()` in `body.js`, so the code that dresses him can go on thinking in her heights.
+- **Shallower chest, tucked belly, shorter back** (`BODY.longer` 0.135, hers 0.19). From the front the chest is a wedge.
+- **Hind feet well under him** (`UNDER` in `pose.js`), front paws 1.7 inches across, about a fifth narrower than hers, pale claws (`claws.js`).
+- **Tail:** a full brush, about 10 inches, smooth tan and a long white fan at the end. At ease it hangs down his thighs and the white end curls forward (`tailUp` -1, the resting pose); happy it goes up over his back (`tailUp` 0.9, `tailCurl` 1.5).
+- **Coat:** white belly to the groin, a paler ridge along the shoulder blade with a dark seam behind it, longer hair on the bib and rump.
+- **Neck:** he walks with his head stretched far forward. Prana's skin weights folded the bib into a sharp crease there; on him the front of the neck gives way evenly (`neckShare` in `coat.js`).
+
+Small things still visible: the waves in the coat over his rump are only hinted at; in the photo on the mat the model's rump stands about an inch too far out.
 
 ## Round 2: what was wrong, what changed
 
@@ -12,13 +26,13 @@ Why round 1 was wrong:
 - In both side photos his chin is sunk in a pillow, and the edge of the pillow had been measured as his jaw.
 - The neck filled the space right behind the chin, so the rear half of the jaw disappeared.
 - His eyes were about a quarter too large for his head, which stretched the snout to fit.
-- **Prana's mouth muscles.** Hers tuck the lower jaw up behind the upper lips when the mouth shuts. On him that hid about a centimetre of jaw that had been measured correctly. His own muscles are in `src/dogs/koba/face.js`.
+- **Prana's mouth muscles.** Hers tuck the lower jaw up behind the upper lips when the mouth shuts. On him that hid about 6 mm of jaw that had been measured correctly. His own muscles are in `src/dogs/koba/face.js`.
 
 What changed:
 
 - Two more photos show jaw and throat free (`selfie`, `lookup`; people painted out). Where he touches the pillow the outline now counts as "at least this far" (`'rest'` in `outline.py`).
 - The head is made from his own copy of the form, `form.js`, stretched by `head.js` with 21 numbers. Eye size is one of them (23 % smaller than Prana's). The fit forbids a dip behind the brow and dents in the cheeks.
-- The underside of the jaw was measured with the fur on, against the outline in the photos (`fur_vs_outline.py`): it stays within about 6 mm of it from chin to throat, except at the corner of the mouth when he looks up (10 mm).
+- The underside of the jaw was measured with the fur on, against the outline in the photos (`fur_vs_outline.py`): it stays within about 4 mm of it from chin to throat, except at the corner of the mouth when he looks up (6 mm).
 - Where his eyes sit along the snout was left to the photos as a free number once more: they are where they should be.
 - Lips: the lower one comes forward under the nose and meets the upper one edge to edge, to the sides it goes in behind it.
 - Eyes: nearly black, with a soft dark surround of skin and single dark hairs instead of a mauve ring, hardly any wet line on the lower lid.
@@ -41,7 +55,8 @@ Helpers, all run from the project folder: `node scripts/dogs.mjs koba` (build, 6
 - Black nose with two round lobes on top and a pink wedge running down between them. Rosy skin up the bridge.
 - Narrower head and slimmer ears than Prana, longer-looking muzzle, eyes so dark a brown that they look black indoors, pink lower lip with black spots.
 - White collar all round the neck, white front legs and feet, a white stripe down the front of each thigh, dark hairs on the back.
-- A full tail, tan with a white tip.
+- Long legs for a corgi, a short back, a tucked white belly.
+- A long full tail, tan with a white end.
 
 ## How he was made
 
@@ -58,9 +73,8 @@ Run `node measure/koba/mesh.mjs` first; the Python tools read what it writes to 
 
 ## Not known, not tested
 
-- **Body length, leg length and height are Prana's.** No photo shows him standing from the side. A standing photo from each side settles it (`BODY`, `LEG`).
-- His size next to Prana is a guess: the same.
-- How he carries his tail when standing or walking is a guess.
+- **Walking and wagging were never drawn as movement.** For the walk, from the kitchen pictures: the head goes far forward (`neckPitch` about 0.8, `headPitch` about -0.9), and a front paw reaching out needs about -0.35 of paw pitch, or the leg kinks at the wrist.
+- `src/follow.js` (fur and ears lagging behind a movement) still looks for its points where Prana's body has them.
 - No photo shows a collar, so he has none. `COLLAR_ON` in his `config.js` turns one on; the tag would still say PRANA.
-- Walking and wagging were never drawn. Drawn: mouth shut to wide open, smiling, eyes shut, ears turned, tail up and curled.
-- Three photos show people. One is not in the repository; from `selfie` and `lookup` only the dog was kept, the rest is painted over.
+- Drawn as stills: standing, tail down and up, mouth shut to wide open, smiling, eyes shut, ears and head turned, neck stretched, low and high.
+- Three of the first photos show people. One is not in the repository; from `selfie` and `lookup` only the dog was kept, the rest is painted over. The kitchen video stays out: it carries the place where it was filmed, and a person is in it.

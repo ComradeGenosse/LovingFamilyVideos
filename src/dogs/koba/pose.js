@@ -9,7 +9,7 @@ export const NEUTRAL = {
   x: 0, z: 0, yaw: 0, bob: 0, roll: 0, pitch: 0, hipSway: 0, spineBend: 0, 
   neckPitch: 0.26, headYaw: 0, headPitch: -0.22, headRoll: 0,
   jaw: 0, smile: 0, browL: 0, browR: 0, lidL: 0, lidR: 0, squint: 0, frown: 0, sniff: 0, puff: 0, pant: 0, lop: 0.16, lookX: 0, lookY: 0, cross: 0, pupil: 0.58, breath: 0, face: null,
-  earL: 0, earR: 0, earTipL: 0, earTipR: 0, earOutL: 0, earOutR: 0, earYawL: -0.40, earYawR: -0.40, /* KOBA: at rest his ears open to the side (mean of nine photographs, measure/koba/ears.mjs) */ shift: 0, tongue: 0, tongueSway: 0, tail: 0, tagX: 0, tagZ: 0,
+  earL: 0, earR: 0, earTipL: 0, earTipR: 0, earOutL: 0, earOutR: 0, earYawL: -0.40, earYawR: -0.40, /* KOBA: at rest his ears open to the side (mean of nine photographs, measure/koba/ears.mjs) */ shift: 0, tongue: 0, tongueSway: 0, tail: 0, tailUp: -1.0, tailCurl: -0.95, tailYaw: 0.12, /* KOBA: at ease his tail hangs down his thighs and the white end curls forward; happy it goes up over his back: tailUp 0.9, tailCurl 1.5 (kitchen) */ tagX: 0, tagZ: 0,
   feet: null, // {FL,FR,HL,HR}: [dx, dy, dz, pawPitch] offsets from the rest stance
 };
 export const LID_REST = [0.17, 0.17]; /* KOBA: round, wide-awake eyes (photographs from the front) */ // how far her lids sit over the eyes when she is at ease: upper, lower
@@ -37,7 +37,7 @@ export function poseBones(dog, s0) { // skeleton only; returns what the skin nee
   b.spine.rotation.set(-s.pitch * 0.4, -s.spineBend * 0.10, -s.hipSway * 0.07 * 0.8); b.chest.rotation.set(-s.pitch * 0.4 - s.breath * 0.006, -s.spineBend * 0.10 - s.shift * 0.022, -s.roll * 0.4 + s.shift * 0.018);
   b.neck.rotation.set(s.neckPitch - 0.26, s.headYaw * 0.35, s.headRoll * 0.25, 'YXZ'); // the sculpt already stands in the neutral pose
   b.head.rotation.set(s.headPitch + 0.22, s.headYaw * 0.65, s.headRoll * 0.75, 'YXZ');
-  { const w = s.tail, c = s.tailCurl || 0, y = s.tailYaw || 0; b.tail.rotation.set(0.45 * (s.tailUp || 0), w * 0.42 + y, 0); b.tail2.rotation.set(0.30 * (s.tailUp || 0) + 0.30 * c, w * 0.30 + 0.5 * y, 0); b.tail3.rotation.set(0.45 * c, w * 0.26 + 0.5 * y, 0); b.tail4.rotation.set(0.45 * c, w * 0.22 + 0.4 * y, 0); } // KOBA: tail wags from side to side, tailUp lifts it, tailCurl rolls it toward his back, tailYaw lays it to one side
+  { const w = s.tail, c = s.tailCurl || 0, y = s.tailYaw || 0; b.tail.rotation.set(0.75 * (s.tailUp || 0), w * 0.42 + y, 0); b.tail2.rotation.set(0.35 * (s.tailUp || 0) + 0.30 * c, w * 0.30 + 0.5 * y, 0); b.tail3.rotation.set(0.45 * c, w * 0.26 + 0.5 * y, 0); b.tail4.rotation.set(0.45 * c, w * 0.22 + 0.4 * y, 0); } // KOBA: tail wags from side to side, tailUp lifts it, tailCurl rolls it toward his back, tailYaw lays it to one side
   /* face */
   const jaw = -JAW_OPEN * 1.04 * (1 - Math.min(1, s.jaw * 4)) - JAW_OPEN * Math.min(1, s.jaw * 4) + s.jaw * 0.40, lids = [0, 0, 0, 0]; b.jaw.rotation.x = jaw; // the rest angle brings the lips together (KOBA: 1.04 instead of 1.42, so his jaw keeps its measured depth)
   for (const [k, sg] of [['L', 1], ['R', -1]]) {
@@ -55,9 +55,9 @@ export function poseBones(dog, s0) { // skeleton only; returns what the skin nee
   /* legs, solved in root space so planted paws stay planted */
   const keep = dog.root.matrix.clone(); dog.root.updateMatrixWorld(true);
   const inv = dog.root.matrixWorld.clone().invert(); const proxy = (bone) => ({ matrixWorld: inv.clone().multiply(bone.matrixWorld) });
-  const feet = s.feet || {};
+  const feet = s.feet || {}, UNDER = 0.055; // KOBA: he stands with his hind feet well under him
   for (const [k, sg] of [['L', 1], ['R', -1]]) {
-    const f = feet['F' + k] || [0, 0, 0, 0], h = feet['H' + k] || [0, 0, 0, 0], LF = dog.legs.front, LH = dog.legs.hind;
+    const f = feet['F' + k] || [0, 0, 0, 0], h0 = feet['H' + k] || [0, 0, 0, 0], h = [h0[0], h0[1], h0[2] + UNDER, h0[3]], LF = dog.legs.front, LH = dog.legs.hind;
     // when the heel lifts the ankle moves around the toes
     const toe = (c, paw, q) => { const dz = c[1] - (paw + 0.03), dy = c[0], ca = Math.cos(q), sa = Math.sin(q); return [dy * ca - dz * sa, paw + 0.03 + dy * sa + dz * ca]; };
     const [fy, fz] = toe(LF.c, LF.paw, f[3]), [hy, hz] = toe(LH.c, LH.paw, h[3]);
@@ -66,7 +66,7 @@ export function poseBones(dog, s0) { // skeleton only; returns what the skin nee
     solveLeg(b['hp' + k], b['kn' + k], b['hk' + k], LH, new THREE.Vector3(sg * LH.x + h[0], hy + h[1], hz + h[2]), 1, h[3], proxy(b.hips));
   }
   const ct = dog.root.userData.contact; // contact shadows fade as a paw lifts
-  for (const [k, sg] of [['L', 1], ['R', -1]]) for (const [n, l] of [['F', dog.legs.front], ['H', dog.legs.hind]]) { const f = feet[n + k] || [0, 0, 0, 0], m = ct[n + k]; m.position.set(sg * l.x, 0.004, l.paw + f[2]); m.material.opacity = 0.8 * Math.exp(-f[1] * 28); }
+  for (const [k, sg] of [['L', 1], ['R', -1]]) for (const [n, l] of [['F', dog.legs.front], ['H', dog.legs.hind]]) { const f = feet[n + k] || [0, 0, 0, 0], m = ct[n + k]; m.position.set(sg * l.x + f[0], 0.004, l.paw + f[2] + (n === 'H' ? UNDER : 0)); m.material.opacity = 0.8 * Math.exp(-f[1] * 28); }
   dog.root.updateMatrixWorld(true);
   return { s, jaw, lids, S };
 }

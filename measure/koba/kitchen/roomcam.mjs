@@ -1,0 +1,5 @@
+// One camera of the kitchen as seen from a dog standing at (px, py), turned by th, S inches to the unit: what bodyPhoto() in src/lookdev.js needs. Runs in the page.
+export function roomCam() {
+  const T = cfg.THREE;
+  window.roomCam = (c, st) => { const q = new T.Quaternion().setFromAxisAngle(new T.Vector3(...c.rotvec).normalize(), Math.hypot(...c.rotvec)), Rm = new T.Matrix4().makeRotationFromQuaternion(q), t = [Math.cos(st.th), Math.sin(st.th)], M = new T.Matrix4().makeBasis(new T.Vector3(-t[1], t[0], 0), new T.Vector3(0, 0, 1), new T.Vector3(t[0], t[1], 0)), F = new T.Matrix4().makeScale(1, -1, -1), Rb = F.clone().multiply(Rm).multiply(M), v = new T.Vector3(st.px - c.C[0], st.py - c.C[1], (st.pz || 0) - c.C[2]).applyMatrix4(F.clone().multiply(Rm)).multiplyScalar(1 / st.S), qq = new T.Quaternion().setFromRotationMatrix(Rb), a = 2 * Math.acos(Math.min(1, Math.abs(qq.w))), s = Math.sqrt(1 - qq.w * qq.w) || 1, sg = qq.w < 0 ? -1 : 1; return { rotvec: [qq.x, qq.y, qq.z].map((x) => (sg * x * a) / s), t: v.toArray(), f: c.f, size: c.size }; };
+}

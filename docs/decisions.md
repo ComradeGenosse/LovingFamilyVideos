@@ -120,6 +120,16 @@ With it came fifteen photos and a four-second video from above. `npm run check` 
 
 *Result:* new head, mouth, eyes, ears and coat (`docs/koba.md`). Prana's film: "as approved" afterwards. **Shown; not approved yet.** Not animated.
 
+### 11. Koba, round 3: size and build (24 December)
+
+*Owner,* with two kitchen photos and a video of both dogs: "can you use these photos as well as this video to get what you need for size and standing size? let me know if it doesnt give you wahat you need?"
+
+They were enough. The dishwasher, the cabinet doors and the floorboards give the scale; both dogs stand on the same floor.
+
+*Result:* one unit is 25.3 inches for both dogs. Koba stands about 14 inches at the shoulder, Prana about 12½, and the difference is all leg. His legs, chest, belly, back, paws and tail were rebuilt (`docs/koba.md`, `measure/koba/kitchen/`). Prana was not touched: "as approved" afterwards. **Shown; not approved yet.** Not animated.
+
+**Lessons.** Ask for one picture with both dogs on the same floor and something of known size in it; that settles more than ten portraits. Look into the hidden data of every photo and video before it goes into a public repository: this video carried the coordinates of the home. A comb of long white hair goes blotchy when it is too dense, not when it is too thin.
+
 ## Choices worth knowing
 
 | Choice | Why |

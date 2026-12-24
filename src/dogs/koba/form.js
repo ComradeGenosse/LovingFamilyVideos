@@ -8,7 +8,7 @@
 import { smin, smax, ellipsoid, cone, clamp, mix, sstep } from '../../sdf.js';
 
 export const EU = 0.146;                 // metres per eye unit
-export const HO = [0, 0.638, 0.466];     // where the origin sits on the standing dog: her neck is as long as in the standing photographs
+export const HO = [0, 0.699, 0.466];  /* KOBA: he stands taller (0.638) */     // where the origin sits on the standing dog: her neck is as long as in the standing photographs
 export const hp = (a) => [HO[0] + a[0] * EU, HO[1] + a[1] * EU, HO[2] + a[2] * EU];
 export const toEU = (x, y, z) => [(x - HO[0]) / EU, (y - HO[1]) / EU, (z - HO[2]) / EU];
 
