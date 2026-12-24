@@ -5,7 +5,7 @@ The owner's second corgi, he/him. **Approved on 24 December 2026** (tag `koba-ap
 - **Round 1** (23 December, tag `koba-1`): shown, **head rejected**. The owner: "look at kobs head, his face/snout is all pulled out and elongated can you fix it and make it more real loking", "like u made him look like he has a tiny jaw lol".
 - **Round 2** (24 December, branch `koba-v2`, tag `koba-2`): new head, eyes, ears, mouth and coat. Shown.
 - **Round 3** (24 December, tag `koba-3`): his real size, build, legs and tail, after the owner sent two kitchen photos and a video of both dogs. **Approved.**
-- **Round 4** (24 December, after the rough version of the scene): "the coba has kind of little thin stick legs". Legs and paws about a quarter thicker, hair hanging down under his chest. ROUND4_STATE
+- **Round 4** (24 December, after the rough version of the scene): "the coba has kind of little thin stick legs". Legs and paws about a quarter thicker, hair hanging down under his chest. Approved the same day together with his calmer movement ("movement and legs are way better now"), tag `koba-4-approved`.
 
 ## Round 4: legs
 

@@ -16,11 +16,12 @@ export const LID_REST = [0.17, 0.17]; /* KOBA: round, wide-awake eyes (photograp
 const M = new THREE.Matrix4(), T = new THREE.Vector3();
 const ang = (y, z) => Math.atan2(z, -y);
 
+const soft = (d, L) => { const e = 0.07 * L; return d < L - e ? d : L - e * Math.exp((L - e - d) / e); }; // KOBA: a leg never quite straightens: the last bit gives way, so that his knees do not snap in a trot
 function solveLeg(b0, b1, b2, rest, target, kneeSign, pawPitch, parent) {
   // rest: joint positions in the rest pose; target: ankle position in root space
   M.copy(parent.matrixWorld).invert(); T.copy(target).applyMatrix4(M).sub(b0.position);
   const l1 = Math.hypot(rest.b[0] - rest.a[0], rest.b[1] - rest.a[1]), l2 = Math.hypot(rest.c[0] - rest.b[0], rest.c[1] - rest.b[1]);
-  const phi = Math.atan2(T.x, -T.y), r = Math.hypot(T.x, T.y), d = clamp(Math.hypot(r, T.z), Math.abs(l1 - l2) + 0.004, (l1 + l2) * 0.999);
+  const phi = Math.atan2(T.x, -T.y), r = Math.hypot(T.x, T.y), d = clamp(soft(Math.hypot(r, T.z), l1 + l2), Math.abs(l1 - l2) + 0.004, (l1 + l2) * 0.999);
   const ad = Math.atan2(T.z, r), A = Math.acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1)), B = Math.acos(clamp((l2 * l2 + d * d - l1 * l1) / (2 * l2 * d), -1, 1));
   const au = ad + kneeSign * A, al = ad - kneeSign * B;
   const u0 = ang(rest.b[0] - rest.a[0], rest.b[1] - rest.a[1]), w0 = ang(rest.c[0] - rest.b[0], rest.c[1] - rest.b[1]);

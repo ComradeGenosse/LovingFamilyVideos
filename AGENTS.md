@@ -14,7 +14,7 @@ All of it is code: three.js, shapes made from formulas, a fur engine written for
 |---|---|
 | Finished film | 15.0 s, 1920 × 1080, 30 frames per second, H.264 with sound; approved on 23 December 2026 ("yay we love it!") |
 | Approved state | `film-1`, commit `64c18bf5`; pictures of it in `docs/approved/` |
-| Koba, the second dog | approved on 24 December 2026 after three rounds ("that looks great go aehad nad render the scene please!"), tag `koba-approved`; `docs/koba.md`. **Keep him as he is, like Prana** |
+| Koba, the second dog | approved on 24 December 2026 after three rounds ("that looks great go aehad nad render the scene please!"), his thicker legs and calmer movement in a fourth ("movement and legs are way better now"), tag `koba-4-approved`; `docs/koba.md`. **Keep him as he is, like Prana** |
 | The scene with both dogs | "Koba Comes Out", branch `two-dogs`; `docs/koba-comes-out.md` has the story, the files and how to change it. SCENE_STATE |
 | Next | whatever the owner says about the scene; for more dogs, read `docs/next-film.md` |
 
