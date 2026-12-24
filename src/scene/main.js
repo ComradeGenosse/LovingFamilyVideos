@@ -28,8 +28,8 @@ for (const { name, dog } of cast) { const L = dog.legs, P = PAWS[name], hind = L
 const L = {};
 L.hemi = new THREE.HemisphereLight('#7388b4', '#857462', 0.42);
 L.moon = new THREE.DirectionalLight('#9fb2de', 0.38); L.moon.position.set(6, 9, 10);
-/* the garage's own lamps (src/garage/lights.js), brought to the size of the set: light falls off with distance, so it grows with the square of the scale. Its spot light has to come before the key lamp: the ground tells them apart by their order (src/ambient.js) */
-{ const E = evening().group; for (const l of [...E.children]) if (l.isHemisphereLight) E.remove(l); E.traverse((l) => { l.position.multiplyScalar(FILM); if (l.isLight) { l.intensity *= Math.pow(FILM, l.decay ?? 2); l.distance *= FILM; } if (l.isSpotLight) { L.garage = l; l.shadow.camera.near = 0.25; l.shadow.camera.far = 16; l.shadow.radius = 3; } }); L.inside = E; }
+/* the garage's own lamps (src/garage/lights.js). Its spot light has to come before the key lamp: the ground tells them apart by their order (src/ambient.js) */
+{ const E = evening({ film: true, k: FILM }).group; E.traverse((l) => { if (l.isSpotLight) { L.garage = l; l.shadow.camera.far = 16; } }); L.inside = E; }
 L.sconceA = new THREE.PointLight('#ffdcb2', 8.5, 7.5, 1.7); L.sconceA.position.set(-1.62, 1.95, 0.55);
 L.sconceB = new THREE.PointLight('#ffdcb2', 8.5, 7.5, 1.7); L.sconceB.position.set(4.88, 1.95, 0.55);
 L.porch = new THREE.PointLight('#ffeed6', 14, 8, 1.6); L.porch.position.set(-4.0, 2.75, -0.55);

@@ -28,13 +28,13 @@ export function build({ M, S }) {
   const G = new THREE.Group(), DW = S.opening.w, DH = S.opening.h, SH = DH / 4, W = DW - 0.012 / FILM, f = (v) => v / FILM; // f: a length of the film's house front, in real metres
   /* ---------------------------------------------- places. Measured in the photographs with the survey's cameras; see the report */
   const Z = { back: 0.030, skin: 0.076, front: 0.086 }; // the door across its thickness, from the line of the rollers outward: rear edges, sheet, outer face
-  const T = { y: 2.365, r: 0.305, z: f(-0.10 + 0.0225) - Z.front, end: -2.46, x: 0.036, ...(S.track || {}) }; // rollers: height under the ceiling, radius of the curve, distance behind the opening, rear end of the track, how far outside the door
-  const FOOT = 0.06, HEAD = 0.075, LIFT = 2.17; // rollers above the lower and below the upper edge; how far the door travels
+  const T = { y: 2.365, r: 0.36, z: f(-0.10 + 0.0225) - Z.front, end: -2.46, x: 0.036, ...(S.track || {}) }; // rollers: height under the ceiling, radius of the curve, distance behind the opening, rear end of the track, how far outside the door
+  const FOOT = 0.06, HEAD = 0.075, LIFT = 2.14; // rollers above the lower and below the upper edge; how far the door travels
 
   /* ---------------------------------------------- materials */
   const outside = grain(new THREE.MeshStandardMaterial({ color: '#9c9387', roughness: 0.62, shadowSide: THREE.DoubleSide }), 9, 0.08); // as in house.js: the owner has approved it
   const inside = M.doorInside, zinc = M.galv.clone(); zinc.vertexColors = true; zinc.color.set('#ffffff'); zinc.name = 'doors: zinc'; // one material for all fittings: every part has its own shade
-  const GALV = '#8d9598', DULL = '#767d80', BRIGHT = '#c4c9cb', RUBBER = '#0e0d0c', RED = '#a01c16';
+  const GALV = '#6d7578', DULL = '#565d60', TRACK = '#5f6669', BRIGHT = '#b9bec0', RUBBER = '#0e0d0c', RED = '#a01c16';
   const timber = grain(new THREE.MeshStandardMaterial({ color: '#a0673a', roughness: 0.8 }), 5, 0.22, [7, 0.7, 7]);
   const knot = new THREE.MeshStandardMaterial({ color: '#4a2412', roughness: 0.8 }), strip = new THREE.MeshStandardMaterial({ color: '#8b877e', roughness: 0.7 });
   const holes = new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.5, side: THREE.DoubleSide, alphaTest: 0.5, map: canvas(64, 48, (k, w, h) => { k.fillStyle = '#8f9699'; k.fillRect(0, 0, w, h); k.globalCompositeOperation = 'destination-out'; k.beginPath(); k.arc(w / 2, h / 2, 10.5, 0, 7); k.fill(); }, { repeat: [1, 1] }) });
@@ -70,7 +70,7 @@ export function build({ M, S }) {
     else k.box(zinc, W, f(0.034), f(0.012), 0, 0, Z.front - f(0.0225 - 0.0135) , { colour: RUBBER }); // a tongue closes the joint
     if (top) { for (const s of [-1, 1]) { const x = s * (W / 2 - 0.046); k.box(zinc, 0.066, 0.10, 0.003, x, SH - 0.055, face - 0.0015, { colour: DULL }); // top fixtures: a bright bracket that stands out, with the last roller at its end
         const y = SH - HEAD, q = 0.45; k.box(zinc, 0.064, 0.080, 0.003, x, y + 0.024, face - 0.020, { rx: -q, colour: BRIGHT }); k.box(zinc, 0.006, 0.080, 0.006, x, y + 0.024, face - 0.023, { rx: -q, colour: '#e2e5e6' }); for (const e of [-1, 1]) k.box(zinc, 0.003, 0.070, 0.030, x + e * 0.032, y + 0.018, face - 0.012, { colour: '#a5abad' }); roller(k, s, y); }
-      const ax = 0, ay = SH - 0.070; for (const e of [-1, 1]) { k.box(zinc, 0.004, 0.075, 0.060, ax + e * 0.008, ay, face - 0.030, { colour: '#c9c39a' }); k.box(zinc, 0.026, 0.024, 0.004, ax + e * 0.022, ay + 0.004, face - 0.002, { colour: '#c9c39a' }); bolt(k, ax + e * 0.024, ay + 0.004, face - 0.004, '#d8d2ac', 0.007); } k.rod(zinc, [-0.024, ay + 0.024, face - 0.050], [0.034, ay + 0.024, face - 0.050], 0.0055, { colour: '#d8d2ac' }); for (const x of [-0.045, 0.045]) for (const y of [0.05, 0.40]) bolt(k, x, y, face); }
+      const ax = 0, ay = SH - 0.070; for (const e of [-1, 1]) { k.box(zinc, 0.004, 0.075, 0.060, ax + e * 0.008, ay, face - 0.030, { colour: '#9c9880' }); k.box(zinc, 0.026, 0.024, 0.004, ax + e * 0.022, ay + 0.004, face - 0.002, { colour: '#9c9880' }); bolt(k, ax + e * 0.024, ay + 0.004, face - 0.004, '#bdb898', 0.007); } k.rod(zinc, [-0.024, ay + 0.024, face - 0.050], [0.034, ay + 0.024, face - 0.050], 0.0055, { colour: '#bdb898' }); for (const x of [-0.045, 0.045]) for (const y of [0.05, 0.40]) bolt(k, x, y, face); }
     return k; });
 
   /* ---------------------------------------------- the way of the rollers */
@@ -108,7 +108,7 @@ export function build({ M, S }) {
       const xd = cx + s * (W / 2 + T.x - 0.010); k.cyl(M.steel, 0.052, 0.048, 0.050, xd, ys + 0.10, zs, { rz: PI / 2, n: 18 }); k.box(M.galv, 0.004, 0.10, 0.11, xd + s * 0.060, ys + 0.10, (zs + F) / 2 - 0.02); k.cyl(M.galv, 0.022, 0.022, 0.012, xd + s * 0.064, ys + 0.10, zs, { rz: PI / 2, n: 14 }); }
     k.cyl(M.galv, 0.0125, 0.0125, W + 2 * T.x + 0.20, cx, ys + 0.10, zs, { rz: PI / 2, n: 10 }); // the shaft
     for (const s of [-1, 1]) { k.cyl(M.steel, 0.026, 0.026, 0.62, cx + s * 0.36, ys + 0.10, zs, { rz: PI / 2, n: 12 }); for (let i = 0; i < 20; i++) k.cyl(M.steel, 0.0285, 0.0285, 0.012, cx + s * (0.07 + i * 0.030), ys + 0.10, zs, { rz: PI / 2, n: 10 }); k.cyl(M.galv, 0.030, 0.034, 0.05, cx + s * 0.69, ys + 0.10, zs, { rz: PI / 2, n: 12 }); }
-    k.box(M.galv, 0.05, 0.14, 0.004, cx, ys + 0.10, F - 0.016); k.box(M.galv, 0.006, 0.05, Math.abs(zs - F) + 0.02, cx, ys + 0.10, (zs + F) / 2); post(cx - 0.07, cx + 0.07, DH + 0.03, FC, 3); }
+    k.box(M.galv, 0.05, 0.14, 0.004, cx, ys + 0.10, F - 0.016); k.box(M.galv, 0.006, 0.05, Math.abs(zs - F) + 0.02, cx, ys + 0.10, (zs + F) / 2); post(cx - 0.07, cx + 0.07, T.y + 0.02, FC, 3); }
 
   /* ---------------------------------------------- openers */
   const plastic = new Kit(), lens = new Kit(), BLACK = '#0b0b0d', lamps = [], bodies = {};
