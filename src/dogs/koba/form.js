@@ -186,7 +186,7 @@ const earRelief = (s, v, rim) => {
   return up * (0.015 * G(s + 0.215 + 0.10 * v, 0.062) * sstep(0.80, 0.35, v)                                   // thick front edge
     + 0.013 * G(s - 0.125 + 0.12 * v, 0.036) * sstep(0.56, 0.32, v) - 0.010 * G(s + 0.030, 0.085) * sstep(0.55, 0.25, v)  // ridge beside the hollow
     + mid * (-0.011 * G(s - gv, 0.034) + 0.008 * G(s - gv - 0.060, 0.036) + 0.005 * G(s - gv + 0.060, 0.036))  // long groove in the outer third, slanting outward as it comes down (ten pictures)
-    + low * (-0.026 * G(s - sp, 0.023) + 0.026 * G(s - sp - 0.062, 0.036) + 0.010 * G(s - sp + 0.050, 0.032))             // pocket fold on the outer edge
+    + low * (-0.014 * G(s - sp, 0.026) + 0.022 * G(s - sp - 0.062, 0.036) + 0.008 * G(s - sp + 0.050, 0.032))             // pocket fold on the outer edge
     + 0.0040 * Math.sin((v * 0.9 + 0.35 * s) * 58) * G(s + 0.02, 0.10) * sstep(0.40, 0.18, v))                            // fine folds running into the ear
     ; };
 const earField = (ax, y, z) => { if (y < -0.10 || ax < 0.02) return 9; const [s, v, h, rim] = earCoords(ax, y, z), rl = earRelief(s, v, rim), th = mix(0.034, 0.0118, sstep(0.0, 0.80, v)) * mix(1, 0.74, sstep(-0.10, -0.01, rim)); return smax(Math.abs(h - rl * 0.5) - Math.max(0.0068, th + rl * 0.5), rim, 0.022) * 0.82; };
@@ -194,7 +194,7 @@ const earRoot = ellipsoid(0.725, 0.180, -0.940, 0.130, 0.260, 0.215);           
 const earFlare = cone([0.650, 0.640, -1.015], [0.690, 0.190, -1.060], 0.035, 0.115); // and behind it a cone of muscle and loose skin runs down into the neck
 export const flareNear = (ax, y, z) => earFlare(ax, y, z);
 const rootField = (ax, y, z) => smin(earRoot(ax, y, z), earFlare(ax, y, z), 0.16);
-const concha = (ax, y, z) => { const [s, v, h] = earCoords(ax, y, z), a = (s - 0.03) / 0.27, b = (v - 0.13) / 0.27, c = (h - 0.17) / 0.135; return (Math.hypot(a, b, c) - 1) * 0.13; }; // hollow running down toward the ear canal
+const concha = (ax, y, z) => { const [s, v, h] = earCoords(ax, y, z), a = (s - 0.03) / 0.30, b = (v - 0.10) / 0.31, c = (h - 0.165) / 0.150; return (Math.hypot(a, b, c) - 1) * 0.14; }; /* KOBA: wider and deeper, his ears open right down to the head */ export const earPit = concha; // hollow running down toward the ear canal
 
 /* ----------------------------------------------------------------- nose -- */
 export const NOSE = [0, -0.612, 0.800];
@@ -217,7 +217,7 @@ export const skullForm = (ax, y, z) => { const d = outerForm(ax, y, z); return y
 export const earSheet = earField;
 export function headField(x, y, z) {
   const ax = Math.abs(x); let d = outerForm(ax, y, z);
-  if (y > -0.45 && z < 0.0 && ax > 0.05) { d = smin(d, rootField(ax, y, z), 0.22); { const [, v, h] = earCoords(ax, y, z); d = smin(d, smax(earField(ax, y, z), -0.12 - y, 0.05), mix(0.055, 0.150, sstep(0.42, 0.02, v) * sstep(0.02, -0.03, h))); } /* outside, the foot of the ear melts into the head */ d = smax(d, -concha(ax, y, z), 0.045); }
+  if (y > -0.45 && z < 0.0 && ax > 0.05) { d = smin(d, rootField(ax, y, z), 0.22); { const [, v, h] = earCoords(ax, y, z); d = smin(d, smax(earField(ax, y, z), -0.12 - y, 0.05), mix(0.055, 0.150, sstep(0.42, 0.02, v) * sstep(0.02, -0.03, h))); } /* outside, the foot of the ear melts into the head */ { const pit = concha(ax, y, z); if (pit < 0.20) d -= 0.026 * Math.exp(-(((pit - 0.028) / 0.032) ** 2)) * sstep(0.10, 0.22, earCoords(ax, y, z)[2]); d = smax(d, -pit, 0.030); } /* KOBA: with a raised rim in front of the opening (no long fur hides it) */ }
   if (z > -0.42 && y > -0.46 && y < 0.46 && ax > 0.02 && ax < 0.90) { // lids: skin draped over the eyeball, then opened
     const [ex, ey, ez] = eyeLocal(ax, y, z), ball = Math.hypot(ex, ey, ez) - EYE.r; if (ez > -0.22) d -= eyeFolds(ex, ey) * sstep(-0.22, -0.05, ez);
     if (ball < 0.30) { const op = openingField(ex, ey), upper = sstep(-0.02, 0.05, ey); d = smin(d, ball - 0.011 - 0.017 * sstep(0.0, 0.075, op) - 0.004 * upper + 0.5 * eyeFolds(ex, ey), 0.070); d = smax(d, -Math.max(op - lidMargin(ex, ey) * sstep(-0.004, 0.008, ball), 0.054 - ez, ball - 0.075), 0.005); d = smax(d, -(ball + 0.004), 0.004); }
