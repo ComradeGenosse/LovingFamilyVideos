@@ -42,9 +42,10 @@ export function evening({ film = false, k = 1 } = {}) {
   bulb(g, '#ffcb94', 8.6 * w, u([q.x + 0.10, 2.10, -4.35]), 5.8 * k, D); // the right lamp
   bulb(g, '#ffdcb4', 3.0 * w, u([-0.30, 1.90, -0.60]), 4.0 * k, D); // soft light from the front, just inside the door: shelves, boards, the side walls near the door and the side of the right car turn to us
   lens(g, p, k); lens(g, q, k);
-  const panel = (sx, sz, at, rgb) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(sx * k, sz * k), new THREE.MeshBasicMaterial({ color: new THREE.Color(...rgb), side: THREE.DoubleSide, toneMapped: false })); m.position.set(...u(at)); m.rotation.x = Math.PI / 2; m.visible = false; m.userData.mirrorOnly = true; g.add(m); };
+  const panel = (sx, sz, at, rgb, rx = Math.PI / 2) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(sx * k, sz * k), new THREE.MeshBasicMaterial({ color: new THREE.Color(...rgb), side: THREE.DoubleSide, toneMapped: false })); m.position.set(...u(at)); m.rotation.x = rx; m.visible = false; m.userData.mirrorOnly = true; g.add(m); };
   for (const x of [-0.95, 0.95, 1.95, 3.85]) panel(0.07, 4.2, [x, 2.34, -3.2], [5, 3.9, 2.7]); // long soft strips under the ceiling: the lines along the shoulders
   for (const [c, f] of [[S.carLeft, 1], [S.carRight, 0.35]]) { panel(1.9, 1.4, [c.x, 2.335, -1.25], [6.5 * f, 5.2 * f, 3.7 * f]); panel(1.5, 0.45, [c.x, 2.33, -5.25], [2.6, 2.1, 1.5]); } // across, over the boot and far behind the roof: a soft line along the upper edge of the boot and one along the roof. The rear window mirrors what lies between them and stays dark
+  for (const [y0, y1, c] of [[0.3, 0.8, [0.7, 0.6, 0.55]], [0.8, 1.3, [1.5, 1.3, 1.2]], [1.3, 1.9, [2.1, 1.85, 1.75]], [1.9, 2.6, [1.9, 1.72, 1.75]], [2.6, 3.4, [1.45, 1.38, 1.5]], [3.4, 4.4, [1.0, 1.0, 1.2]], [4.4, 6.4, [0.6, 0.63, 0.88]]]) panel(60, y1 - y0, [1.4, (y0 + y1) / 2, 11], c, 0); // the last light of the evening over the street, seen by paint and glass alone: boot, bumper and nose show their shape in it
   if (!film) {
     g.add(new THREE.HemisphereLight('#7388b4', '#857462', 0.55)); // as in the film
     const m = new THREE.Mesh(new THREE.BoxGeometry(7.3, 0.12, 15), concrete(new THREE.MeshStandardMaterial({ color: '#918b81', roughness: 0.86 }))); m.position.set(1.7, -0.061, 7.5); m.receiveShadow = true; g.add(m);

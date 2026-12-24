@@ -16,7 +16,7 @@ export function surroundings(R, scene, at, hide = [], size = 512) {
   const g = new THREE.PMREMGenerator(R), t = g.fromScene(box, 0, 0.1, 10, { size }).texture; g.dispose(); rt.dispose(); clean.geometry.dispose(); clean.material.dispose();
   const k = hide[0] ? hide[0].getWorldScale(new THREE.Vector3()).x : 1; // the film shows the garage a little larger
   const near = (c) => Math.abs(at[0] / k - c.x), o = near(S.carLeft) < near(S.carRight) ? S.carRight : S.carLeft, v = (...a) => new THREE.Vector3(...a).multiplyScalar(k); // o: the other car
-  t.userData.room = { at: new THREE.Vector3(...at), lo: v(S.wallL, 0, S.wallB), hi: v(S.wallR, 2.35, 0), // up to the lamps and the open doors: they are what one sees in roof, glass and boot
+  t.userData.room = { at: new THREE.Vector3(...at), lo: v(S.wallL, 0, S.wallB), hi: v(S.wallR, 2.35, 7), // up to the lamps and the open doors: they are what one sees in roof and glass; toward the street a good way out, because boot and nose look down the drive
     carLo: v(o.x - o.w / 2 + 0.02, 0.10, Math.min(o.front, o.rear) + 0.1), carHi: v(o.x + o.w / 2 - 0.02, o.h * 0.80, Math.max(o.front, o.rear) - 0.05) };
   return t;
 }

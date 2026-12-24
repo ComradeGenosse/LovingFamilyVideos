@@ -174,7 +174,7 @@ export function buildHouse({ inside = true } = {}) {
   rake(-2.0, 7.95, 1.6, 5.72, Z3); rake(-2.0, 7.95, -3.0, 7.33, Z3 - 0.1); box(0.13, 0.7, 0.14, -2.0, 7.5, Z3 + 0.2, white);
   box(2.95, 0.15, 0.13, 2.95, 5.80, Z3 + 0.34, white); box(2.95, 0.14, 0.05, 2.95, 5.66, Z3 + 0.24, white); box(2.95, 0.03, 0.4, 2.95, 5.60, Z3 + 0.12, white); shingles(1.2, 4.4, 5.9, Z3 + 0.35, 7.2, Z3 - 2.2);
   // main roof mass behind the gables
-  { const r = (pts, z) => { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts.map((p) => new THREE.Vector2(...p))), { depth: 5, bevelEnabled: false }), roofM); m.position.z = z - 5; H.add(m); }; r([[-6.5, 6.4], [-1.3, 6.4], [-3.92, 8.26]], Z2 - 0.1); r([[-5.4, 5.7], [1.5, 5.7], [-2, 7.98]], Z3 - 0.1); r([[-7.2, 0], [-1.8, 0], [-1.8, 6.3], [-6.1, 6.3], [-7.2, 5.2]], ZP - 0.4); }
+  { const r = (pts, z) => { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts.map((p) => new THREE.Vector2(...p))), { depth: 5, bevelEnabled: false }), roofM); m.position.z = z - 5; H.add(m); }; r([[-6.5, 6.4], [-1.3, 6.4], [-3.92, 8.26]], Z2 - 0.1); r([[-5.4, 5.7], [1.5, 5.7], [-2, 7.98]], Z3 - 0.1); r([[-7.2, 0], ...(inside ? [[-1.8, 0]] : [[-1.96, 0], [-1.96, 3.35], [-1.8, 3.35]]), [-1.8, 6.3], [-6.1, 6.3], [-7.2, 5.2]], ZP - 0.4); }
   // set-back bit on the far left with the little dark window
   H.add(brickWall(-7.5, -6.0, 3.9, 5.6, ZP - 0.6, [[-6.98, -6.3, 4.75, 5.4]], tp)); windowAt(-6.64, 5.07, ZP - 0.6, 0.6, 0.6, 2, 2, glow(1, 1, (k, w, h) => { k.fillStyle = '#141c2a'; k.fillRect(0, 0, w, h); }), 0.6, 0, false); box(1.9, 0.18, 0.3, -6.9, 5.72, ZP - 0.4, white);
   // downspouts
