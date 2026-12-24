@@ -104,7 +104,7 @@ export function jawWeight(ax, y, z) {
   if (q <= 0) { const U = share(z), up = unturn(y, z, 0.5 * U, ax), lo = unturn(y, z, 1 - 0.5 * U, ax); return up + lo > 0 ? U * band(Math.max(0, up), 0.10) : (1 - U * (1 - band(Math.min(0, lo), 0.10))) * mix(1, fade, sstep(-1.05, -1.14, y)); }
   const mid = lipY(CORNER[2], ax) - 0.5 * JAW_OPEN * (CORNER[2] - TMJ[2]) + 0.42 * q, bw = 0.10 + 0.55 * q; return band(y - mid, bw) * fade;
 }
-const chinCap = ellipsoid(0, -0.860, 0.060, 0.44, 0.300, 0.690), throat = cone([0, -0.930, -0.700], [0, -1.200, -0.960], 0.120, 0.200); // KOBA: the throat starts behind the jaw, below the ear, so the whole length of the jaw stays free (selfie and lookup photographs)
+const chinCap = ellipsoid(0, -0.860, 0.060, 0.44, 0.300, 0.640), /* KOBA: 0.640 instead of 0.690, his chin stands further back under the nose (selfie, looking up, smiling) */ throat = cone([0, -0.930, -0.700], [0, -1.200, -0.960], 0.120, 0.200); // KOBA: the throat starts behind the jaw, below the ear, so the whole length of the jaw stays free (selfie and lookup photographs)
 export const slim = pchip([0.0, 0.10, 0.20, 0.30, 0.45, 0.60, 0.70], [0, 0.09, 0.27, 0.42, 0.38, 0.20, 0.10]); // how much narrower the lower jaw is than the upper lips: from behind the canines it is a slender U (smiling photograph)
 // the front of the muzzle is blunt: it rises almost straight from the lips and carries the nose (true profile)
 const capUp = pchip([0.30, 0.45, 0.60, 0.70, 0.78], [0.62, 0.56, 0.42, 0.31, 0.272]), capLow = pchip([0.30, 0.45, 0.60, 0.80], [0.47, 0.42, 0.365, 0.350]), capX = pchip([0.30, 0.50, 0.75], [0.390, 0.372, 0.325]);

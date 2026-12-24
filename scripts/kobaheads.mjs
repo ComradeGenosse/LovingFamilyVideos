@@ -3,7 +3,7 @@ const DAY = { key: [1, 0.98, 0.94], ki: 1.95, sky: [0.50, 0.53, 0.58], low: [0.2
 export const HEADS = {
   lying: { box: [380, 510, 800, 930], st: {}, lt: [-1.5, 3, 4], look: true, ...ROOM, key: [1, 0.97, 0.92] },
   lick: { box: [300, 30, 1240, 1240], st: { lidL: 0.42, lidR: 0.48,  }, lt: [2.4, 4, 2.4], ...DAY },
-  smile: { box: [0, 0, 1245, 760], st: { jaw: 0.44, smile: 0.85, squint: 0.1, tongue: 0.16,  }, lt: [-1, 5, 2.5], ...DAY },
+  smile: { box: [0, 0, 1245, 760], st: { jaw: 0.42, smile: 0.9, squint: 0.45, lidL: 0.10, lidR: 0.10, tongue: 0.30,  }, lt: [-1, 5, 2.5], ...DAY },
   front34: { box: [190, 310, 960, 1250], st: {}, look: true, lt: [2.0, 4, 3], ...ROOM },
   leaves: { box: [380, 620, 700, 940], st: { lidL: 0.35, lidR: 0.35, smile: 0.1 }, lt: [2.5, 4, 1.5], ...DAY },
   front_above: { box: [640, 440, 1245, 1170], st: { lookY: -0.4 }, lt: [1.5, 4, 3], ...ROOM },
