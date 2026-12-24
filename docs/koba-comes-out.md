@@ -71,6 +71,6 @@ Prana's voice in the music is the whistle, with her tune from the first film. Ko
 
 ## Not perfect, not tested
 
-- **Not tested:** the double-click version had not been tried on Windows with this scene when this was written. `scene.html` in a browser window was never tried; the scene is made for rendering, not for live playback.
+- The double-click version ran on the owner's Windows PC: all frames in 16 minutes, but the last step (joining the pieces) failed and was done by hand. It has been changed since; **not yet tested on Windows.** `scene.html` in a browser window was never tried; the scene is made for rendering, not for live playback.
 
 The first film comes out the same as before: `npm run check` says "as approved", with no difference at all.

@@ -101,7 +101,7 @@ Measured for one dog at 1920 × 1080 on two processor cores without a graphics c
 
 Memory for one render is about 3 GB. *Estimate:* each further dog like Prana adds about 0.3 GB in the fur engine for hairs and skin, and 0.2 GB more if it keeps light maps of its own. The engine can address at most 4 GB, enough for about eight such dogs.
 
-A desktop PC with many processor cores is far faster than the computer used here. With 24 cores and 64 GB of memory, `npm run render` starts eight renders side by side; `--jobs 12` asks for more. **This has never been measured.** Try 30 frames first: `npm run render -- --frames 345-374 --name speedtest`.
+A desktop PC with many processor cores is far faster than the computer used here. With 24 cores and 64 GB of memory, `npm run render` starts as many renders as memory allows, 3 GB each. **Measured on 24 December 2026:** the 1125 frames of "Koba Comes Out" (two dogs, garage, both cars) took 16 minutes on the owner's i9-14900K with 64 GB, 15 side by side.
 
 If that is still too slow, in this order:
 

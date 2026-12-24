@@ -15,8 +15,8 @@ All of it is code: three.js, shapes made from formulas, a fur engine written for
 | Finished film | 15.0 s, 1920 × 1080, 30 frames per second, H.264 with sound; approved on 23 December 2026 ("yay we love it!") |
 | Approved state | `film-1`, commit `64c18bf5`; pictures of it in `docs/approved/` |
 | Koba, the second dog | approved on 24 December 2026 after three rounds ("that looks great go aehad nad render the scene please!"), his thicker legs and calmer movement in a fourth ("movement and legs are way better now"), tag `koba-4-approved`; `docs/koba.md`. **Keep him as he is, like Prana** |
-| The scene with both dogs | "Koba Comes Out", branch `two-dogs`; `docs/koba-comes-out.md` has the story, the files and how to change it. The owner approved the full render on 24 December 2026 ("looks good proceed with render"); it is made on his own computer. It plays in his real garage with both cars, built from photographs: `docs/garage.md` |
-| Next | whatever the owner says about the scene; for more dogs, read `docs/next-film.md` |
+| The scene with both dogs | "Koba Comes Out", **finished on 24 December 2026**: `film/Koba_Comes_Out_1080p.mp4`, tag `scene-1`; `docs/koba-comes-out.md` has the story, the files and how to change it. The owner approved the full render on 24 December 2026 ("looks good proceed with render"); it was made on his own computer in 16 minutes. It plays in his real garage with both cars, built from photographs: `docs/garage.md` |
+| Next | **another dog.** `docs/next-film.md` says what to ask for and what to change, `docs/koba.md` how the last one was made. `docs/start-prompt.md` is the text for a new chat |
 
 ## The owner's rules
 
@@ -27,10 +27,10 @@ These come from the owner's own messages. `docs/decisions.md` has the full wordi
 3. **Protect what is approved.** Set a git tag before changing an approved state. Do not change Prana's proportions.
 4. **It has to be that dog**, one that "someone who knows her would immediately recognize". Compare with the photos through the same lens. Never hide a wrong shape with camera angle, light or extra fur.
 5. **Work on what shows** at 1080p during normal playback.
-6. **Do not keep the owner waiting.** Send drafts early. If a long job is one command, hand over a version that runs with a double-click or a single line, with nothing to fill in, and let the owner run it, unless they ask you to.
+6. **Do not keep the owner waiting.** Send drafts early. If a long job is one command, hand over a version that runs with a double-click or a single line, with nothing to fill in, and let the owner run it, unless they ask you to. Renders run on the owner's own PC, at full speed, without holding back for games. Once you say it is ready, leave it alone.
 7. **Say plainly what you did not test.**
 
-Also keep to this: this repository is public, and the owner is fine with the dogs and the house being seen. Other people are a different matter. Their faces are covered in the photos here; do the same with new photos before adding them.
+Also keep to this: this repository is public, and the owner is fine with the dogs and the house being seen. Other people are a different matter. Their faces are covered in the photos here; do the same with new photos before adding them. Remove place data from photos and videos. The garage photographs (licence plates, neighbours) stay out, and so do badges and plates on the cars.
 
 ## Run it
 
@@ -74,7 +74,7 @@ In a copy from a git repository, `dist/` is missing because it is generated: run
 | `measure/` | how the photos were measured: marked points, solved cameras, colour maps |
 | `lab/` | small tools for looking closely; `lab/README.md` lists them |
 | `docs/` | workflow, inputs, outputs, decisions, next film |
-| `photos/`, `film/` | her photos and the finished film. |
+| `photos/`, `film/` | photos of both dogs and both finished films. |
 
 `README.md` has a longer table, "I want to change…".
 
@@ -117,6 +117,10 @@ In a copy from a git repository, `dist/` is missing because it is generated: run
 - **White hair can glitter.** The share of light bounced between hairs is limited to 0.92 in `native/fur.c`; higher values give coloured specks.
 - **The letters on her tag** are written with a font of the computer: DejaVu Sans if it is there, otherwise Arial. On another system they can look a little different, and `npm run check` may point at the tag.
 - **On Windows**, PowerShell may refuse `npm` because of its script policy. `node scripts/film.mjs` does the same as `npm run film`. `npm run music`, `npm run sheet` and the tools in `lab/` call `python3` and were only used on Linux.
+
+## The owner's PC
+
+Windows, Intel i9-14900K, 64 GB of memory. "Koba Comes Out" took 16 minutes there with 15 renders side by side; a render keeps about one core busy and needs 3 GB. At the first run the last step, joining the pieces, failed on Windows (FFmpeg did not find the pieces next to a list given with its whole path). It now runs from inside that folder; **this fix is tested on Linux, not yet on Windows.**
 
 ## Read next
 

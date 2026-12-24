@@ -6,13 +6,13 @@
 |---|---|---|
 | `film/Prana_Steps_Out_1080p.mp4` | the finished film, 58.5 MB, 15.0 s, 1920 × 1080, 30 fps, H.264 (quality CRF 16), sound AAC 256 kbit/s | `npm run render`, or a double-click on `Render Prana.cmd` on Windows → `out/Prana_Steps_Out_1080p.mp4` |
 
-| `film/Koba_Comes_Out_1080p.mp4` | the scene with both dogs, 37.5 s, 1920 × 1080, 30 fps, H.264 (CRF 16), sound AAC 256 kbit/s. Made on the owner's own computer | `npm run scene:render` → `out/Koba_Comes_Out_1080p.mp4` |
+| `film/Koba_Comes_Out_1080p.mp4` | the scene with both dogs, 37.5 s, 1920 × 1080, 30 fps, H.264 (CRF 16), sound AAC 256 kbit/s. Made on the owner's own computer. 60.2 MB. In this version the small lamp reflections on the blurred cars look like clusters of dots; the code since then draws them as round soft lights, so a new render is slightly better | `npm run scene:render` → `out/Koba_Comes_Out_1080p.mp4` |
 
-A new render goes to `out/` and never overwrites them.
+`film/` holds the finished ones. A new render goes to `out/` and never overwrites them.
 
 Checked on the first film: 450 frames, right length, size and frame rate, no black or frozen stretch, loudness −17.2 dB on average and −3.8 dB at the peak. The picture was looked at in 25 sample frames. **Nobody but the owner has listened to it.**
 
-The scene was checked on stills of every shot and with a low-resolution run before the full render.
+The finished scene was checked too: 1125 frames, none frozen, hard jumps only at the seven cuts, loudness −15.4 LUFS, peak −3.5 dB. An overview is in `docs/approved/koba_comes_out_overview.jpg`.
 
 ## Pictures that show the approved state
 
