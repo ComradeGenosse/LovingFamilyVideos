@@ -1,14 +1,18 @@
 # Outputs: everything that came out, and how to make it again
 
-## The film
+## The films
 
 | File | What | Made by |
 |---|---|---|
 | `film/Prana_Steps_Out_1080p.mp4` | the finished film, 58.5 MB, 15.0 s, 1920 × 1080, 30 fps, H.264 (quality CRF 16), sound AAC 256 kbit/s | `npm run render`, or a double-click on `Render Prana.cmd` on Windows → `out/Prana_Steps_Out_1080p.mp4` |
 
-A new render goes to `out/` and never overwrites it.
+| `film/Koba_Comes_Out_1080p.mp4` | the scene with both dogs, FILM2_SIZE, 37.5 s, 1920 × 1080, 30 fps, H.264 (CRF 16), sound AAC 256 kbit/s. SCENE_STATE | `npm run scene:render` → `out/Koba_Comes_Out_1080p.mp4` |
 
-Checked on the finished file: 450 frames, right length, size and frame rate, no black or frozen stretch, loudness −17.2 dB on average and −3.8 dB at the peak. The picture was looked at in 25 sample frames. **Nobody but the owner has listened to it.**
+A new render goes to `out/` and never overwrites them.
+
+Checked on the first film: 450 frames, right length, size and frame rate, no black or frozen stretch, loudness −17.2 dB on average and −3.8 dB at the peak. The picture was looked at in 25 sample frames. **Nobody but the owner has listened to it.**
+
+FILM2_CHECK
 
 ## Pictures that show the approved state
 
@@ -34,6 +38,11 @@ When the owner approves a new state, replace these files in the same commit.
 | Quick look at a movement | `node scripts/strip.mjs 169 281 8` | `frames/strip/` | 2 to 3 s each |
 | A part of the film with sound | `npm run render -- --frames 345-449 --name closeup` | `out/closeup.mp4` | about 10 minutes |
 | The whole film | `npm run render` | `out/Prana_Steps_Out_1080p.mp4` | about 40 minutes |
+| Both dogs and the scene, bundled | `npm run scene` | `dist/scene.js`, `dist/koba/sculpt.js` | 5 s; 20 s after a change of Koba's coat, 80 s after a change of his shape |
+| Moments of the scene as pictures | `node scripts/scene.mjs beats 28.7,60 0.5` | `frames/s_0404.jpg` … | 10 s to start, then 5 to 15 s each |
+| Quick look at the scene | `node scripts/scene.mjs strip 0 1124 3 0.4` | `frames/strip/` | 4 to 8 s each |
+| Music and sounds of the scene | `npm run scene:music` | `audio/scene.wav`, `audio/scene_events.json` | about 10 s |
+| The whole scene | `npm run scene:render` | `out/Koba_Comes_Out_1080p.mp4` | FILM2_TIME |
 | Is it still the approved film? | `npm run check` | screen; differing frames in `frames/check_*.jpg` | 2 to 3 minutes |
 | Prana beside her photos | `npm run sheet` | `out/Prana_photo_beside_model.jpg` | 3 to 4 minutes |
 | Close comparison of markings, eyes, ears, mouth, body | then `python3 scripts/sheet.py details` | `out/Prana_1_markings.jpg`, `out/Prana_2_eyes_ears_mouth_body.jpg` | seconds |
@@ -55,8 +64,12 @@ Every step of the work is in the git history. These are the points worth going b
 | `refinement-4` | `d7be1ff1` | nose patch, blaze, nape, eyes, ears, calmer smile |
 | `refinement-5` | `6e83deab` | lash lines and closed mouth |
 | `film-1` | `64c18bf5` | **the approved film** |
+| `koba-1` | `8e012e8` | Koba, round 1: head rejected |
+| `koba-2` | `78b2790` | Koba, round 2: new head, mouth, eyes, ears, coat |
+| `koba-3`, `koba-approved` | `06c3efc` | **Koba as approved:** measured size, build, legs and tail |
+| `scene-1` | | "Koba Comes Out" as first shown in 1080p |
 
-The names are git tags in the owner's zip package. They could not be uploaded to GitHub, so use the commit number there. Every one of these commits is part of `main`.
+The names are git tags in the owner's zip package. They could not be uploaded to GitHub, so use the commit number there. Every commit up to `film-1` is part of `main`; Koba and the scene are on the branch `two-dogs`.
 
 To look at an old state without touching the present one:
 

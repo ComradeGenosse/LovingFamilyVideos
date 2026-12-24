@@ -107,8 +107,8 @@ for c in ev['calls']:
     if c['kind'] == 'boof':
         x = boof(1.0 if c['who'] == 'prana' else 1.16); put(x, c['t'] - .02, .42, pan, .35, 'sfx')
         if c['who'] == 'prana': put(filt(x, 200, 1500), c['t'] + .27, .085, .25, .9, 'sfx'); put(filt(x, 200, 1000), c['t'] + .54, .035, .35, .9, 'sfx')   # and the garage says it back
-    elif c['kind'] == 'sniff': put(sniff(), c['t'] - .04, .060 * (1 if c['who'] == 'koba' else .85), pan, .2, 'sfx')
-    else: put(slurp(), c['t'] - .06, .15, pan, .25, 'sfx')
+    elif c['kind'] == 'sniff': put(sniff(), c['t'] - .04, .095 * (1 if c['who'] == 'koba' else .85), pan, .2, 'sfx')
+    else: put(slurp(), c['t'] - .06, .26, pan, .25, 'sfx')
 air = filt(rs.randn(M.N), 120, 700); put(air * (1 + .4 * np.sin(np.arange(M.N) / SR * .9)), 0, .006, 0, 0, 'sfx')
 
 mix = M.write(here + '/../audio/scene.wav', .5); r = [20 * np.log10(np.sqrt((mix[i:i + SR] ** 2).mean()) + 1e-9) for i in range(0, M.N, SR)]; print('peak %.2f' % np.abs(mix).max(), 'loudness second by second, dB', np.round(r).astype(int).tolist())

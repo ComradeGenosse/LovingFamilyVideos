@@ -1,8 +1,9 @@
 // Renders the whole film on this computer and first fetches what is still missing: a browser to draw the frames and FFmpeg to pack them.
 // Both go into this folder and nowhere else; delete the folder and they are gone.
 // Windows: double-click "Render Prana.cmd". Anywhere with Node.js 20 or newer: npm run film
+// The scene with both dogs: node scripts/film.mjs --film scene
 import { spawnSync, spawn } from 'child_process'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), win = process.platform === 'win32', args = process.argv.slice(2);
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), win = process.platform === 'win32', args = process.argv.slice(2), scene = args[args.indexOf('--film') + 1] === 'scene' && args.includes('--film');
 const stop = (t) => { console.error('\n' + t + '\n'); process.exit(1); };
 if (+process.versions.node.split('.')[0] < 20) stop(`This needs Node.js 20 or newer, and this computer has ${process.version}. Get the current one from https://nodejs.org and start this again.`);
 if (args[0] === '--check') process.exit(0);
@@ -14,10 +15,10 @@ if (!has('node_modules/playwright/cli.js') || !has('node_modules/@ffmpeg-install
   console.log('Getting ready, only the first time: fetching FFmpeg …');
   if (!npm('install', ...(has('node_modules') ? [] : ['--omit=dev']), '--no-audit', '--no-fund', '--loglevel=error')) stop('That download did not work. Check the internet connection and start this again.');
 }
-if (!has('dist/film.js') || !has('dist/sculpt.js')) { // a fresh copy from git: the generated files are not in there
-  console.log('Getting ready, only the first time: building Prana …');
+if (![...(scene ? ['dist/scene.js', 'dist/koba/sculpt.js'] : ['dist/film.js']), 'dist/sculpt.js'].every(has)) { // a fresh copy from git: the generated files are not in there
+  console.log('Getting ready, only the first time: building the dogs …');
   if (!has('node_modules/esbuild/package.json') && !npm('install', '--no-audit', '--no-fund', '--loglevel=error')) stop('That download did not work. Check the internet connection and start this again.');
-  if (!npm('run', 'build')) stop('Building did not work. The lines above say why.');
+  if (!npm('run', scene ? 'scene' : 'build')) stop('Building did not work. The lines above say why.');
 }
 const browsers = path.join(root, 'tools', 'browser'), ready = () => fs.existsSync(browsers) && fs.readdirSync(browsers).some((d) => d.startsWith('chromium_headless_shell') && fs.existsSync(path.join(browsers, d, 'INSTALLATION_COMPLETE')));
 if (!ready()) {
@@ -25,4 +26,4 @@ if (!ready()) {
   if (!run(process.execPath, [path.join(root, 'node_modules', 'playwright', 'cli.js'), 'install', '--only-shell', 'chromium'], { env: { ...process.env, PLAYWRIGHT_BROWSERS_PATH: browsers } })) { fs.rmSync(browsers, { recursive: true, force: true }); console.log('That download did not work, so this tries the Chrome or Edge that is already on this computer.'); }
 }
 if (!run(process.execPath, [path.join(root, 'scripts', 'render.mjs'), ...args])) process.exit(1);
-if (win && !args.length) spawn('explorer.exe', [`/select,"${path.join(root, 'out', 'Prana_Steps_Out_1080p.mp4')}"`], { detached: true, stdio: 'ignore', windowsVerbatimArguments: true }).unref(); // shows the film in its folder
+if (win && args.length === (scene ? 2 : 0)) spawn('explorer.exe', [`/select,"${path.join(root, 'out', scene ? 'Koba_Comes_Out_1080p.mp4' : 'Prana_Steps_Out_1080p.mp4')}"`], { detached: true, stdio: 'ignore', windowsVerbatimArguments: true }).unref(); // shows the film in its folder
