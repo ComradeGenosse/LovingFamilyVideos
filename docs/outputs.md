@@ -55,8 +55,6 @@ When the owner approves a new state, replace these files in the same commit.
 
 Every step of the work is in the git history. These are the points worth going back to:
 
-The names of the states are git tags on the computer where they were made; they may be missing on GitHub. The commit number always works: `git checkout <number>`, or `git tag <name> <number>` to set the name again.
-
 | Name | Commit | State |
 |---|---|---|
 | `checkpoint-1` | `ae86122d` | first Prana the owner accepted: measured head, real markings, new ears, eyes and neck |
@@ -69,14 +67,10 @@ The names of the states are git tags on the computer where they were made; they 
 | `koba-1` | `8e012e8` | Koba, round 1: head rejected |
 | `koba-2` | `78b2790` | Koba, round 2: new head, mouth, eyes, ears, coat |
 | `koba-3`, `koba-approved` | `06c3efc` | **Koba as approved:** measured size, build, legs and tail |
-| `scene-1` | | "Koba Comes Out" as first shown in 1080p |
-| `koba-1` | `8e012e86` | Koba, first round |
-| `koba-2` | `78b27905` | Koba, second round: new head |
-| `koba-approved` | `06c3efca` | Koba approved: size and standing |
 | `koba-4-approved` | `27ccd9b1` | Koba with thicker legs and calmer movement, approved |
 | `scene-1` | `ed81baec` | "Koba Comes Out" finished, garage and both cars, the finished film in `film/` |
 
-The names are git tags in the owner's zip package. They could not be uploaded to GitHub, so use the commit number there. Every commit up to `film-1` is part of `main`; Koba and the scene are on the branch `two-dogs`.
+The names are git tags in the owner's zip package. They could not be uploaded to GitHub, so use the commit number there. All of these commits are part of `main`.
 
 To look at an old state without touching the present one:
 
