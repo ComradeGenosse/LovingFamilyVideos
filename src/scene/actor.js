@@ -29,8 +29,8 @@ export function actor(dog, takes) {
     const s = { x, z, yaw, walk: w, feet: q.legs.feet(t) };
     const wagA = g('wag'), wagP = T * (q.wagHz || 4.27) * t, wag = wagA * Math.sin(wagP);
     s.bob = g('bob') - 0.006 * w + 0.011 * J * w * Math.cos(2 * T * (P + 0.10)) + 0.0015 * breath * (1 - w) - 0.05 * bow - 0.018 * q.boofs.reduce((m, c) => m + pulse(t, c + 0.10, 0.12), 0);
-    s.hipSway = 0.95 * w * Math.sin(T * (P + 0.02)) + dog.wiggle * wagA * Math.sin(wagP - 0.5) + g('sway'); s.roll = 0.030 * w * Math.sin(T * (P + 0.10)); s.pitch = 0.018 * w * Math.sin(2 * T * (P + 0.2)) + 0.30 * bow + g('lean');
-    s.spineBend = 0.55 * w * Math.sin(T * (P + 0.25)) + 0.9 * dog.wiggle * wagA * Math.sin(wagP + 0.6);
+    s.hipSway = (dog.sway ?? 0.95) * w * Math.sin(T * (P + 0.02)) + g('sway'); s.rear = 0.09 * dog.wiggle * wagA * Math.sin(wagP - 0.4); /* the whole dog used to sway with the tail: seen from the front that was a jitter */ s.roll = 0.030 * w * Math.sin(T * (P + 0.10)); s.pitch = 0.018 * w * Math.sin(2 * T * (P + 0.2)) + 0.30 * bow + g('lean');
+    s.spineBend = (dog.bend ?? 0.55) * w * Math.sin(T * (P + 0.25));
     const lick = at(q.licks, t, 0.19), boof = at(q.boofs, t, 0.085), draw = at(q.boofs, t, 0.09, 0.10), sniff = at(q.sniffs, t, 0.07), nod = g('nod');
     s.neckPitch = 0.26 + g('neck') + dog.carry[0] * w - 0.30 * bow; s.headPitch = -0.22 + nod - g('neck') * 0.96 + dog.carry[1] * w - 0.10 * bow + 0.03 * w * Math.sin(2 * T * (P + 0.32)) + 0.10 * boof - 0.12 * draw;
     s.headYaw = g('turn') + 0.03 * w * Math.sin(T * P) + 0.010 * wander(t, 2); s.headRoll = g('roll') - 0.025 * w * Math.sin(T * (P + 0.1)) + 0.012 * wander(t * 0.7, 11);

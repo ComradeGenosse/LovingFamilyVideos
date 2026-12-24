@@ -62,6 +62,12 @@ Prana's voice in the music is the whistle, with her tune from the first film. Ko
 - **They shade each other.** A dog within 2.5 m is drawn into the light maps of the other (`deep_more()` in `native/fur.c`), and their shadows on the ground are joined.
 - **Each has its own thinning, fur swing and focus** (`options.each`). How many hairs are drawn follows from how large the dog is in the picture.
 - **The fur swing has to be worked out before a dog is posed**, because working it out moves the bones. The other way round, eyes and collar float beside the dog.
+- **One fur density per dog and shot**, worked out from the moment the dog is nearest. When it followed the camera instead, the fur changed its pattern in the middle of a shot.
+- **A soft foreground.** Seen over her shoulder, Prana is out of focus right in front of the lens, and her outline has to melt over the sharp garage behind her (`foreground` in `src/post.js`, used in the shot "call" only).
 - Motion blur (`src/motion.js`) follows every dog in the list.
+
+## Not perfect, not tested
+
+NOT_TESTED
 
 The first film comes out the same as before: `npm run check` says "as approved", with no difference at all.

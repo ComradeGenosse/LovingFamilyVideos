@@ -34,6 +34,7 @@ export function poseBones(dog, s0) { // skeleton only; returns what the skin nee
   inner.position.set(R.x + s.hipSway * 0.02 + s.shift * 0.014, R.y + s.bob - Math.abs(s.shift) * 0.0016, R.z);
   inner.rotation.set(s.pitch, s.spineBend * 0.10 + s.shift * 0.018, s.roll + s.hipSway * 0.07 - s.shift * 0.030, 'YXZ');
   b.spine.rotation.set(-s.pitch * 0.4, -s.spineBend * 0.10, -s.hipSway * 0.07 * 0.8); b.chest.rotation.set(-s.pitch * 0.4 - s.breath * 0.006, -s.spineBend * 0.10 - s.shift * 0.022, -s.roll * 0.4 + s.shift * 0.018);
+  if (s.rear) { /* a wag that stays where it belongs: the rump swings round the shoulders, and chest and head keep still */ inner.rotation.y += s.rear; b.spine.rotation.y -= 0.55 * s.rear; b.chest.rotation.y -= 0.45 * s.rear; inner.position.x -= s.rear * (b.spine.position.z + 0.45 * b.chest.position.z); }
   b.neck.rotation.set(s.neckPitch - 0.26, s.headYaw * 0.35, s.headRoll * 0.25, 'YXZ'); // the sculpt already stands in the neutral pose
   b.head.rotation.set(s.headPitch + 0.22, s.headYaw * 0.65, s.headRoll * 0.75, 'YXZ');
   b.tail.rotation.set(0.25, s.tail * 0.6, 0);

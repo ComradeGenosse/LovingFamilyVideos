@@ -39,19 +39,20 @@ export const G = {
   tail: TAIL.slice(1).map((b, i) => [cone(TAIL[i].slice(0, 3), b.slice(0, 3), TAIL[i][3], b[3]), 0.030]), // KOBA: a full tail
 };
 export const LEGS = {};
-export const TOE = { front: { step: 0.0121, z: 0.225 }, hind: { step: 0.0126, z: -0.264 } }; // KOBA: slender paws, 1.7 inches across (video, both dogs side by side)
+export const TOE = { front: { step: 0.0156, z: 0.225 }, hind: { step: 0.0150, z: -0.264 } };
+// KOBA: sturdy legs, measured with the fur on in the photograph among the leaves, the kitchen video from the front and the picture on the mat: paw 1.85 inches across, pastern 1.4, wrist 1.65, forearm 1.8 to 2.2. (Round 3 had them a quarter to a third too thin: "little thin stick legs")
 for (const [s, S] of [['L', 1], ['R', -1]]) {
   const fx = S * LEG.front.x, hx = S * HIND.x, P = (x, a) => [x, a[0], a[1]], ex = S * 0.069, wx = S * 0.077; // KOBA: elbows close to the ribs, paws a little further out
-  LEGS['sh' + s] = [[ellipsoid(S * 0.070, 0.350, 0.142, 0.042, 0.084, 0.068), 0.05], [cone(P(ex, LEG.front.a), P(ex, LEG.front.b), 0.044, 0.030), 0.04]];
-  LEGS['el' + s] = [[cone(P(ex, LEG.front.b), P(wx, LEG.front.c), 0.0345, 0.0190), 0.03], [ellipsoid(ex, 0.258, 0.114, 0.018, 0.028, 0.020), 0.03]]; // with the point of the elbow behind
-  LEGS['wr' + s] = [[cone([wx, 0.109, 0.172], [fx, 0.034, 0.190], 0.0178, 0.0185), 0.02], [ellipsoid(fx, 0.0250, 0.199, 0.0245, 0.0245, 0.0380), 0.02]];
+  LEGS['sh' + s] = [[ellipsoid(S * 0.070, 0.346, 0.142, 0.045, 0.086, 0.070), 0.05], [cone(P(ex, LEG.front.a), P(ex, LEG.front.b), 0.047, 0.040), 0.04]];
+  LEGS['el' + s] = [[cone(P(ex, LEG.front.b), P(wx, LEG.front.c), 0.0405, 0.0275), 0.03], [ellipsoid(ex, 0.258, 0.110, 0.021, 0.030, 0.022), 0.03]]; // with the point of the elbow behind
+  LEGS['wr' + s] = [[cone([wx, 0.109, 0.172], [fx, 0.034, 0.190], 0.0258, 0.0232), 0.02], [ellipsoid(fx, 0.0262, 0.199, 0.0330, 0.0258, 0.0390), 0.02]];
   LEGS['hp' + s] = [[ellipsoid(S * 0.078, 0.312, -0.268, 0.059, 0.118, 0.106), 0.05]];
-  LEGS['kn' + s] = [[cone(P(hx, HIND.b), P(hx, HIND.c), 0.050, 0.0165), 0.04]];
-  LEGS['hk' + s] = [[cone(P(hx, HIND.c), [hx, 0.034, -0.306], 0.0175, 0.0195), 0.02], [ellipsoid(hx, 0.0245, -0.291, 0.0250, 0.0240, 0.0385), 0.02]];
+  LEGS['kn' + s] = [[cone(P(hx, HIND.b), P(hx, HIND.c), 0.054, 0.0248), 0.04]];
+  LEGS['hk' + s] = [[cone(P(hx, HIND.c), [hx, 0.034, -0.306], 0.0245, 0.0245), 0.02], [ellipsoid(hx, 0.0256, -0.291, 0.0300, 0.0252, 0.0390), 0.02]];
   for (const i of [-1.5, -0.5, 0.5, 1.5]) { // toes
     const zz = 0.010 * (1.5 - Math.abs(i));
-    LEGS['wr' + s].push([ellipsoid(fx + i * TOE.front.step, 0.0185, TOE.front.z + 0.8 * zz, 0.0085, 0.0170, 0.0165), 0.0045]);
-    LEGS['hk' + s].push([ellipsoid(hx + i * TOE.hind.step, 0.0185, TOE.hind.z + 0.8 * zz, 0.0088, 0.0165, 0.0160), 0.0045]);
+    LEGS['wr' + s].push([ellipsoid(fx + i * TOE.front.step, 0.0185, TOE.front.z + 0.8 * zz, 0.0107, 0.0175, 0.0170), 0.0045]);
+    LEGS['hk' + s].push([ellipsoid(hx + i * TOE.hind.step, 0.0185, TOE.hind.z + 0.8 * zz, 0.0103, 0.0170, 0.0165), 0.0045]);
   }
 }
 export const headM = (x, y, z) => headField(...toEU(x, y, z)) * EU;
