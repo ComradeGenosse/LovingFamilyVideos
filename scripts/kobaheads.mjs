@@ -9,7 +9,7 @@ export const HEADS = {
   front_above: { box: [640, 440, 1245, 1170], st: { lookY: -0.4 }, lt: [1.5, 4, 3], ...ROOM },
   profR: { box: [950, 180, 1650, 960], st: { lookY: -0.1,  }, lt: [1.0, 3, 4], ...ROOM },
   selfie: { box: [130, 430, 740, 1010], st: {}, lt: [1.0, 3, 4], ...ROOM, bg: [0.02, 0.02, 0.022] },
-  lookup: { box: [340, 800, 690, 1180], st: { lookY: 0.2 }, lt: [-1.0, 3, 4], ...ROOM, key: [1, 0.97, 0.94], bg: [0.05, 0.06, 0.08] },
+  lookup: { box: [340, 800, 686, 1180], st: { lookY: 0.2 }, lt: [-1.0, 3, 4], ...ROOM, key: [1, 0.97, 0.94], bg: [0.05, 0.06, 0.08] },
   profL: { box: [330, 370, 900, 1030], st: { lidL: 0.72, lidR: 0.72,  }, lt: [-1.0, 3, 4], ...ROOM },
 };
 // how he holds his ears in each of them, measured

@@ -15,7 +15,7 @@ const HIND = { x: 0.092, a: [0.27, -0.275], b: [0.165, -0.232], c: [0.082, -0.32
 export const LEG = { front: { x: 0.088, a: [0.255, 0.165], b: [0.15, 0.135], c: [0.058, 0.172], paw: 0.20 }, hind: { x: HIND.x, a: back(HIND.a), b: back(HIND.b), c: back(HIND.c), paw: stretched(HIND.paw) } };
 
 /* KOBA: his tail, as he carries it when he stands at ease: a gentle sickle, thick with fur. Length from the video from above. [x, y, z, half thickness], in the coordinates of modelled() */
-export const TAIL = [[0, 0.368, -0.366, 0.0400], [0, 0.373, -0.432, 0.0410], [0, 0.387, -0.496, 0.0420], [0, 0.414, -0.556, 0.0405], [0, 0.455, -0.602, 0.0350], [0, 0.500, -0.630, 0.0235]];
+export const TAIL = [[0, 0.368, -0.366, 0.0405], [0, 0.373, -0.432, 0.0420], [0, 0.387, -0.496, 0.0430], [0, 0.414, -0.556, 0.0410], [0, 0.452, -0.600, 0.0350], [0, 0.492, -0.628, 0.0240]];
 const TL = TAIL.map(() => 0); for (let i = 1; i < TAIL.length; i++) TL[i] = TL[i - 1] + Math.hypot(TAIL[i][1] - TAIL[i - 1][1], TAIL[i][2] - TAIL[i - 1][2]);
 export function tailAt(y, z) { let best = 9, t = 0, dir = [0, 0, -1]; for (let i = 1; i < TAIL.length; i++) { const a = TAIL[i - 1], b = TAIL[i], ey = b[1] - a[1], ez = b[2] - a[2], l = ey * ey + ez * ez, h = Math.min(1, Math.max(0, ((y - a[1]) * ey + (z - a[2]) * ez) / l)), d = Math.hypot(y - a[1] - ey * h, z - a[2] - ez * h); if (d < best) { best = d; t = (TL[i - 1] + Math.sqrt(l) * h) / TL[TL.length - 1]; dir = [0, ey / Math.sqrt(l), ez / Math.sqrt(l)]; } } return [t, dir]; } // how far along the tail (0 root, 1 tip) and which way it runs there
 

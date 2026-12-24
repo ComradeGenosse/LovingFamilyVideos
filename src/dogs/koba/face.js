@@ -10,11 +10,11 @@ const lowS = (y, z, x) => { const [b, c] = H.turnJaw(y, z, -H.JAW_OPEN); return 
 export const CONTROLS = { ...HERS };
 // the lower jaw is a slender U when he pants; shut, its lips spread until they lie flush under the upper ones
 CONTROLS.lipShut = (x, y, z, j, n) => {
-  if (z < -0.05 || n === 'nose' || /^(teeth|gum)/.test(n)) return null; const a = Math.abs(x);
+  if (z < -0.40 || n === 'nose' || /^(teeth|gum)/.test(n)) return null; const a = Math.abs(x);
   if (j < 0.05) { const up = y - H.lipY(z, a), beside = sstep(0.0, 0.14, a) * sstep(0.36, 0.24, a); if (up > 0.24) return null; // the upper lips hang down on both sides of the chin and close over the lower one; in the middle, under the nose, they part (front photographs)
     return V(Math.exp(-((up / 0.070) ** 2)) * sstep(-0.05, 0.12, z) * sstep(0.78, 0.66, z), [-0.016 * Math.sign(x) * beside * sstep(0.25, 0.50, z), -0.012 * sstep(0.10, 0.20, a) - 0.020 * beside * sstep(0.28, 0.50, z), 0]); }
-  const lo = lowS(y, z, x), on = j * sstep(-0.02, 0.10, z), wide = H.his([a, y, z])[0] / Math.max(1e-3, a), edge = Math.exp(-((lo / 0.075) ** 2)), front = sstep(0.34, 0.54, z); // wide: how much narrower he is here than the form
-  return V(on, [mix(0.12, mix(0.78, 0.10, front), sstep(-0.012, -0.070, lo)) * Math.exp(-((Math.min(0, lo + 0.07) / 0.13) ** 2)) * x * H.slim(z) * wide, (0.050 + 0.024 * sstep(0.03, 0.10, a) * sstep(0.21, 0.14, a)) * edge * front - 0.020 * sstep(-0.05, -0.12, lo) * sstep(0.70, 0.50, z), 0.014 * edge * front]);
+  const lo = lowS(y, z, x), below = j * sstep(-0.05, -0.12, lo) * (0.021 * sstep(0.24, 0.40, z) * sstep(0.72, 0.56, z) - 0.034 * Math.exp(-(((z + 0.06) / 0.12) ** 2)) - 0.014 * Math.exp(-(((z - 0.15) / 0.10) ** 2))), on = j * sstep(-0.02, 0.10, z), /* below: the underside of his jaw runs straight from the chin to the throat (measured on the selfie and looking up) */ wide = H.his([a, y, z])[0] / Math.max(1e-3, a), edge = Math.exp(-((lo / 0.075) ** 2)), front = sstep(0.34, 0.54, z); // wide: how much narrower he is here than the form
+  const q = V(on, [mix(0.12, mix(0.78, 0.10, front), sstep(-0.012, -0.070, lo)) * Math.exp(-((Math.min(0, lo + 0.07) / 0.13) ** 2)) * x * H.slim(z) * wide, (0.050 + 0.024 * sstep(0.03, 0.10, a) * sstep(0.21, 0.14, a)) * edge * front, 0.014 * edge * front]) || [0, 0, 0]; return [q[0], q[1] + below, q[2]];
 };
 // open, his jaw also slides back a little on its joint
 CONTROLS.jawBack = (x, y, z, j, n) => (j < 0.05 || n === 'nose' ? null : V(j * sstep(-0.15, 0.40, z), [0, 0, -0.075])); CONTROLS.jawBack.hard = true;
