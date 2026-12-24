@@ -110,13 +110,15 @@ With it came fifteen photos and a four-second video from above. `npm run check` 
 
 *Result:* Koba as a model with stills, built from Prana's code but with his own measured head, ears, markings, coat and tail (`docs/koba.md`). **Not approved yet.** Not animated.
 
-### 10. Koba, round 2 (23 December, unfinished)
+### 10. Koba, round 2 (23 and 24 December)
 
 *Owner:* "his face/snout is all pulled out and elongated can you fix it and make it more real loking? make a v2 pass please", "like u made him look like he has a tiny jaw lol"
 
-*Cause:* the pillow under his chin had been measured as his jaw line, the neck filled the space behind the chin, and his eyes were about a quarter too large. **Lesson: an outline is only his where nothing touches him.** Where he leans on something, it is a lower limit.
+*Cause:* the pillow under his chin had been measured as his jaw line, the neck filled the space behind the chin, his eyes were about a quarter too large, and Prana's mouth muscles pulled his lower jaw up behind the lips.
 
-*State:* head shape rebuilt and fitted to eleven photos; shelved for the night at the owner's request before the surface was done. The list for the next session is in `docs/koba.md`.
+**Lessons.** An outline is only his where nothing touches him; where he leans on something, it is a lower limit. A second dog may share Prana's bones and fur engine, but not her habits: her muscles, her resting smile and her colours each had to be looked at again. And measure the finished, furry dog against the photo, not only the bare shape.
+
+*Result:* new head, mouth, eyes, ears and coat (`docs/koba.md`). Prana's film: "as approved" afterwards. **Shown; not approved yet.** Not animated.
 
 ## Choices worth knowing
 

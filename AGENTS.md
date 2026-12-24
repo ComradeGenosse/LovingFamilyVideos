@@ -12,7 +12,7 @@ All of it is code: three.js, shapes made from formulas, a fur engine written for
 |---|---|
 | Finished film | 15.0 s, 1920 × 1080, 30 frames per second, H.264 with sound; approved on 23 December 2026 ("yay we love it!") |
 | Approved state | `film-1`, commit `64c18bf5`; pictures of it in `docs/approved/` |
-| Next | **a longer scene with more dogs.** Koba, the second dog: the owner rejected the head of round 1, round 2 is **unfinished** on branch `koba-v2` (`docs/koba.md` says where it stands and what comes next). Of the scene itself nothing has been built. Read `docs/next-film.md` |
+| Next | **a longer scene with more dogs.** Koba, the second dog: the owner rejected the head of round 1; round 2 (branch `koba-v2`, tag `koba-2`) is **shown and waits for the yes** (`docs/koba.md`). Do not animate him before it. Of the scene itself nothing has been built. Read `docs/next-film.md` |
 
 ## The owner's rules
 
