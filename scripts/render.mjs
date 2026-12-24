@@ -44,6 +44,7 @@ async function work(tell) {
   await browser.close();
 }
 
+try { os.setPriority(0, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch { /* not allowed here: carry on as usual */ } // takes all the processor has to spare and steps back when a game or anything else needs it; the browsers inherit this
 if (helper) { process.on('disconnect', () => process.exit(1)); await work((n) => process.send?.(n)); process.exit(0); }
 
 // what a stopped run left behind
