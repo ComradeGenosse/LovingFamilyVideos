@@ -27,7 +27,7 @@ Next, in this order:
 7. Chest fur in smooth strands instead of a sheepskin pattern.
 8. `npm run build && npm run check`, stills beside all photos including side view photo / round 1 / round 2, then wait for the yes.
 
-Helpers, all run from the project folder: `node scripts/dogs.mjs koba` (build, 45 s), `node scripts/kobasheet.mjs 'profR|selfie'` (his photos' lenses -> `frames/k_*.jpg`), `python3 scripts/kobasheet.py out.jpg 480 profR selfie` (pairs), `measure/koba/tools/`: `overlay.py` (fit over photos), `clay.py` (bare shape, first row = round 1; writes `/tmp/cl.jpg`), `outline_over_photo.py` (outline of the furry model over the photo), `shots.mjs` (free views, e.g. with `shots_head.json`), `roundtrip*.mjs` (is the stretch reversible; bundle `head.js` to `/tmp/kh.mjs` with esbuild first).
+Helpers, all run from the project folder: `node scripts/dogs.mjs koba` (build, 45 s), `node scripts/kobasheet.mjs 'profR|selfie'` (his photos' lenses -> `frames/k_*.jpg`), `python3 scripts/kobasheet.py out.jpg 480 profR selfie` (pairs), `measure/koba/helpers/`: `overlay.py` (fit over photos), `clay.py` (bare shape, first row = round 1; writes `/tmp/cl.jpg`), `outline_over_photo.py` (outline of the furry model over the photo), `shots.mjs` (free views, e.g. with `shots_head.json`), `roundtrip*.mjs` (is the stretch reversible; bundle `head.js` to `/tmp/kh.mjs` with esbuild first).
 
 ## See him
 

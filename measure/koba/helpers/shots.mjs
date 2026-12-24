@@ -1,0 +1,3 @@
+import { open } from '../../../scripts/browser.mjs'; import fs from 'fs';
+const [, , page, tag, jobs] = process.argv; const { b, p } = await open(page, 900, 900);
+for (const [n, o] of Object.entries(JSON.parse(jobs))) { await p.evaluate((o) => { setLight(o.light || { key: [1, 0.97, 0.92], ki: 2.2, sky: [0.60, 0.60, 0.60], low: [0.28, 0.27, 0.25], bg: [0.055, 0.058, 0.064] }); pose(o.st || { smile: 0.2 }); }, o); const u = o.photo ? await p.evaluate((o) => photo(o.photo, o.box, o.w || 900, o.ss || 1.2, o.lt || [0, 4, 4], !!o.look), o) : await p.evaluate((o) => shot({ w: 900, h: 900, ss: 1.2, ...o }), o); fs.writeFileSync(`frames/${tag}_${n}.jpg`, Buffer.from(u.split(',')[1], 'base64')); } await b.close();
