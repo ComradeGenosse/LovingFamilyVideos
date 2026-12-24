@@ -102,6 +102,14 @@ The owner asked whether the full render was a command they could run themselves,
 
 The owner wants to "build on this and make a longer scene with more dogs", in a new chat, with everything written down in a way that does not depend on one AI, "in case we switch to codex". This repository is the answer. See `next-film.md`.
 
+### 9. Koba (23 December)
+
+> lets work on Koba next, hes our other male corgi that has a tail and mixmatched pattern on his head. can you make a model of him similar to how you did prana?
+
+With it came fifteen photos and a four-second video from above. `npm run check` said "as approved" before and after the work.
+
+*Result:* Koba as a model with stills, built from Prana's code but with his own measured head, ears, markings, coat and tail (`docs/koba.md`). **Not approved yet.** Not animated.
+
 ## Choices worth knowing
 
 | Choice | Why |

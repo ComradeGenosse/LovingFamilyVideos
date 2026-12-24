@@ -12,7 +12,7 @@ All of it is code: three.js, shapes made from formulas, a fur engine written for
 |---|---|
 | Finished film | 15.0 s, 1920 × 1080, 30 frames per second, H.264 with sound; approved on 23 December 2026 ("yay we love it!") |
 | Approved state | `film-1`, commit `64c18bf5`; pictures of it in `docs/approved/` |
-| Next | **a longer scene with more dogs.** Nothing of it has been built yet. Read `docs/next-film.md` |
+| Next | **a longer scene with more dogs.** Koba, the second dog, is modelled and **waits for the owner's yes** (`docs/koba.md`). Of the scene itself nothing has been built. Read `docs/next-film.md` |
 
 ## The owner's rules
 
@@ -38,6 +38,8 @@ npx playwright install --only-shell chromium        once: the browser that draws
 npm run build                                       after any change in src/
 npm run preview -- 60,225,400                       film frames as pictures: frames/p_060.jpg …
 npm run check                                       is it still the approved film? compares five frames
+npm run dogs                                        builds the other dogs (src/dogs/); koba.html then shows Koba with a double-click
+npm run koba                                        builds Koba and draws his stills: frames/k_*.jpg
 npm run render                                      the whole film: out/Prana_Steps_Out_1080p.mp4
 ```
 
@@ -56,6 +58,7 @@ In a copy from a git repository, `dist/` is missing because it is generated: run
 | `src/fur.js`, `native/fur.c` | the fur engine; `furwasm.js` is the compiled form |
 | `src/face.js`, `pose.js` | 35 facial controls; how an acting state becomes joints and muscles |
 | `src/dog.js` | puts one complete dog together |
+| `src/dogs/koba/` | what is different about Koba. Files that are not there are taken from Prana; `scripts/dogs.mjs` explains how |
 | `src/house.js`, `main.js`, `post.js`, `motion.js` | the set, the light of each shot, lens and colour, motion blur |
 | `scripts/` | build, preview, check, render, music, comparison sheets |
 | `measure/` | how the photos were measured: marked points, solved cameras, colour maps |

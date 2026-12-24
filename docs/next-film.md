@@ -2,6 +2,8 @@
 
 What the owner said: "build on this and make a longer scene with more dogs". That is all that is decided. This page collects what the first film taught, so the next one starts further along.
 
+**Koba is modelled** (`docs/koba.md`); he waits for the owner's yes. His files live in `src/dogs/koba/`, and Prana did not have to move: a dog folder holds only what differs. So step 2 of "A safe order" below is solved another way. Drawing two dogs in one picture (step 3) has not been started.
+
 Everything marked *estimate* is worked out from measurements of the first film, not tried.
 
 ## 1. Ask the owner first

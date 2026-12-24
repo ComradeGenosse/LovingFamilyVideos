@@ -109,7 +109,7 @@ export class FurPass { // lays the drawn hair over what three.js rendered: rgb =
   prepare(scene, cam, dog, { stride = 1, time = 0, lag = null, deepRes = 1536, softRes = 560, focusAt = null, focusR = 0.62, dome = null } = {}) {
     const { W, H } = this, S = dog && dog.surface; this.on = !!(S && dog.root.visible && S.K); if (!this.on) return; scene.updateMatrixWorld(); cam.updateMatrixWorld();
     if (W * H > pool.n) Object.assign(pool, { n: W * H, fb: E.alloc(W * H * 16), fz: E.alloc(W * H * 4), f0: E.alloc(W * H * 4), sz: E.alloc(W * H * 4) }); if (S.nv > pool.nv) Object.assign(pool, { nv: S.nv, tmp: E.alloc(S.nv * 12) });
-    const sc = dog.root.scale.x, c = focusAt || new THREE.Vector3(0, 0.36, 0).applyMatrix4(dog.root.matrixWorld), R = focusR * sc, sky = new THREE.Color(0, 0, 0), gnd = new THREE.Color(0, 0, 0), a = new THREE.Vector3(), b = new THREE.Vector3(), lights = [], maps = [], soft = (d, r) => maps.push({ d, soft: r }) - 1;
+    const sc = dog.root.scale.x, c = focusAt || new THREE.Vector3(0, 0.36, dog.middle || 0).applyMatrix4(dog.root.matrixWorld), R = (dog.reach || focusR) * sc, sky = new THREE.Color(0, 0, 0), gnd = new THREE.Color(0, 0, 0), a = new THREE.Vector3(), b = new THREE.Vector3(), lights = [], maps = [], soft = (d, r) => maps.push({ d, soft: r }) - 1;
     scene.traverseVisible((l) => {
       if (!l.isLight || l.intensity <= 0) return; const q = l.color.clone().multiplyScalar(l.intensity);
       if (l.isHemisphereLight) { if (!dome) { sky.add(q); gnd.add(l.groundColor.clone().multiplyScalar(l.intensity)); } return; } if (l.isAmbientLight) { if (!dome) { sky.add(q); gnd.add(q); } return; }
