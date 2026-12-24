@@ -63,13 +63,16 @@ function lights(i, t) {
 function around(who, i, t) {
   const step = 0.5, u = (t - CUTS[i]) / step, k = Math.floor(u), at = (q) => { const tq = Math.min(CUTS[i + 1] - 1e-3, CUTS[i] + q * step), [x, z, a] = placeOf(who, tq), key = `${i}:${who}:${[x, z, TL.doorOpen(tq)].map((v) => v.toFixed(2))}`; return (seen[key] ||= hidden(() => { lights(i, tq); clearGround(); return ambient.look([x + 0.1 * Math.sin(a), 0.42 * SCALE, z + 0.1 * Math.cos(a)]); })); }; return blend(at(k), at(k + 1), u - k); }
 
+// how many pixels a metre of this dog takes up when it is nearest in shot i: one number for the whole shot, so its fur never changes density while one looks at it
+const nearest = {}, size = (d, i) => (nearest[d.name + i] ??= (() => { let m = 1; for (let k = 0; k <= 60; k++) { const t = Math.min(CUTS[i + 1] - 1e-4, CUTS[i] + (k / 60) * (CUTS[i + 1] - CUTS[i])), q = d.act.takeAt(t); if (!q) continue; const c = TL.camera(t, i), [x, z, a] = q.path(t), far = Math.hypot(c.pos[0] - x - 0.2 * SCALE * Math.sin(a), c.pos[1] - 0.45 * SCALE, c.pos[2] - z - 0.2 * SCALE * Math.cos(a)); m = Math.max(m, (HEIGHT / 2) / Math.tan((c.fov * Math.PI) / 360) / far); } return m; })());
+
 const motion = new Motion(renderer, W, H, cast.map((c) => c.dog)), LATER = 0.25 / FPS, shift = Q.get('still') === null; let current = -1, draft = +(Q.get('draft') || 1); // draft: draw only every n-th hair
 export function renderAt(t) {
   const i = TL.shotAt(t), c = TL.camera(t, i); cam.position.set(...c.pos); cam.fov = c.fov; cam.lookAt(...c.at); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
   const takes = cast.map((d) => d.act.takeAt(t)); cast.forEach((d, k) => { d.dog.root.visible = !!takes[k] && !(i === 0 && TL.doorOpen(t) < 0.02); }); // behind the closed door
   const domes = cast.map((d) => (d.dog.root.visible && i ? around(d.name, i, t) : null)), look = lights(i, t); clearGround();
   const each = cast.map((d, k) => { if (!d.dog.root.visible) return {}; const lag = swing(d, takes[k])(t - takes[k].t0); /* before the pose: working it out moves the bones */ if (shift) { d.pose(d.dog, d.act.pose(t + LATER, takes[k])); motion.later(k); } d.pose(d.dog, d.act.pose(t, takes[k]));
-    const far = cam.position.distanceTo(new THREE.Vector3(0, 0.45, 0.2).applyMatrix4(d.dog.root.matrixWorld)), px = (HEIGHT / 2) / Math.tan((c.fov * Math.PI) / 360) / far, close = px > 1750; // pixels to the metre: how many hairs are worth drawing
+    const px = size(d, i), close = px > 1900; // how many hairs are worth drawing
     return { stride: Math.min(14, Math.max(1, Math.round(2850 / px))) * draft, lag, focusAt: close ? new THREE.Vector3(0, 0.49, 0.28).applyMatrix4(d.dog.root.matrixWorld) : null, focusR: close ? 0.42 : 0.62, softRes: px < 500 ? 280 : 560, dome: domes[k] }; });
   furPass.prepare(scene, cam, cast.map((d) => d.dog), { time: t, each });
   renderer.setRenderTarget(post.target); renderer.clear(); renderer.render(scene, cam); furPass.render(cam);
