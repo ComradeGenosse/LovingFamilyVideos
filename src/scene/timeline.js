@@ -1,6 +1,6 @@
 // "Koba Comes Out": who does what, when, and where the camera is. Times in beats (128 a minute); places in metres: the garage door is at z = 0, the drive runs toward +z,
 // x grows to the right of someone looking at the house. yaw 0 looks down the drive, away from the house; + turns toward +x.
-//   house  the evening house, the garage door goes up             out   Prana trots out                 wait  she stops and looks back: where is he?
+//   house  the evening house, both garage doors go up              out   Prana trots out                 wait  she stops and looks back: where is he?
 //   peek   Koba looks round the door post, ducks, looks again     call  seen over her shoulder: she tilts her head, he tilts his, and comes
 //   koba   he trots out, tail up                                  meet  nose to nose                    pair  side by side into the camera
 import { beat, BPM, CUTS, SHOTS, DURATION, DOOR, PAWS, SCALE } from './config.js';
@@ -57,8 +57,8 @@ export const koba = actor({ paws: PAWS.koba, scale: SCALE, seed: 1, carry: [0.26
 export const DOGS = { prana, koba };
 
 /* ---------------- garage door, as in the first film: a heavy start, a soft landing */
-export const doorOpen = (t) => { const u = clamp((t - DOOR.start) / (DOOR.end - DOOR.start)); return 1 - Math.pow(1 - Math.pow(u, 2.2), 1.25); };
-export const doorShake = (t) => (t > DOOR.start && t < DOOR.end + 0.12 ? 0.0022 * Math.sin(t * 71) * Math.sin(t * 23) + 0.006 * Math.exp(-(t - DOOR.start) * 9) * Math.sin(t * 60) : 0);
+export const doorOpen = (t, D = DOOR) => { const u = clamp((t - D.start) / (D.end - D.start)); return 1 - Math.pow(1 - Math.pow(u, 2.2), 1.25); };
+export const doorShake = (t, D = DOOR) => (t > D.start && t < D.end + 0.12 ? 0.0022 * Math.sin(t * 71) * Math.sin(t * 23) + 0.006 * Math.exp(-(t - D.start) * 9) * Math.sin(t * 60) : 0);
 
 /* ---------------- camera: { pos, at, fov, blur, focus (metres) } */
 export const shotAt = (t) => { let i = 0; while (i < SHOTS.length - 1 && t >= CUTS[i + 1] - 1e-6) i++; return i; };

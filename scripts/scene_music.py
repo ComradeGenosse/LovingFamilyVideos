@@ -109,6 +109,8 @@ for c in ev['calls']:
         if c['who'] == 'prana': put(filt(x, 200, 1500), c['t'] + .27, .085, .25, .9, 'sfx'); put(filt(x, 200, 1000), c['t'] + .54, .035, .35, .9, 'sfx')   # and the garage says it back
     elif c['kind'] == 'sniff': put(sniff(), c['t'] - .04, .095 * (1 if c['who'] == 'koba' else .85), pan, .2, 'sfx')
     else: put(slurp(), c['t'] - .06, .26, pan, .25, 'sfx')
+d0, d1 = ev['door2']['start'], ev['door2']['end']; put(motor(d1 - d0) * .94, d0, .030, .45, .35, 'sfx'); put(thunk(78), d0, .20, .45, .5, 'sfx'); put(thunk(66), d1, .17, .45, .5, 'sfx')      # the right-hand door follows
+for x in np.arange(d0 + .16, d1, .135): put(noise(.05, 1200, 5200, 90), x + rs.uniform(-.012, .012), .030 * rs.uniform(.5, 1), rs.uniform(.15, .7), .5, 'sfx')
 air = filt(rs.randn(M.N), 120, 700); put(air * (1 + .4 * np.sin(np.arange(M.N) / SR * .9)), 0, .006, 0, 0, 'sfx')
 
 mix = M.write(here + '/../audio/scene.wav', .5); r = [20 * np.log10(np.sqrt((mix[i:i + SR] ** 2).mean()) + 1e-9) for i in range(0, M.N, SR)]; print('peak %.2f' % np.abs(mix).max(), 'loudness second by second, dB', np.round(r).astype(int).tolist())

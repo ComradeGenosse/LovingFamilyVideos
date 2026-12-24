@@ -11,7 +11,7 @@ import { makeEnv } from '../env.js';
 import { Ambient, blend, clearGround } from '../ambient.js';
 import { Motion } from '../motion.js';
 import * as TL from './timeline.js';
-import { WIDTH, HEIGHT, FPS, DURATION, SCALE, SHOTS, CUTS, PAWS } from './config.js';
+import { WIDTH, HEIGHT, FPS, DURATION, SCALE, SHOTS, CUTS, PAWS, DOOR2 } from './config.js';
 
 const Q = new URLSearchParams(location.search), scale = +(Q.get('scale') || 1), W = Math.round(WIDTH * scale), H = Math.round(HEIGHT * scale);
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
@@ -58,7 +58,7 @@ const placeOf = (who, t) => { const a = TL.DOGS[who], q = a.takeAt(t) || a.list[
 function lights(i, t) {
   const look = LOOK[SHOTS[i]], u = (t - CUTS[i]) / (CUTS[i + 1] - CUTS[i]), aim = typeof look.aim === 'string' ? (([x, z]) => [x, 0.49 * SCALE, z])(placeOf(look.aim, t)) : look.aim, f = look.to ? look.from.map((v, k) => v + (look.to[k] - v) * u) : look.from;
   L.key.position.set(aim[0] + f[0], f[1], aim[2] + f[2]); L.key.target.position.set(...aim); L.key.angle = look.wide || 0.42; L.key.intensity = look.key; L.key.castShadow = L.key.visible = look.key > 0; L.hemi.intensity = look.hemi; L.moon.intensity = look.moon || 0.38; L.sconceA.intensity = L.sconceB.intensity = look.sconce || 8.5; L.porch.intensity = look.porch || 14;
-  if (look.bounce) L.hemi.groundColor.setRGB(...look.bounce); else L.hemi.groundColor.set('#857462'); L.moon.color.set(i ? '#9fb2de' : '#b3b9da'); garage.door(TL.doorOpen(t), TL.doorShake(t) / FILM); return look;
+  if (look.bounce) L.hemi.groundColor.setRGB(...look.bounce); else L.hemi.groundColor.set('#857462'); L.moon.color.set(i ? '#9fb2de' : '#b3b9da'); garage.door(TL.doorOpen(t), TL.doorShake(t) / FILM, 'left'); garage.door(TL.doorOpen(t, DOOR2), TL.doorShake(t, DOOR2) / FILM, 'right'); return look;
 }
 // light from the set itself, looked at from the place of each dog twice a second and blended in between
 function around(who, i, t) {
