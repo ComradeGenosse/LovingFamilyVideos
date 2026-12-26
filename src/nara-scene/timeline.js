@@ -2,7 +2,7 @@
 //   together  Prana and Koba as they ended; wind; they look round      glow      an outline in the lit garage          entrance  Nara in slow motion
 //   stare     two heads tilt the same way                              toss      a look over her shoulder              arooo     she sings, then snap, snap, snap
 //   looks     "did you hear that?"                                     trio      she squeezes in between, all three tilt, all three sing
-import { beat, BPM, CUTS, SHOTS, DURATION, PAWS, SNAPS } from './config.js';
+import { world, beat, BPM, CUTS, SHOTS, DURATION, PAWS, SNAPS } from './config.js';
 import { PAWS as OLD, SCALE } from '../scene/config.js';
 import { clamp, mix, ease, glide, TROT, WALKING } from '../scene/walk.js';
 import { actor, kf } from '../scene/actor.js';
@@ -80,3 +80,5 @@ export function camera(t, i, w) {
   const n = (k) => Math.sin(t * 1.7 + k) * 0.5 + Math.sin(t * 2.9 + k * 2.1) * 0.3; c.pos = [c.pos[0] + n(i) * 0.003, c.pos[1] + n(i + 2) * 0.003, c.pos[2]]; c.focus = far(c.pos, c.on); return c;
 }
 export const fade = (t) => clamp((DURATION - 0.03 - t) / 0.75);
+// which dogs are in the picture at that film time, as the page wants to hear it
+export const castAt = (t) => { const w = world(CUTS[shotAt(t)] + 0.01); return Object.keys(DOGS).filter((n) => DOGS[n].takeAt(w)).join(); };
