@@ -2,6 +2,24 @@
 
 The owner's long-haired corgi ("our long haired corgi", also called a fluffy), she/her. The third dog, after Prana and Koba. **Not approved yet.**
 
+## Where she stands (26 December 2026)
+
+Still pictures and sound samples were shown to the owner on a private page; **he has not said yes yet, so nothing is animated.** Prana and Koba come out as approved, to the last bit (`npm run guard`, 15 frames).
+
+| What | Where | Draw or make it again |
+|---|---|---|
+| Head, markings, eyes, mouth, ears | `src/dogs/nara/{form,head,eyes,face,mouth,nose,markings}.js`, `[HEAD` … `HEAD]` in `coat.js`, `measure/nara/`, `notes/face.md` | `node scripts/dogs.mjs nara`, then `node scripts/narasheet.mjs` |
+| Long hair | `native/long.c` (engine), `src/dogs/nara/long.js` (the groom), `marks.js` (colours on the body), `notes/hair.md` | `npm run native`, then the same |
+| Build and poses | `body.js`, `pose.js`, `skinning.js`, `scripts/naraposes.mjs`, `notes/body.md` | `node scripts/naraposes.mjs` |
+| With Prana and Koba | `src/trio/main.js`, `scripts/triostills.mjs`, `notes/stage.md` | `node scripts/trio.mjs` (4.7 GB of memory) |
+| Cards for the owner | `scripts/naracards.py` | `python3 scripts/naracards.py` |
+| Sound | `scripts/nara_music.py`, `scripts/instruments.py`, `audio/nara/`, `notes/nara-audio.md` | `python3 scripts/nara_music.py`, `python3 scripts/nara_check.py` |
+| Idea for her scene | `docs/nara-scene.md` | not built |
+
+**Known to differ from the photographs, worst first:** with the ears laid back the fringes hang too far from the eyes; when she sits, a pale edge runs along the haunch; the cheek just below the eye should be paler; the feathers of the forelegs are too even; in profile the opening of the ear hardly shows. **Not tested:** movement of the long hair (only stills), and nobody but the makers compared her with the photographs. The sound was checked by an independent helper, its repairs only by the one who made them.
+
+**Open questions to the owner:** her look, her size beside the others, her voice (cello, French horn or muted trumpet), the scene.
+
 ## What makes her Nara (read off her photographs, 24 December 2026)
 
 "Left" and "right" are always **hers**. When she looks at the camera, her right is on the left of the picture.
