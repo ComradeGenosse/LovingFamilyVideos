@@ -50,6 +50,7 @@ python3 scripts/narasheet.py out/face.jpg 480 smile_front macro_front macro_34 m
 node scripts/naraposes.mjs "^(sit|lie|arooo|happy)$"                   poses -> frames/pose_*.jpg
 node lab/hairsheet.mjs                                                 body through the photo lenses, sides and poses
 python3 lab/hairsheet.py out/hair.jpg                                  the sheet of them
+node scripts/trio.mjs build                                            all three dogs, once before the next line and after every change
 node scripts/trio.mjs                                                  with Prana and Koba (5 GB of memory)
 npm run guard                                                          Prana, Koba and both films unchanged?
 ```
@@ -59,7 +60,7 @@ Fix one thing, build, look at the picture beside at least two photographs (every
 
 ## Handing back
 1. `npm run guard` passes (all 15 frames).
-2. Draw everything once with full hair: `narasheet.mjs`, `naraposes.mjs`, `trio.mjs`.
+2. Draw everything once with full hair: `narasheet.mjs`, `naraposes.mjs`, `trio.mjs build`, `trio.mjs`.
 3. Write `docs/nara-handback.md`: what changed to the eye, file by file; what still differs, worst first; the guard's result and on which computer; what was not tested.
 4. Update "Where she stands" in `docs/nara.md`, commit, push to `nara`. Do not merge into `main`.
 5. Tell the owner it is ready and give him the commit. Claude then draws her again, shows him the new pictures and goes on with sound and scene after his yes.
