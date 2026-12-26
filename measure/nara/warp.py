@@ -1,7 +1,7 @@
 # How Nara's head differs from the form it is made from: a smooth stretch of space, in eye units (ex, ey, ez: where her eyes sit, moved as one piece; rx, ry, rz: where the ears grow; slim, long: their size). The same formula is in src/dogs/nara/head.js; the numbers are in warp.json
 import numpy as np, json, os
 F=os.path.join(os.path.dirname(os.path.abspath(__file__)),'warp.json')
-KEYS=['mz','my','mw','mh','cheek','jaw','skull','crown','brow','stop','bridge','chin','cz','cy','under','occ','glab','fore','jowl','eye','dome','ex','ey','ez','rx','ry','rz','slim','long']
+KEYS=['mz','my','mw','mh','cheek','jaw','skull','crown','brow','stop','bridge','chin','cz','cy','under','occ','glab','fore','jowl','eye','dome','ex','ey','ez','rx','ry','rz','slim','long','temple']
 P0={k:0. for k in KEYS}
 if os.path.exists(F): P0.update(json.load(open(F)))
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); G=lambda x,c,r:np.exp(-((x-c)/r)**2)
@@ -18,7 +18,7 @@ def warp(q,P=None):
     k=ss(.02,.50,v)*ss(.15,.40,a); D=D-((u-MID_EAR)*P['slim']*k)[...,None]*EU+(v*P['long']*k)[...,None]*EV; D[...,0]*=sg; return q+D  # and is slimmer than hers: drawn together across, the more the further up
 def soft(q,P): # q: distance from the middle, up, forward
     x,y,z=q[...,0],q[...,1],q[...,2]; m=ss(.08,.62,z); top=sp(y+.42,.30); top=top-sp(top-1.08,.14); low=sp(-.72-y,.10); low=low-sp(low-.55,.15)
-    sx=1+P['mw']*m+P['cheek']*G(y,-.34,.50)*G(z,-.14,.40)+P['jowl']*G(y,-.42,.36)*G(z,-.70,.32)+P['jaw']*G(y,-.70,.30)*G(z,-.10,.36)+P['skull']*ss(-.30,.35,y)*G(z,-.55,.50)
+    sx=1+P['mw']*m+P['cheek']*G(y,-.34,.50)*G(z,-.14,.40)+P['jowl']*G(y,-.42,.36)*G(z,-.70,.32)+P['jaw']*G(y,-.70,.30)*G(z,-.10,.36)+P['temple']*G(y,-.10,.42)*G(z,-.66,.36)+P['skull']*ss(-.30,.35,y)*G(z,-.55,.50)
     dy=P['my']*m+P['mh']*(y+.66)*m*ss(.80,.50,z)+P['crown']*top*ss(.45,-.50,z)+P['fore']*ss(.10,.45,y)*G(z,-.34,.24)+P['dome']*ss(.10,.45,y)*G(z,-.66,.26)+P['bridge']*G(z,.33,.22)*ss(-.60,-.30,y)+P['chin']*ss(-.86,-.98,y)*G(z,.55,.30)
     dy=dy+P['cy']*G(y,-.74,.24)*ss(.35,-.05,z)*ss(-1.10,-.45,z)+P['under']*low*ss(.55,-.05,z)*ss(-1.45,-.85,z)
     dz=P['mz']*m+P['brow']*ss(.05,.35,y)*G(z,-.02,.28)+P['stop']*G(y,.0,.18)*G(z,.12,.14)*G(x,0,.22)

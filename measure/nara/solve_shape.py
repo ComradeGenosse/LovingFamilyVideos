@@ -6,7 +6,7 @@ H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); from landmar
 S=json.load(open(H+'/solution.json')); M=json.load(open('ref/nara_mesh.json')); A=M['marks']; V0=np.array(M['v']).reshape(-1,3)
 V=V0[(V0[:,1]<.75)|(np.abs(V0[:,0])<.3)]; V=V[~((V[:,1]>.45)&(np.abs(V[:,0])>.42))]; V=V[~((V[:,1]<-.95)&(V[:,2]<-.75))]  # ears move on their own, and behind the jaw begins the neck
 N=[n for n in PH if n in S['cams']]; K=W.KEYS; wt=dict(RO=1,LO=1,RI=.8,LI=.8,NR=.8,NL=.8,NT=.3,NB=.6,NF=.7,HR=.7,HL=.7,LC=.4,MR=.35,ML=.35,EIR=.08,EIL=.08)
-SC=dict(mz=.15,my=.15,mw=.12,mh=.12,cheek=.12,jaw=.10,skull=.08,crown=.10,brow=.08,stop=.05,bridge=.06,chin=.05,cz=.12,cy=.06,under=.10,occ=.10,glab=.06,fore=.05,jowl=.06,eye=.03,dome=.06,ex=.03,ey=.03,ez=.06)
+SC=dict(mz=.15,my=.15,mw=.12,mh=.12,cheek=.12,jaw=.10,skull=.08,crown=.10,brow=.08,stop=.05,bridge=.06,chin=.05,cz=.12,cy=.06,under=.10,occ=.10,glab=.06,fore=.05,jowl=.06,eye=.03,dome=.06,ex=.03,ey=.03,ez=.06,temple=.08)
 K=[k for k in K if k in SC]; FIXED={k:W.P0[k] for k in ('rx','ry','rz','slim','long')} # the ears are measured in ears.py
 MID=np.array([[0,y,z] for z,y in [(-.05,.35),(-.14,.448),(-.23,.515),(-.32,.568),(-.42,.62),(-.52,.660),(-.63,.695),(-.75,.715),(-.87,.70),(-1.0,.665)]]); FAC=np.array([[.30,y,z] for z,y in [(-.14,.415),(-.23,.49),(-.32,.553),(-.42,.612),(-.52,.655),(-.63,.690),(-.75,.708),(-.87,.690)]])
 def skin(): # points all over face and cheeks: there her proportions must differ from the form without leaving dents
