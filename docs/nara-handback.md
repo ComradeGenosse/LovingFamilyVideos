@@ -47,6 +47,8 @@ The largest difference was along the garage door jamb in frame 506. It persisted
 
 For an independent check, I built the untouched sources from `62f9784` in a separate directory and compared SHA-256 hashes on the same Windows PC. All 15 full-size guard JPEGs matched the revision byte for byte. So did `dist/film.js`, `dist/scene.js`, `dist/sculpt.js` and `dist/koba/sculpt.js`. No approved model, shared renderer, camera, guard threshold or reference changed. A passing check against the original references is still outstanding.
 
+**Added by Claude, 26 December 2026:** on the kind of computer that drew the references (Linux, Chromium 159) `npm run guard` passes for this revision, all 15 frames the same to the last bit. The five flagged frames come from the difference between computers.
+
 ## Untested
 
 No comparison with the sharper originals, owner approval, movement, fur dynamics, sound checks or film render. The group pictures used the existing still presets. No scene or animation work was done.
