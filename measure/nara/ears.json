@@ -1,0 +1,36 @@
+{
+ "sit_plants": {
+  "earR": 0.46,
+  "earYawR": 0.429,
+  "earOutR": 0.159,
+  "earL": 0.688,
+  "earYawL": 0.108,
+  "earOutL": -0.109
+ },
+ "sit_mexican_rug": {
+  "earR": -0.434,
+  "earYawR": -0.04,
+  "earOutR": 0.226,
+  "earL": -0.763,
+  "earYawL": 0.097,
+  "earOutL": 0.094
+ },
+ "bed_curled": {
+  "earR": 0.112,
+  "earYawR": -0.303,
+  "earOutR": -0.065
+ },
+ "smile_front": {
+  "earR": 1.539,
+  "earYawR": 0.302,
+  "earOutR": 0.137,
+  "earL": 1.472,
+  "earYawL": 0.335,
+  "earOutL": 0.117
+ },
+ "window_left": {
+  "earL": 1.669,
+  "earYawL": -0.035,
+  "earOutL": 0.289
+ }
+}

@@ -1,0 +1,14 @@
+# Nara's build and poses: working log (body helper)
+
+**Size.** About Prana's: asleep side by side (`sofa_with_prana`) both heads are equally long, 240 and 230 pixels from nose to foot of the ear. Sure to about 10 percent. Her legs are Prana's; the back (`BODY.longer` 0.19) was found in three photographs, give or take 0.03. Under the hair she is slimmer: ribs 0.117 to each side (Prana 0.134), haunches 0.124.
+**How it was measured.** `lab/bodyfit.mjs` stands the bare model into a photograph from marked points (`lab/bodyjobs.json`; camera, neck, paws and bend of the back are free), `lab/bodyover.py` lays its outline over the photograph, `lab/bodyphoto.mjs` draws her with hair through the same lens. Jobs `s045` and `s122` are moments of the video (0:04, 0:12): the cuts `c_045.jpg`, `c_122.jpg` laid into an empty 1080 x 1920 picture at 320, 562 (`/tmp/body/full_045.png`).
+
+**Postures** (`POSTURE` in `src/dogs/nara/pose.js`): new state values `sit`, `lie`, `splat`, `bow`, `curl`, each 0 to 1, and `adjust` for small corrections. All others keep their meaning; without the new ones she stands as before, except that a leg never quite straightens (from Koba). The trunk bends in four places (`loin` is a new bone, `htL`, `htR` keep the hind toes flat); the front legs hang from a point between the shoulder blades. What lies on the floor is pressed flat and spreads (`settle`).
+**Named stills** are in `scripts/naraposes.mjs` (`POSES`, and `PAWS` for `src/scene/config.js`). `node scripts/naraposes.mjs '^sit$' 'fur=0.4'` draws them.
+
+**Tools.** `lab/bodylab.mjs` draws the bare shape in any pose in 20 seconds without a browser and prints how low every part is (red = under the floor). `lab/skinjumps.mjs` finds steps in the skin weights. The sheet: `node lab/bodyfit.mjs lab/bodyjobs.json out/fit.json`, `node lab/bodyphoto.mjs out/fit.json 'fur=0.8'`, `node lab/bodysheet.mjs`, `node scripts/naraposes.mjs '' 'fur=0.8'`, `python3 lab/bodysheet.py out/nara_body_1.jpg out/fit.json`.
+
+**Learned.** Mark the pupil where the eyeball looks out (0.415 head units from the middle), not at 0.36: the wrong mark made every head 15 percent too large. Two forms that meet need weights that fade, not switch (`groups()` knows the head only above and in front of a line). With the ears laid back, turn their openings outward (`earYaw` about -1.1), or the fringe stands up like a flame.
+
+**Not done, not tested.** Only stills: going from one posture to another was looked at bare at half way for `sit` and `lie`, never for `bow`, `splat`, `curl`. `curl` lies on her left side only. No posture was tried on a slope, on a sofa, or touching another dog.
+**Still wrong.** The face is Prana's (eyes too far apart, ears too large): head helper. When she sits or lies, the tuft of the tail makes a dark flat spike on the floor behind her, and the hair on the haunches stands out further than on the flanks, so from above her rump looks too wide: coat helper.

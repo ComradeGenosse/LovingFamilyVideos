@@ -12,37 +12,39 @@ const Z0 = -0.010, Z1 = -0.200, LO = BODY.longer;
 export const stretched = (z) => (!LO || z >= Z0 ? z : z <= Z1 ? z - LO : Z0 + ((z - Z0) * (Z1 - LO - Z0)) / (Z1 - Z0)); // modelled place -> place on the finished dog
 export const modelled = (z) => (!LO || z >= Z0 ? z : z <= Z1 - LO ? z + LO : Z0 + ((z - Z0) * (Z1 - Z0)) / (Z1 - LO - Z0)); // and back
 
-const HIND = { x: 0.092, a: [0.27, -0.275], b: [0.165, -0.232], c: [0.082, -0.325], paw: -0.29 }, back = ([y, z]) => [y, stretched(z)];
-export const LEG = { front: { x: 0.088, a: [0.255, 0.165], b: [0.15, 0.135], c: [0.058, 0.172], paw: 0.20 }, hind: { x: HIND.x, a: back(HIND.a), b: back(HIND.b), c: back(HIND.c), paw: stretched(HIND.paw) } };
+// NARA: about Prana's size, but slim under all that hair: the coat (0.10 to 0.17 long, long.js) makes the outline. Front legs closer together, the chest between them narrow
+const HIND = { x: 0.086, a: [0.300, -0.278], b: [0.176, -0.218], c: [0.082, -0.325], paw: -0.29 }, back = ([y, z]) => [y, stretched(z)];
+export const LEG = { front: { x: 0.080, a: [0.255, 0.165], b: [0.150, 0.118], /* the joint lies at the back of the elbow, so a standing leg has some length in reserve */ c: [0.058, 0.172], paw: 0.20 }, hind: { x: HIND.x, a: back(HIND.a), b: back(HIND.b), c: back(HIND.c), paw: stretched(HIND.paw) } };
+export const TOE = { front: { step: 0.0146, z: 0.228 }, hind: { step: 0.0140, z: -0.262 }, bend: [0.026, -0.300] }; // NARA: where the hind foot bends when she sits or lies down (behind the toes)
 
 export const G = {
-  // long, low and sturdy: one deep barrel from the shoulders to the rump
+  // long and low. NARA: a slim barrel, the belly tucked up a little toward the hind legs
   torso: [
-    [ellipsoid(0, 0.314, 0.100, 0.130, 0.150, 0.165), 0.05], [ellipsoid(0, 0.306, -0.030, 0.134, 0.150, 0.20), 0.08],
-    [ellipsoid(0, 0.311, -0.170, 0.127, 0.139, 0.16), 0.08], [ellipsoid(0, 0.322, -0.285, 0.137, 0.134, 0.120), 0.08],
-    ...two(0.070, 0.366, 0.100, 0.070, 0.092, 0.098, 0.09),       // shoulder blades, carrying the line of the neck into the back
-    [ellipsoid(0, 0.338, 0.186, 0.100, 0.118, 0.086), 0.09], [ellipsoid(0, 0.292, 0.205, 0.046, 0.082, 0.062), 0.08],      // forechest: narrow, with the keel of the breastbone in front
+    [ellipsoid(0, 0.320, 0.100, 0.110, 0.144, 0.165), 0.05], [ellipsoid(0, 0.317, -0.030, 0.117, 0.139, 0.20), 0.08],
+    [ellipsoid(0, 0.326, -0.170, 0.119, 0.125, 0.17), 0.08] /* seen from above her back runs straight to the haunches, without a waist (walk_behind) */, [ellipsoid(0, 0.327, -0.282, 0.117, 0.126, 0.116), 0.08],
+    ...two(0.060, 0.368, 0.100, 0.062, 0.088, 0.096, 0.09),       // shoulder blades, carrying the line of the neck into the back
+    [ellipsoid(0, 0.338, 0.182, 0.088, 0.114, 0.082), 0.09], [ellipsoid(0, 0.292, 0.200, 0.044, 0.080, 0.060), 0.08],      // forechest: narrow, with the keel of the breastbone in front
   ],
-  // short thick neck, as wide as the skull, set low between the shoulders
+  // NARA: a slimmer neck, the ruff is hair
   neck: [
-    [cone([0, 0.396, 0.112], [0, HO[1] - 0.058, HO[2] - 0.166], 0.127, 0.105), 0.08], ...two(0.036, HO[1] - 0.092, HO[2] - 0.192, 0.086, 0.084, 0.070, 0.06), [ellipsoid(0, 0.424, 0.236, 0.108, 0.104, 0.092), 0.10],
-    [ellipsoid(0, HO[1] - 0.150, HO[2] - 0.084, 0.058, 0.076, 0.094), 0.09],      // full under the chin: the ruff hides the throat
+    [cone([0, 0.400, 0.112], [0, HO[1] - 0.058, HO[2] - 0.166], 0.112, 0.096), 0.08], ...two(0.034, HO[1] - 0.092, HO[2] - 0.192, 0.078, 0.078, 0.068, 0.06), [ellipsoid(0, 0.424, 0.226, 0.092, 0.094, 0.082), 0.10],
+    [ellipsoid(0, HO[1] - 0.146, HO[2] - 0.092, 0.050, 0.066, 0.084), 0.09],
   ],
-  tail: [[ellipsoid(0, 0.366, -0.386, 0.022, 0.032, 0.024), 0.04]], // docked: hardly more than the start of a tail, under a tuft of hair
+  tail: [[ellipsoid(0, 0.372, -0.378, 0.020, 0.026, 0.020), 0.045]], // NARA: nothing of a tail to be seen, only the tuft of hair that curls over the place (walk_behind)
 };
 export const LEGS = {};
 for (const [s, S] of [['L', 1], ['R', -1]]) {
-  const fx = S * LEG.front.x, hx = S * HIND.x, P = (x, a) => [x, a[0], a[1]];
-  LEGS['sh' + s] = [[ellipsoid(S * 0.082, 0.256, 0.146, 0.052, 0.088, 0.070), 0.05], [cone(P(fx, LEG.front.a), P(fx, LEG.front.b), 0.050, 0.038), 0.04]];
-  LEGS['el' + s] = [[cone(P(fx, LEG.front.b), P(fx, LEG.front.c), 0.0365, 0.0255), 0.03], [ellipsoid(fx, 0.152, 0.112, 0.022, 0.026, 0.020), 0.03]]; // with the point of the elbow behind
-  LEGS['wr' + s] = [[cone([fx, 0.056, 0.172], [fx, 0.030, 0.190], 0.0245, 0.0235), 0.02], [ellipsoid(fx, 0.0265, 0.200, 0.0300, 0.0260, 0.0400), 0.02]];
-  LEGS['hp' + s] = [[ellipsoid(S * 0.084, 0.224, -0.274, 0.064, 0.116, 0.100), 0.05]];
-  LEGS['kn' + s] = [[cone(P(hx, HIND.b), P(hx, HIND.c), 0.046, 0.0215), 0.04]];
-  LEGS['hk' + s] = [[cone(P(hx, HIND.c), [hx, 0.030, -0.312], 0.0225, 0.0225), 0.02], [ellipsoid(hx, 0.0255, -0.291, 0.0280, 0.0250, 0.0400), 0.02]];
+  const fx = S * LEG.front.x, hx = S * HIND.x, P = (x, a) => [x, a[0], a[1]], elbow = [0.15, 0.135];
+  LEGS['sh' + s] = [[ellipsoid(S * 0.071, 0.258, 0.146, 0.047, 0.086, 0.069), 0.05], [cone(P(fx, LEG.front.a), P(fx, elbow), 0.045, 0.0365), 0.04]];
+  LEGS['el' + s] = [[cone(P(fx, elbow), P(fx, LEG.front.c), 0.0350, 0.0250), 0.03], [ellipsoid(fx, 0.152, 0.112, 0.022, 0.026, 0.020), 0.03]]; // with the point of the elbow behind
+  LEGS['wr' + s] = [[cone([fx, 0.056, 0.172], [fx, 0.030, 0.190], 0.0240, 0.0230), 0.02], [ellipsoid(fx, 0.0258, 0.200, 0.0290, 0.0253, 0.0392), 0.02]];
+  LEGS['hp' + s] = [[ellipsoid(S * 0.070, 0.228, -0.270, 0.054, 0.112, 0.098), 0.05] /* NARA: seen from above the haunches do not stand out, she tapers toward the rump */];
+  LEGS['kn' + s] = [[cone([hx, 0.165, -0.232], P(hx, HIND.c), 0.044, 0.0215), 0.04]];
+  LEGS['hk' + s] = [[cone(P(hx, HIND.c), [hx, 0.030, -0.312], 0.0225, 0.0225), 0.02], [ellipsoid(hx, 0.0250, -0.291, 0.0272, 0.0245, 0.0392), 0.02]];
   for (const i of [-1.5, -0.5, 0.5, 1.5]) { // toes
     const zz = 0.010 * (1.5 - Math.abs(i));
-    LEGS['wr' + s].push([ellipsoid(fx + i * 0.0152, 0.0200, 0.229 + 0.8 * zz, 0.0102, 0.0185, 0.0170), 0.0055]);
-    LEGS['hk' + s].push([ellipsoid(hx + i * 0.0144, 0.0195, -0.262 + 0.8 * zz, 0.0098, 0.0175, 0.0165), 0.0055]);
+    LEGS['wr' + s].push([ellipsoid(fx + i * TOE.front.step, 0.0190, TOE.front.z + 0.8 * zz, 0.0099, 0.0178, 0.0168), 0.0055]);
+    LEGS['hk' + s].push([ellipsoid(hx + i * TOE.hind.step, 0.0186, TOE.hind.z + 0.8 * zz, 0.0095, 0.0170, 0.0163), 0.0055]);
   }
 }
 export const headM = (x, y, z) => headField((x - HO[0]) / EU, (y - HO[1]) / EU, (z - HO[2]) / EU) * EU;
