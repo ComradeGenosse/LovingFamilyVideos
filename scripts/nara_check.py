@@ -42,6 +42,26 @@ def picture(name, mix, t0, solo, notes, res, title):
     for a in ax: a.set_xlim(-t0, t1); a.grid(alpha=.25)
     plt.tight_layout(); plt.savefig(PIC + name + '.png', dpi=60); plt.close()
 
+CHORD = {'F': (5, 9, 0), 'C': (0, 4, 7), 'Dm': (2, 5, 9), 'Bb': (10, 2, 5), 'A7': (9, 1, 4, 7), 'Gm': (7, 10, 2), 'C7': (0, 4, 7, 10), 'Dm7': (2, 5, 9, 0)}; HEARD = {}; LOW = []; CHORDS = []      # which notes belong to a chord; every bass sound of the piece, where it was put (second in the file, pitch), and every change of chord (second, name)
+def listen():                                                          # lets the music script tell what its bass plays, and over which chord
+    bass_, put_ = N.bass, N.Stage.put
+    def bass(m, *a, **k): x = bass_(m, *a, **k); HEARD[id(x)] = (m, x); return x
+    def put(self, x, t, *a, **k):
+        if id(x) in HEARD: LOW.append((t + self.t0, HEARD[id(x)][0]))
+        return put_(self, x, t, *a, **k)
+    def told(play): return lambda prog, end, *a, **k: (CHORDS.extend([(p[0] * B + N.M.t0, p[1]) for p in prog] + [(end * B + N.M.t0, None)]), play(prog, end, *a, **k))[1]
+    N.bass, N.Stage.put, N.groove, N.float_ = bass, put, told(N.groove), told(N.float_)
+def bass_check(lines):                                                  # does every bass note belong to its chord, and does it stand in a voice's way: a half tone, a tritone or a major seventh in any octave, or a whole tone right beside it
+    who = {'whistle': 'Prana', 'reed': 'Koba'}; IV = {1: 'half tone', 6: 'tritone', 11: 'major seventh'}; wrong = []; rub = []
+    for t, m in LOW:
+        c = [q[1] for q in sorted(CHORDS, key=lambda q: q[0]) if q[0] < t + .01][-1:]
+        if c and c[0] and m % 12 not in CHORD[c[0]]: wrong.append(f'{t:.2f} s {nm(m)} under {c[0]}')
+        for part, _, _, voice, zero in lines:
+            for n in part:
+                a, d, i = n[0] * B + zero, abs(n[1] - m), (n[1] - m) % 12
+                if min(a + n[2] * B, t + .35) - max(a, t) > .06 and (i in IV or 0 < d < 3) and 'o' not in str(n[4:]): rub.append(f"{t:.2f} s {nm(m)} against {who.get(voice, 'Nara')}'s {nm(n[1])} ({IV.get(i, 'whole tone')}, {d // 12} octaves apart)")
+    print(f'  bass: {len(LOW)} notes' + ('' if len(LOW) == len(HEARD) else f', BUT {len(HEARD)} WERE PLAYED') + '; not in their chord:', ' | '.join(wrong) or 'none', '; in the way of a voice:', ' | '.join(rub) or 'none')
+
 def intervals():                                                       # every interval that sounds when all three tunes run at once
     print('\nThree tunes at once: every interval, beat by beat'); IV = ['1', 'm2', 'M2', 'm3', 'M3', '4', 'TT', '5', 'm6', 'M6', 'm7', 'M7']; at = lambda t, S: next((n[1] for n in reversed(S) if n[0] - 1e-6 <= t < n[0] + n[2] - 1e-6), None)
     na = [n[:3] for n in N.later(N.CALL + N.FALL, 0, -12)] + [(12, 53, .7)]; chords = [(0, 'F'), (2, 'C'), (4, 'Dm'), (6, 'Bb'), (8, 'F'), (10, 'C7'), (12, 'F')]; ts = sorted({round(x, 4) for S in (N.HERS2, N.WAG2, na) for n in S for x in (n[0], n[0] + n[2]) if x < 12.4} | {float(c[0]) for c in chords}); bad = []; count = {}
@@ -75,17 +95,18 @@ def alive():                                                           # what te
     t0, y = cello([(0, 60, 6, .85, '')], B, seed=20, vib=0); s = y.mean(1)[int((1.0 - t0) * SR):int((2.4 - t0) * SR)]; X = np.abs(np.fft.rfft(s * np.blackman(len(s)))) ** 2; f = np.fft.rfftfreq(len(s), 1 / SR); f0 = np.median(pitch(s)[1]); q = np.round(f / f0); near = (np.abs(f - q * f0) < np.maximum(6, .006 * f)) & (q > 0); r = (f > 100) & (f < 9000); print(f'  tone above bow noise: {10 * np.log10(X[near & r].sum() / X[~near & r].sum()):.0f} dB')
 
 def main():
-    ref = wavfile.read(N.here + '/../audio/scene.wav')[1] / 32768; fc, r3 = thirds(ref); print('audio/scene.wav: %.1f LUFS, left/right %+.1f dB' % (N.loudness(ref), db(ref[:, 0].std()) - db(ref[:, 1].std()))); bands = {}; T3 = N.T3
+    ref = wavfile.read(N.here + '/../audio/scene.wav')[1] / 32768; fc, r3 = thirds(ref); print('audio/scene.wav: %.1f LUFS, left/right %+.1f dB' % (N.loudness(ref), db(ref[:, 0].std()) - db(ref[:, 1].std()))); bands = {}; T3 = N.T3; listen()
     only = sys.argv[1:]
     for i, piece in enumerate((N.one, N.two, N.three, N.four, N.five), 1):
         if only and str(i) not in only: continue
-        I.rs.seed(100 + i); M, name = piece(); mix = N.finish(M, name); st = {k: v[:M.N] for k, v in M.stems.items()}; print('\n' + name); x16 = wavfile.read(N.OUT + name + '.wav')[1]; pk = np.abs(x16).max()
+        [q.clear() for q in (HEARD, LOW, CHORDS)]; I.rs.seed(100 + i); M, name = piece(); mix = N.finish(M, name); st = {k: v[:M.N] for k, v in M.stems.items()}; print('\n' + name); x16 = wavfile.read(N.OUT + name + '.wav')[1]; pk = np.abs(x16).max()
         for ext in ('m4a', 'mp3'): out = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', N.OUT + name + '.' + ext, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('Summary')[-1].split(); print('  %s by ffmpeg: %s LUFS, true peak %s dB' % (ext, out[out.index('I:') + 1], out[out.index('Peak:') + 1]))
         d = np.abs(np.diff(mix, axis=0)).max(1); j = int(np.argmax(d)); print('  highest sample %.1f dB, samples at the ceiling: %d, first and last sample %d %d, largest step %.3f at %.2f s, left/right %+.1f dB, both sides alike %.2f' % (db(pk / 32768), (np.abs(x16) >= 32700).sum(), np.abs(x16[0]).max(), np.abs(x16[-1]).max(), d[j], j / SR, db(mix[:, 0].std()) - db(mix[:, 1].std()), np.corrcoef(mix[:, 0], mix[:, 1])[0, 1]))
         res = None; notes = []
         for part, t0, y, who, zero in M.lines:
             if who not in ('cello', 'horn', 'mute'): continue
             r = notes_check(np.concatenate([np.zeros(int(.3 * SR)), y.mean(1)]), .3 - t0 + zero, part, who); shift = zero - M.t0; r[0] = r[0] + shift; part = N.later(part, shift / B); q = (r[0] > part[0][0] * B - .1) & (r[0] < (part[-1][0] + part[-1][2]) * B); r = [v[q] for v in r]; res = r if res is None else [np.concatenate([u, v]) for u, v in zip(res, r)]; notes = notes + part
+        if LOW: bass_check(M.lines)
         bb = sum(st.get(k, 0) for k in ('band', 'harp'))
         if 'nara' in st and not np.isscalar(bb): 
             a = level(st['nara'], .3); c = level(bb, .3); k = (a > .25 * a.max()); print('  her voice over the band while she plays: %+.1f dB (unweighted), loudness alone %.1f, band alone %.1f LUFS' % (np.median(db(a[k]) - db(c[k])), N.loudness(st['nara']), N.loudness(bb)))

@@ -90,9 +90,9 @@ def phrase(notes, B, seed=5, lead=.25, tail=.9, slur=.034, swing=.17):  # notes 
         else: on.append([a, e, [(a, g)]])
         if l * B > .42 and 'o' not in how: k = (t > a) & (t < e); long[k] = np.clip((t[k] - a - swing) / .36, 0, 1)      # the vibrato takes its time
     return r, T0, t, m, on, long
-def throw(t, a, e, fall=3.0, low=12, up=.30):                         # head back: where the pitch is on the way (half tones off the note), how open the mouth is, how much it wobbles
+def throw(t, a, e, fall=3.0, low=12, up=.30, droop=(.74, 1)):              # head back: where the pitch is on the way (half tones off the note), how open the mouth is, how much it wobbles. droop: the parts of the howl between which the pitch sinks
     u = t - a; d = e - a; x = np.clip((u - .09) / up, 0, 1); top = .09 + up
-    return -low * (1 - (.5 - .5 * np.cos(np.pi * x)) ** .8) - fall * np.clip((u - d * .74) / (d * .26), 0, 1) ** 1.5 + .35 * np.exp(-((u - top - .03) / .05) ** 2), np.clip(u / .3, 0, 1), np.clip((u - top) / .25, 0, 1) * (1.9 - .7 * np.clip((u - d * .5) / (d * .4), 0, 1))
+    return -low * (1 - (.5 - .5 * np.cos(np.pi * x)) ** .8) - fall * np.clip((u - d * droop[0]) / (d * (droop[1] - droop[0])), 0, 1) ** 1.5 + .35 * np.exp(-((u - top - .03) / .05) ** 2), np.clip(u / .3, 0, 1), np.clip((u - top) / .25, 0, 1) * (1.9 - .7 * np.clip((u - d * .5) / (d * .4), 0, 1))
 def wander(r, n, f): x = r.randn(n + SR); c = np.exp(-2 * np.pi * f / SR); x = lfilter([1 - c], [1, -c], lfilter([1 - c], [1, -c], x))[SR:]; return x / x.std()    # slow and never the same twice: a hand is not a machine
 def slow(x, f): return smooth(smooth(x, 1 / (2 * np.pi * f), 0), 1 / (2 * np.pi * f), 0)
 
@@ -124,16 +124,17 @@ def cello(notes, B, seed=5, vib=1.0, dark=1.0):                       # Nara's v
     for i, (a, e, gs) in enumerate(on):
         first = i == 0 or a - on[i - 1][1] > .03; last = i + 1 == len(on) or on[i + 1][0] - e > .03; e1 = e if last else on[i + 1][0] - early(on[i + 1][0]); a1 = a - early(a) - .044 * first; k = (t >= a1) & (t < e1); u = t[k]; bite[k] = (.3 if of(a)[1] > 56 else .4) * np.exp(-(u - a1) / .14); lev = np.full(len(u), gs[0][1])
         for aa, g in gs[1:]: lev += (g - lev[-1]) * (.5 - .5 * np.cos(np.pi * np.clip((u - aa + .05) / .15, 0, 1)))
-        v[k] = s * lev * (.78 + .22 * np.sin(np.pi * np.clip((u - a) / (e - a), 0, 1)) ** .8) * (np.clip((u - a1) / .11, .12, 1) if first else 1) * (np.clip((e - u) / min(.6, .45 * (e - a)), 0, 1) ** .7 if last else 1); s = -s      # every stroke swells a little and the next one goes the other way
+        v[k] = s * lev * (.78 + .22 * np.sin(np.pi * np.clip((u - a) / (e - a), 0, 1)) ** .8) * (np.clip((u - a1) / .11, .12, 1) if first else 1) * (np.clip((e - u) / min(.3 if 'o' in of(gs[0][0])[4] else .6, .45 * (e - a)), 0, 1) ** .7 if last else 1); s = -s      # every stroke swells a little and the next one goes the other way
     for (b, p, l, g, how) in notes:
-        if 'o' in how: k = (t > b * B - .06) & (t < (b + l) * B); x, o, w = throw(t[k], b * B, (b + l) * B); m[k] += x + .16 * o; long[k] = w; shade[k] *= 1 - .45 * o; press[k] = 1 + .5 * o
+        if 'o' in how:                                                 # from the change of the bow on she starts an octave under the note and climbs. A lighter bow up there, or the string scratches; the droop begins early and stays while the string rings out, or nobody hears it
+            k = (t > b * B - (.036 if any(abs(q[0] + q[2] - b) < .06 for q in notes) else 1)) & (t < min([q[0] * B - .036 for q in notes if q[0] > b], default=1e9)); x, o, w = throw(t[k], b * B, (b + l) * B, droop=(.55, .88)); m[k] = p + x + .16 * o; long[k] = w; shade[k] *= 1 - .45 * o; press[k] = 1 - .2 * o
     f0 = hz(m); up = slow(v, 13); lv = np.abs(up); vb = .20 * up * (1 + .022 * wander(r, n, 6)); N = np.maximum(.25 * slow(np.abs(v), 9), lv) * slow(press * (1 + bite), 12); be = .105 - .02 * np.clip((m - 60) / 12, 0, 1.2); F = np.maximum(.104 * N / be ** 1.5 * (1 + .03 * wander(r, n, 4)), 1e-6)
     cents = vib * 21 * slow(long, 5) * (1 + .10 * wander(r, n, 1.3)) * np.sin(2 * np.pi * np.cumsum(5.5 + .22 * wander(r, n, .7)) / SR) + 2.0 * wander(r, n, 1.1); P = SR / (f0 * 2 ** (cents / 1200)); P -= .35 + .002 * P
     x = bowed(P, be, vb, F, .05 * (262 / f0) ** .7 * r.randn(n), shade * (1.30 - .40 * np.clip(lv, 0, 1.2)) * (220 / f0) ** 1.4) * np.minimum(1, np.arange(n)[::-1] / (.2 * SR)); x = filt(filt(x, 55), 55); q = 1 << int(np.ceil(np.log2(n + 2 * SR))); W = 2 * np.pi * np.fft.rfftfreq(q); X = np.fft.rfft(x, q)
     ring = sum(1 / (1 - 10 ** (-3 / (d * f1)) * (.5 + .5 * np.cos(W)) ** .5 * np.exp(-1j * W * SR / f1)) for f1, d in ((65.41, 2.6), (98.0, 2.4), (146.83, 2.0), (220.0, 1.7))) - 4          # the four open strings beside it hum along
     y = np.fft.irfft((X * (1 + .0022 * ring))[:, None] * np.fft.rfft(wood(), q, axis=0), q, axis=0)[:n + SR]; y *= np.minimum(1, np.arange(len(y))[::-1] / (.3 * SR))[:, None]; return T0, .30 * y
-def snap(m, d=.5):                                                    # the cello again, but snapped: the string is pulled up and smacks back on the wood. Her jaws do the same
-    r = np.random.RandomState(int(m)); t = secs(d); f = hz(m); x = sum(np.sin(np.pi * k * .22) / k ** .8 * np.exp(-t * (5 + 2.6 * k)) * np.sin(2 * np.pi * f * k * (1 + .00008 * k * k) * t) for k in range(1, 26) if f * k < 9000)
+def snap(m, d=.5, seed=None, at=.22, tug=0.0):                          # the cello again, but snapped: the string is pulled up and smacks back on the wood. Her jaws do the same. seed: the noise of the smack; at: where the finger pulls (part of the string); tug: how hard (a hard tug starts sharp)
+    r = np.random.RandomState(int(m) if seed is None else seed); t = secs(d); T = t + tug * (1 - np.exp(-22 * t)) / 22; f = hz(m); x = sum(np.sin(np.pi * k * at) / k ** .8 * np.exp(-t * (5 + 2.6 * k)) * np.sin(2 * np.pi * f * k * (1 + .00008 * k * k) * T) for k in range(1, 26) if f * k < 9000)
     c = filt(r.randn(len(t)), 900, 5200) * np.exp(-t * 210) * 1.1 + filt(r.randn(len(t)), 250, 900) * np.exp(-t * 70) * .9; y = fftconvolve(x * .35 + c, wood().mean(1))[:len(t)] + .10 * c; return y / np.abs(y).max() * np.minimum(1, t / .0008) * np.minimum(1, (d - t) / .06)
 def harp(m, d=2.2, soft=1.0):                                         # a gut string plucked near its middle with the soft side of a finger
     t = secs(d); f = hz(m); d1 = 1.9 * (262 / f) ** .55; x = 0
@@ -163,7 +164,7 @@ def horn(notes, B, seed=6):                                           # first ot
     for s, e, gs in on: u = t - s; m -= np.where(u > -.06, .42 * np.exp(-np.maximum(0, u + .02) / .030), 0) * (u < e - s)          # lips find the note from just below
     for (b, p, l, g, how) in notes:
         if 'o' in how:                                                 # a whoop: the tube only has these notes, so it climbs them like stairs
-            k = (t > b * B - .06) & (t < (b + l) * B + .03); x, o, w = throw(t[k], b * B, (b + l) * B, up=.36); st = np.array([-12, -9, -7, -5, -3, -1.5, 0]); up = x < -.8; up &= (t[k] < b * B + .5); y = np.where(up, st[np.argmin(np.abs(x[:, None] - st), 1)], x); m[k] += smooth(y, .007); lean[k] = .10 * o; long[k] = w * 2.2
+            k = (t > b * B - .06) & (t < (b + l) * B + .03); x, o, w = throw(t[k], b * B, (b + l) * B, up=.36); st = np.array([-12, -9, -7, -5, -3, -1.5, 0]); up = x < -.8; up &= (t[k] < b * B + .5); y = np.where(up, st[np.argmin(np.abs(x[:, None] - st), 1)], x); m[k] = p + smooth(y, .007); lean[k] = .10 * o; long[k] = w * 2.2
     f = hz(m) * 2 ** ((2.2 * wander(r, n, 1.5) + 5 * slow(long, 5) * np.sin(2 * np.pi * np.cumsum(5.0 + .2 * wander(r, n, .7)) / SR)) / 1200); ph = 2 * np.pi * np.cumsum(f) / SR; lv = a * (1 + .02 * wander(r, n, 5)); s = np.clip(.60 + .36 * lv + lean, .05, .975)
     shape = lambda q: 10 ** (np.interp(np.log2(q), np.log2([80, 180, 350, 700, 1100, 1600, 2600, 5000, 11000]), [-9, -4, .5, 3.5, 0, -5, -13, -28, -48]) / 20)
     x = tone(ph, lambda k, q: steep(k, s) * shape(q), f, f) * lv + .010 * lv * filt(r.randn(n), 250, 2600); y = np.stack([x, x], 1)
@@ -175,7 +176,7 @@ def mute(notes, B, seed=7):                                           # second o
         u = t - s; k = (u > -.05) & (t < e + .08); d = e - s; m[k] -= .55 * np.exp(-np.maximum(0, u[k] + .02) / .045)
         hand[k] = np.interp(u[k], [-.05, .02, min(.28, .5 * d), max(.29, .75 * d), d], [.05, .10, 1, .62 if d > .5 else .8, .12])         # wah
     for (b, p, l, g, how) in notes:
-        if 'o' in how: k = (t > b * B - .06) & (t < (b + l) * B + .03); x, o, w = throw(t[k], b * B, (b + l) * B); m[k] += x; lean[k] = .05 * o; long[k] = w; hand[k] = np.clip(o * (1 - .75 * np.clip((t[k] - (b + l * .72) * B) / (l * .28 * B), 0, 1)) - .30 * np.clip(w, 0, 1) * (.5 + .5 * np.sin(2 * np.pi * 5.3 * t[k])), .05, 1)
+        if 'o' in how: k = (t > b * B - .06) & (t < (b + l) * B + .03); x, o, w = throw(t[k], b * B, (b + l) * B); m[k] = p + x; lean[k] = .05 * o; long[k] = w; hand[k] = np.clip(o * (1 - .75 * np.clip((t[k] - (b + l * .72) * B) / (l * .28 * B), 0, 1)) - .30 * np.clip(w, 0, 1) * (.5 + .5 * np.sin(2 * np.pi * 5.3 * t[k])), .05, 1)
     hand = smooth(hand, .018, .1); vib = slow(long, 6) * np.sin(2 * np.pi * np.cumsum(5.3 + .2 * wander(r, n, .7)) / SR); f = hz(m) * 2 ** ((2.5 * wander(r, n, 1.5) + 15 * vib) / 1200); ph = 2 * np.pi * np.cumsum(f) / SR; lv = a * (1 + .02 * wander(r, n, 5)); s = np.clip(.86 + .11 * lv + lean, .05, .988)
     c = 620 * 2.45 ** hand; res = lambda q, c, w, g: g / np.sqrt(1 + ((q / c - c / q) * w) ** 2)
     shape = lambda q: q / np.sqrt(q * q + 900 ** 2) * (.16 + .20 * hand + res(q, c, 3.2, 1.0) + res(q, 2350, 2.6, 1.5) * (.12 + .88 * hand ** 1.5)) / (1 + (q / 4600) ** 4)
@@ -191,9 +192,9 @@ def swish(d=.50, hi=3600, seed=21):                                   # hair in 
     r = np.random.RandomState(seed); t = secs(d); v = np.sin(np.pi * (t / d) ** .8) ** 1.4; fc = 750 * (hi / 750) ** v; x = np.zeros(len(t))
     for fb in 600 * 2 ** np.arange(0, 4.01, 1 / 3): x += filt(r.randn(len(t)), fb * .87, fb * 1.15) * np.exp(-(np.log2(fb / fc) / .55) ** 2) * (fb / 2000) ** -.9
     x *= v ** 1.2 * (1 + .30 * np.clip(wander(r, len(t), 40), -2, 2)); x = filt(.8 * x / np.abs(x).max() + .22 * grains(d, int(300 * d), 1800, 5500, lambda c: np.sin(np.pi * c ** .8) ** 2.2, seed + 1), None, 5200); return .8 * x / np.abs(x).max() * np.minimum(1, t / .02) * np.minimum(1, (d - t) / .04)
-def pad(seed=31, size=1.0):                                           # one of her small paws on concrete: a soft thud without claws, and the long hair behind the leg brushes after it
-    r = np.random.RandomState(seed); t = secs(.26); q = np.maximum(0, t - .03); on = t >= .03; x = filt(r.randn(len(t)), 130, 750) * np.exp(-q * 62) * np.minimum(1, q / .003) * on + .16 * filt(r.randn(len(t)), 900, 3000) * np.exp(-q * 110) * np.minimum(1, q / .002) * on
-    x += .55 * np.sin(2 * np.pi * (118 * q + 1.1 * (1 - np.exp(-q * 60)))) * np.exp(-q * 48) * np.minimum(1, q / .003) * on; return (size * x + .19 * filt(grains(.26, 60, 1500, 5000, lambda c: np.interp(c, [0, .08, .22, .45, 1], [0, .55, .35, 1, 0]), seed + 1), None, 4500)) * np.minimum(1, (.26 - t) / .03)
+def pad(seed=31, size=1.0):                                           # one of her small paws on concrete: a soft slap of skin (400 to 2000 Hz: a small loudspeaker has to play it too) over a little thud, no claws, and the long hair behind the leg brushes after it
+    r = np.random.RandomState(seed); t = secs(.26); q = np.maximum(0, t - .03); on = t >= .03; x = .5 * filt(r.randn(len(t)), 130, 750) * np.exp(-q * 62) * np.minimum(1, q / .003) * on + .16 * filt(r.randn(len(t)), 900, 3000) * np.exp(-q * 110) * np.minimum(1, q / .002) * on
+    x += 1.4 * filt(r.randn(len(t)), 400, 2000) * np.exp(-q * 85) * np.minimum(1, q / .002) * on + .25 * np.sin(2 * np.pi * (118 * q + 1.1 * (1 - np.exp(-q * 60)))) * np.exp(-q * 48) * np.minimum(1, q / .003) * on; return (size * x + .19 * filt(grains(.26, 60, 1500, 5000, lambda c: np.interp(c, [0, .08, .22, .45, 1], [0, .55, .35, 1, 0]), seed + 1), None, 4500)) * np.minimum(1, (.26 - t) / .03)
 def vocal(ph, f, F, bw, tilt=1.0):                                    # a throat with a mouth: overtones of a voice through moving resonances F (Hz, one array each)
     def g(k, q):
         y = k ** -tilt * np.ones(len(q))
@@ -207,9 +208,9 @@ def arooo(d=1.7, m=72, seed=41):                                      # she sing
     F = [np.interp(s, [0, .10, .24, .45, 1.2, 1.5, 1.7], q) for q in ([780, 960, 760, 640, 620, 520, 400], [1500, 1620, 1250, 1120, 1080, 950, 800], [2700, 2700, 2050, 2350, 2500, 2400, 2300], [3700, 3800, 3500, 3600, 3700, 3600, 3500])]
     x = vocal(ph, f, F, (130, 170, 260, 380)); rough = np.interp(s, [0, .05, .20, .34], [.5, .55, .25, 0]); x *= 1 - rough * (.5 + .5 * np.sin(ph / 2 + .8 * wander(r, n, 25))); a = np.interp(s, [0, .05, .16, .30, .45, 1.0, 1.35, 1.6, 1.7], [0, .26, .38, .66, 1, .92, .66, .22, 0]); x *= smooth(a, .012, 0) * (1 + .05 * wander(r, n, 12))
     b = sum(sosfilt(butter(1, [q - w / 2, q + w / 2], 'bp', fs=SR, output='sos'), r.randn(n)) * g for q, w, g in ((640, 260, 1), (1150, 320, .7), (2450, 600, .35))) * smooth(a, .02, 0); x = x / np.abs(x).max() + .035 * b / b.std() * .5; return x * np.minimum(1, (d - t) / .03)
-def buff(seed=51):                                                    # a sweet boof: rounder and softer than Prana's, more "wuff" than "boof"
-    r = np.random.RandomState(seed); d = .24; t = secs(d); f = 215 + 215 * np.exp(-((t - .055) / .050) ** 2); ph = 2 * np.pi * np.cumsum(f) / SR; F = [np.interp(t, [0, .05, .14, d], q) for q in ([420, 720, 560, 380], [1000, 1450, 1150, 850], [2700, 2900, 2700, 2500])]
-    x = vocal(ph, f, F, (150, 210, 420), 1.05); x /= np.abs(x).max(); x = x + .16 * filt(r.randn(len(t)), 350, 2600); e = np.minimum(1, t / .022) ** 1.2 * np.exp(-np.maximum(0, t - .075) * 21) * np.minimum(1, (d - t) / .04); return x * e / np.abs(x * e).max()
+def buff(seed=51, high=1.0, d=.24):                                    # a sweet boof: rounder and softer than Prana's, more "wuff" than "boof". high: how high she says it (her mouth goes a little with it), d: how long it takes her. Two in a row differ in both
+    r = np.random.RandomState(seed); t = secs(d); u = t * (.24 / d); f = high * (215 + 215 * np.exp(-((u - .055) / .050) ** 2)); ph = 2 * np.pi * np.cumsum(f) / SR; F = [high ** .4 * np.interp(u, [0, .05, .14, .24], q) for q in ([420, 720, 560, 380], [1000, 1450, 1150, 850], [2700, 2900, 2700, 2500])]
+    x = vocal(ph, f, F, (150, 210, 420), 1.05); x /= np.abs(x).max(); x = x + .16 * filt(r.randn(len(t)), 350, 2600); e = np.minimum(1, u / .022) ** 1.2 * np.exp(-np.maximum(0, u - .075) * 21) * np.minimum(1, (.24 - u) / .04); return x * e / np.abs(x * e).max()
 def jaw(seed=61):                                                     # she snaps at the air: the jaws clap shut, and the throat rattles a little after them
     r = np.random.RandomState(seed); d = .16; t = secs(d); x = np.zeros(len(t))
     for i, g in enumerate((1, .62, .45, .28, .16)):

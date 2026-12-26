@@ -16,8 +16,21 @@ Beat, note, length in beats: 0 C4 3 · 3 A3 1 | 4 D4 3 · 7 Bb3 1 | 8 F4 2 · 10
 - Noises: `arooo`, `buff` (sweet boof), `pad`, `swish`, `jaw`.
 
 ## Make and check
-`python3 scripts/nara_music.py` makes the five samples in `audio/nara/` (WAV, M4A, MP3; only the MP3 files are in the repository). `python3 scripts/nara_check.py` measures tuning, note starts, loudness, bands, every interval, and draws `out/nara_sound/*.png`.
-Measured on 25 December 2026: all samples -15.0 LUFS, peaks below -3.5 dB; held notes within 7 cents; note starts within 15 ms (one 17 ms); no clipping; files start and end at zero; made twice, the files are identical. `audio/scene.wav` and `audio/soundtrack.wav` still come out the same to the last bit.
+`python3 scripts/nara_music.py` makes the five samples in `audio/nara/` (WAV, M4A, MP3; only the MP3 files are in the repository). `python3 scripts/nara_check.py` measures tuning, note starts, loudness, bands, every interval, the bass (does each note belong to its chord, does it stand in a voice's way), and draws `out/nara_sound/*.png`.
+Measured on 26 December 2026: all samples -15.0 LUFS, peaks below -3.5 dB; held notes within 7 cents; note starts within 15 ms (one 17 ms); no clipping; files start and end at zero; made twice, the files are identical. `audio/scene.wav` and `audio/soundtrack.wav` still come out the same to the last bit.
+
+## Repaired on 26 December 2026
+An independent checker measured the first version of the five samples and found the faults below. All are repaired and measured again; numbers are before → after.
+- **A wrong bass note.** The second bass note of a chord was always a fifth above the first. Over E, the third of C, that is B, a half tone under every C, and it was 2 to 13 dB louder than her own note. Now it is G (`FIFTH`); what is left at that pitch lies 29 dB or more under her. The check script now looks at the bass: tried on the old samples it finds all six places, and the two below.
+- **Her A2 on the bass G2** when all three play (samples 3 and 4): bass C there.
+- **The howl of the cello scratched.** The bow pressed half as hard again up there; now a fifth lighter. Tone above noise 12 → 28 dB (sample 1) and 30 dB (sample 3).
+- **An octave slip of 25 to 40 ms before the howl**, in all three instruments: the howl now sets its pitch instead of adding to the note before it. The cello does so at the change of the bow.
+- **The droop was hardly heard:** 1.6 → 3.0 half tones, as written. It sinks between .55 and .88 of the howl, the fade takes .3 s, and the string rings out on the low note.
+- **Copies.** The three snaps differ in the smack, in where and how hard the finger pulls, in loudness and by a few cents (likeness .97 → .26 to .65). The second boof is lower, shorter and softer than the first (.98 → .10). Two approved boofs: .84.
+- **Paws nobody could hear.** They have a slap from 400 to 2000 Hz now and half the thud: half of their energy lies below 1114 Hz (before: 153 Hz; the approved paw: 1150 Hz). In sample 4 they are louder too: 7 to 15 dB under everything else between 700 and 2800 Hz (before: 21 to 28).
+- **F4 at 8.44 s of sample 4 scraped** for 59 ms: take 103 instead of 12, the best of 240, speaks after 9 ms.
+
+Left as it is: the bass E under Prana's F5 on beat 2 (a half tone, three octaves apart) comes from the approved films. The check script goes on naming it.
 
 ## Open
 Nobody who made this could hear it. Next, after the owner's choice: her tune in the real scene, noises timed to her paws and her hair, one mix with the picture.
