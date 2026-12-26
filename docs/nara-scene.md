@@ -12,7 +12,7 @@
 | `scripts/narascene_events.mjs` | when each paw lands -> `audio/nara_scene_events.json` |
 | `scripts/narascene_score.py` | the soundtrack three times -> `audio/nara/scene_*.wav`. The band is worked out once; only her instrument differs |
 
-Slow motion: her directions for beats 16 to 32 are written on beats 100 to 108, and `world()` in `config.js` leads from the film's time to hers. If the steps change, run the events and the score again. Not done yet: `scripts/render.mjs --film nara` and a starter to double-click.
+Slow motion: her directions for beats 16 to 32 are written on beats 100 to 108, and `world()` in `config.js` leads from the film's time to hers. If the steps change, run the events and the score again. The film: double-click `Render Nara.cmd` (1 quick look, 2 full film), or `node scripts/film.mjs --film nara [--quick]`; it is drawn once and joined with each of the three instruments. Tried on Linux only.
 
 ## The idea in three sentences
 
