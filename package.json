@@ -18,7 +18,9 @@
     "koba": "node scripts/dogs.mjs koba && node scripts/kobasheet.mjs",
     "scene": "node scripts/scene.mjs build",
     "scene:music": "node scripts/scene_events.mjs && python3 scripts/scene_music.py",
-    "scene:render": "node scripts/render.mjs --film scene"
+    "scene:render": "node scripts/render.mjs --film scene",
+    "nara-scene": "node scripts/narascene.mjs build",
+    "nara-scene:music": "node scripts/narascene_events.mjs && python3 scripts/narascene_score.py"
   },
   "keywords": [],
   "author": "",

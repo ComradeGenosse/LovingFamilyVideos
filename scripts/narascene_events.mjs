@@ -1,0 +1,6 @@
+// The third scene: when each paw lands, how near and where in the picture -> audio/nara_scene_events.json. In slow motion the steps are counted in film time
+import fs from 'fs'; import { DOGS, camera, shotAt } from '../src/nara-scene/timeline.js'; import { BPM, DURATION, SHOTS, CUTS, SNAPS, WIDTH, HEIGHT, world, film, beat } from '../src/nara-scene/config.js';
+const r = (v) => Math.round(v * 1e4) / 1e4, steps = [];
+for (const who in DOGS) for (const f of DOGS[who].falls()) { const t = film(f.t), i = shotAt(t), w = world(t); if (Math.abs(w - f.t) > 1e-3) continue; const c = camera(t, i, w), [dx, dz] = [c.at[0] - c.pos[0], c.at[2] - c.pos[2]], n = Math.hypot(dx, dz), [px, pz] = [f.at[0] - c.pos[0], f.at[1] - c.pos[2]], half = Math.tan((c.fov * Math.PI) / 360) * WIDTH / HEIGHT;
+  steps.push({ t: r(t), who, foot: f.foot, amp: r(f.amp), slow: w === t ? 0 : 1, dist: r(Math.hypot(px, pz, c.pos[1] - 0.2)), pan: r(Math.max(-1, Math.min(1, (pz * dx - px * dz) / n / Math.max(0.1, (px * dx + pz * dz) / n) / half))) }); }
+steps.sort((a, b) => a.t - b.t); fs.writeFileSync(new URL('../audio/nara_scene_events.json', import.meta.url), JSON.stringify({ bpm: BPM, duration: DURATION, shots: SHOTS.map((s, i) => [s, r(CUTS[i])]), snaps: SNAPS.map((b) => r(beat(b))), steps }).replace(/\{"t"/g, '\n{"t"')); console.log(steps.length, 'steps');

@@ -154,6 +154,10 @@ The suggestion he said yes to: 30 to 45 seconds on the same driveway. Prana trot
 | Music at 128 beats per minute | eight bars are exactly 15 seconds, so cuts, steps and tilts land on beats |
 | The photos are measured, but not used as textures | only colours, directions and borders were read off them, so she can be lit in any light and moved freely |
 
+## Nara
+
+- 26 December 2026: her look is approved ("yeah its soft enough this works"), and so is the idea for her scene ("yeah go ahead and do that"). Rough version first, with three soundtracks to choose from.
+
 ## What is still not perfect
 
 - Seen from behind, the comparison with the nape photo is only approximate, because her ears stood differently.

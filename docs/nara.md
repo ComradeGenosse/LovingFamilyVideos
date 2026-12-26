@@ -1,10 +1,10 @@
 # Nara
 
-The owner's long-haired corgi ("our long haired corgi", also called a fluffy), she/her. The third dog, after Prana and Koba. **Not approved yet.**
+The owner's long-haired corgi ("our long haired corgi", also called a fluffy), she/her. The third dog, after Prana and Koba. **Her look is approved (26 December 2026).**
 
 ## Where she stands (26 December 2026)
 
-**The rounder face is ready for review as stills.** Her cheeks fill out below the eyes, the crown rises gently between her ears and the short coat blends into finer side hair. The tan on her left muzzle fades more gradually and the irises show more brown. Compare `macro_left` and `sit_mexican_rug` first, then check the width in `smile_front`, `macro_front` and `in_arms_34`. The traced blaze, eye placement, smile and photo cameras stay as fitted. The owner has not approved Nara yet.
+**The rounder face is the approved one.** Her cheeks fill out below the eyes, the crown rises gently between her ears and the short coat blends into finer side hair. The tan on her left muzzle fades more gradually and the irises show more brown. Compare `macro_left` and `sit_mexican_rug` first, then check the width in `smile_front`, `macro_front` and `in_arms_34`. The traced blaze, eye placement, smile and photo cameras stay as fitted. The owner has not approved Nara yet.
 
 The face pass is documented in [the handback](nara-handback.md). All 15 guard pictures were byte-identical to a fresh build of `62f9784` on the same Windows PC. **The reference guard still fails on this PC** for the same five frames in both builds. The approved files and guard are untouched.
 

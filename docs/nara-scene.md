@@ -1,6 +1,18 @@
-# The scene with all three dogs: a suggestion
+# The scene with all three dogs
 
-**Not approved.** The owner asked: "Can you add her now to the video?" This is the lead's suggestion for how, to be shown together with Nara's stills and sound samples. Nothing here is built.
+**The idea is approved, the rough version is not yet.** On 26 December 2026 the owner said yes to Nara's look and to this scene ("yeah go ahead and do that"). He wants to see the rough version with three soundtracks (cello, horn, muted trumpet), choose her voice, and only then render the film on his own PC.
+
+## The files
+
+| File | What it does |
+|---|---|
+| `src/nara-scene/config.js`, `timeline.js` | length, shots, slow motion; what every dog does; the camera; the wind |
+| `src/nara-scene/main.js`, `nara-scene.html` | hands one moment after the other to the stage for three dogs (`src/trio/main.js`); the light of each shot |
+| `scripts/narascene.mjs` | `build`; `beats 4,12,24 0.4 2` single moments; `rough 0.35 2 2` the film as small pictures in `frames/rough/`, carries on where it stopped |
+| `scripts/narascene_events.mjs` | when each paw lands -> `audio/nara_scene_events.json` |
+| `scripts/narascene_score.py` | the soundtrack three times -> `audio/nara/scene_*.wav`. The band is worked out once; only her instrument differs |
+
+Slow motion: her directions for beats 16 to 32 are written on beats 100 to 108, and `world()` in `config.js` leads from the film's time to hers. If the steps change, run the events and the score again. Not done yet: `scripts/render.mjs --film nara` and a starter to double-click.
 
 ## The idea in three sentences
 
