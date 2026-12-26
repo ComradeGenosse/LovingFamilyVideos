@@ -7,6 +7,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), w
 const stop = (t) => { console.error('\n' + t + '\n'); process.exit(1); };
 if (+process.versions.node.split('.')[0] < 20) stop(`This needs Node.js 20 or newer, and this computer has ${process.version}. Get the current one from https://nodejs.org and start this again.`);
 if (args[0] === '--check') process.exit(0);
+{ const k = Object.keys(process.env).find((n) => n.toLowerCase() === 'path') || 'PATH'; process.env[k] = path.dirname(process.execPath) + path.delimiter + (process.env[k] || ''); } // npm and what it starts look for "node" by name: let them find the one that runs this, even when it was only fetched into tools/node
 const run = (exe, list, more = {}) => spawnSync(exe, list, { cwd: root, stdio: 'inherit', ...more }).status === 0;
 function npm(...list) { const home = path.dirname(process.execPath), cli = ['node_modules/npm/bin/npm-cli.js', '../lib/node_modules/npm/bin/npm-cli.js'].map((f) => path.join(home, f)).find((f) => fs.existsSync(f)); return cli ? run(process.execPath, [cli, ...list]) : run('npm', list, { shell: win }); }
 
@@ -17,7 +18,7 @@ if (!has('node_modules/playwright/cli.js') || !has('node_modules/@ffmpeg-install
 }
 if (![...(nara ? ['dist/nara-scene.js', 'dist/koba/sculpt.js', 'dist/nara/sculpt.js'] : scene ? ['dist/scene.js', 'dist/koba/sculpt.js'] : ['dist/film.js']), 'dist/sculpt.js'].every(has)) { // a fresh copy from git: the generated files are not in there
   console.log('Getting ready, only the first time: building the dogs …');
-  if (!has('node_modules/esbuild/package.json') && !npm('install', '--no-audit', '--no-fund', '--loglevel=error')) stop('That download did not work. Check the internet connection and start this again.');
+  if (!['node_modules/esbuild/package.json', 'node_modules/@esbuild', 'node_modules/three/package.json'].every(has) && !npm('install', '--no-audit', '--no-fund', '--loglevel=error')) stop('That download did not work. Check the internet connection and start this again.');
   if (!npm('run', nara ? 'nara-scene' : scene ? 'scene' : 'build')) stop('Building did not work. The lines above say why.');
 }
 const browsers = path.join(root, 'tools', 'browser'), ready = () => fs.existsSync(browsers) && fs.readdirSync(browsers).some((d) => d.startsWith('chromium_headless_shell') && fs.existsSync(path.join(browsers, d, 'INSTALLATION_COMPLETE')));
