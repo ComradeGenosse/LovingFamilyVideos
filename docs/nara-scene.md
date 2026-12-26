@@ -17,7 +17,7 @@ Joined to "Koba Comes Out" it makes one film of about 75 seconds with all three;
 | entrance | 16 – 32 | Slow motion. She trots toward us, every lock swinging a moment after her | half time, her tune; harp runs when the hair swings |
 | stare | 32 – 38 | Koba's tail stops in the middle of a wag. Two heads tilt the same way | two plucked notes |
 | toss | 38 – 48 | She stops, looks over her shoulder, the fringes at her ears follow; a slow blink | her tune comes to rest |
-| arooo | 48 – 54 | Head back, ears flat, mouth wide open | the band trips over its own feet |
+| arooo | 48 – 54 | Head back, ears flat, a very silly song; then she snaps at the air, three times, exactly on the beat, the way she does in the owner's video | the band trips over its own feet; snap, snap, snap |
 | looks | 54 – 60 | Prana looks at Koba. Koba looks at Prana | a question, an answer |
 | trio | 60 – 80 | She squeezes in between them and sits. Three heads tilt one after the other, then three noses go up | all three tunes at once |
 

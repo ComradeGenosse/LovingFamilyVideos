@@ -16,7 +16,7 @@ export const STILLS = {
   together: { caption: 'All three on the drive', camera: { pos: [0.02, 0.46, 4.58], at: [0.0, 0.315, 2.6], fov: 26, focus: 'nara' }, look: { like: 'pair', aim: [0, 0.36, 2.6], wide: 0.62, key: 17 },
     dogs: { prana: { ...REST, x: -0.43, z: 2.50, yaw: 0.16, watch: 'camera', headRoll: -0.30, browL: 0.9, shift: 0.5 }, nara: { ...HAPPY, x: 0.0, z: 2.62, yaw: 0, watch: 'camera', headRoll: 0.10 }, koba: { ...REST, ...UP, x: 0.44, z: 2.48, yaw: -0.18, watch: 'camera', headRoll: 0.30, browR: 0.9, shift: -0.4 } } },
   // the three faces
-  faces: { caption: 'The three faces', camera: { pos: [0.0, 0.50, 4.12], at: [0.0, 0.405, 2.8], fov: 27, focus: 'nara', blur: 0.5 }, look: { like: 'pair', aim: [0, 0.38, 2.6], wide: 0.60, key: 16 },
+  faces: { caption: 'The three faces', camera: { pos: [0.0, 0.445, 4.12], at: [0.0, 0.415, 2.8], fov: 27, focus: 'nara', blur: 0.5 }, look: { like: 'pair', aim: [0, 0.38, 2.6], wide: 0.60, key: 16 },
     dogs: { prana: { ...HAPPY, x: -0.37, z: 2.50, yaw: 0.16, watch: 'camera', headRoll: 0.06 }, nara: { ...REST, x: 0.0, z: 2.54, yaw: 0, watch: 'camera', headRoll: -0.12 }, koba: { ...HAPPY, x: 0.375, z: 2.53, yaw: -0.16, watch: 'camera', headRoll: -0.05, tailUp: 0.4, tailCurl: 1.0 } } },
   // she has squeezed in between them and sits
   between: { caption: 'Nara sits down between them', camera: { pos: [0.10, 0.46, 4.52], at: [0.0, 0.305, 2.6], fov: 26, focus: 'nara' }, look: { like: 'pair', aim: [0, 0.34, 2.6], wide: 0.60, key: 17 },
