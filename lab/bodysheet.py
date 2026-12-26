@@ -1,7 +1,7 @@
 # One sheet of Nara's build and poses: photo | model through the same lens (lab/bodyfit.mjs, lab/bodyphoto.mjs), then every pose of scripts/naraposes.mjs with the bare shape in the corner.
 #   python3 lab/bodysheet.py out/nara_body_1.jpg out/fit.json      (shows original photographs: stays in out/, never into the repository)
 import cv2,json,os,sys,numpy as np
-out,F=sys.argv[1],json.load(open(sys.argv[2])); D=os.environ.get('PHOTOS','/home/claude/nara_ref/photos')+'/'; H=430
+out,F=sys.argv[1],json.load(open(sys.argv[2])); D=os.environ.get('PHOTOS','ref/nara_clean')+'/'; H=430
 LEFT=('arooo',) # her head is on the right there
 def label(a,t):
     for c,k in (((0,0,0),4),((255,255,255),1)): cv2.putText(a,t,(10,H-12),cv2.FONT_HERSHEY_SIMPLEX,0.62,c,k,cv2.LINE_AA)

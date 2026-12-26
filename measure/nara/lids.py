@@ -3,7 +3,7 @@
 import json, numpy as np, sys, os, cv2
 from scipy.optimize import least_squares; from scipy.spatial.transform import Rotation as Ro
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); import warp as W
-S=json.load(open(H+'/solution.json')); U=os.environ.get('PHOTOS','/home/claude/nara_ref/photos')+'/'
+S=json.load(open(H+'/solution.json')); U=os.environ.get('PHOTOS','ref/nara_clean')+'/'
 T=[('macro_front',-1,1.0,[(864,752),(868,770),(880,785),(897,810),(925,828),(955,833),(995,826),(1018,807),(1025,793),(1020,765),(1015,745),(1005,722),(985,705),(960,697),(935,697),(910,705),(890,718),(875,735)]),
  ('macro_front',1,1.0,[(1468,797),(1473,820),(1493,832),(1530,839),(1563,833),(1590,810),(1607,787),(1612,767),(1607,740),(1597,720),(1580,705),(1553,697),(1527,698),(1503,705),(1483,718),(1470,740),(1465,770)]),
  ('macro_34',-1,1.0,[(703,710),(707,737),(720,763),(740,783),(767,793),(800,792),(827,783),(838,767),(837,737),(828,713),(820,687),(807,670),(783,662),(757,662),(733,670),(717,685),(707,700)]),

@@ -2,7 +2,7 @@
 #   python3 measure/nara/crop.py out.jpg name x0 y0 w h scale step [gamma] [eq]      eq: evens out light and dark (for black eyes in shadow)
 # Several at once: separate them with a '+' ; they are laid side by side.
 import sys,cv2,os,numpy as np
-U=os.environ.get('PHOTOS','/home/claude/nara_ref/photos')+'/'
+U=os.environ.get('PHOTOS','ref/nara_clean')+'/'
 def crop(n,x0,y0,w,h,S,st,g=1.,eq=False):
     p=cv2.imread(U+n+'.jpg') if not n.startswith('/') else cv2.imread(n); H,W=p.shape[:2]; q=np.zeros((h,w,3),np.uint8); a,b,c,d=max(0,x0),max(0,y0),min(W,x0+w),min(H,y0+h); q[b-y0:d-y0,a-x0:c-x0]=p[b:d,a:c]
     q=np.clip((q/255.)**g*255,0,255).astype(np.uint8); a=cv2.resize(q,None,fx=S,fy=S,interpolation=cv2.INTER_CUBIC)

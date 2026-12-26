@@ -1,6 +1,6 @@
 # The bare model over the photograph it was stood into: python3 lab/bodyover.py out/fit.json out/over.jpg [name ...]   (photo | outline over the photo | model)
 import cv2,json,os,sys,numpy as np
-F=json.load(open(sys.argv[1])); names=sys.argv[3:] or list(F); D=os.environ.get('PHOTOS','/home/claude/nara_ref/photos')+'/'; H=int(os.environ.get('H',760)); rows=[]
+F=json.load(open(sys.argv[1])); names=sys.argv[3:] or list(F); D=os.environ.get('PHOTOS','ref/nara_clean')+'/'; H=int(os.environ.get('H',760)); rows=[]
 for n in names:
     r=F[n]; w,h=r['pic']; m=np.fromfile(sys.argv[1].replace('.json','')+f'_{n}.raw',np.uint8).reshape(h,w,4); x0,y0,x1,y1=map(int,r['cam']['box']); p=r['photo']; a=cv2.imread(p if '/' in p else D+p+'.jpg')
     if [a.shape[1],a.shape[0]]!=list(r['cam']['size']): a=cv2.resize(a,tuple(r['cam']['size']),interpolation=cv2.INTER_AREA)

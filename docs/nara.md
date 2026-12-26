@@ -16,6 +16,8 @@ Still pictures and sound samples were shown to the owner on a private page; **he
 | Sound | `scripts/nara_music.py`, `scripts/instruments.py`, `audio/nara/`, `notes/nara-audio.md` | `python3 scripts/nara_music.py`, `python3 scripts/nara_check.py` |
 | Idea for her scene | `docs/nara-scene.md` | not built |
 
+**The 3D modeling goes on with Codex: `docs/nara-handoff.md`.**
+
 **Known to differ from the photographs, worst first:** with the ears laid back the fringes hang too far from the eyes; when she sits, a pale edge runs along the haunch; the cheek just below the eye should be paler; the feathers of the forelegs are too even; in profile the opening of the ear hardly shows. **Not tested:** movement of the long hair (only stills), and nobody but the makers compared her with the photographs. The sound was checked by an independent helper, its repairs only by the one who made them.
 
 **Open questions to the owner:** her look, her size beside the others, her voice (cello, French horn or muted trumpet), the scene.

@@ -1,6 +1,6 @@
 # One sheet to judge Nara's head: photo | model through the same lens, a row of free views, and close-ups of eye, nose and mouth (photo above, model below).
 #   python3 scripts/naraclose.py out.jpg height 'name name …' 'front sideR …'      (frames from scripts/narasheet.mjs)
-import sys,cv2,os,numpy as np; sys.path.insert(0,'scripts'); os.environ.setdefault('PHOTOS','/home/claude/nara_ref/photos'); from narasheet import pair,B; U=os.environ['PHOTOS']+'/'
+import sys,cv2,os,numpy as np; sys.path.insert(0,'scripts'); os.environ.setdefault('PHOTOS','ref/nara_clean'); from narasheet import pair,B; U=os.environ['PHOTOS']+'/'
 out,h,N,F=sys.argv[1],int(sys.argv[2]),sys.argv[3].split(),sys.argv[4].split() if len(sys.argv)>4 else []
 C=[('macro_front',740,560,400,400),('macro_front',900,980,640,640),('smile_front',1100,740,480,360),('macro_left',740,600,420,420),('in_arms_34',640,740,130,130)] # close-ups: photo, x, y, w, h
 P=[pair(n,h) for n in N]; k=2 if P[0].shape[1]>900 else 3; g=np.full((h,8,3),255,np.uint8); rows=[]; 
