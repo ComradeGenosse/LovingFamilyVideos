@@ -1,0 +1,14 @@
+{
+  "name": "golden-hour",
+  "version": "0.1.0",
+  "description": "Prana, Koba and Nara in a meadow at golden hour: a three.js WebGPU game prototype",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/serve.mjs --open",
+    "shot": "node scripts/shot.mjs"
+  },
+  "dependencies": { "three": "0.188.0" },
+  "devDependencies": { "esbuild": "^0.28.2" }
+}

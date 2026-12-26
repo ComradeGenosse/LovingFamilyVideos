@@ -159,6 +159,12 @@ The suggestion he said yes to: 30 to 45 seconds on the same driveway. Prana trot
 - 26 December 2026: her look is approved ("yeah its soft enough this works"), and so is the idea for her scene ("yeah go ahead and do that"). Rough version first, with three soundtracks to choose from.
 - 26 December 2026, after the rough version: "the cello is nara, i dont like the howl tho its too mechanical lets just remove that from the scene entirely". Done; the three jaw snaps stay.
 
+## Golden Hour, the game
+
+- 26 December 2026. *Owner:* "I want to make a three.js game using prana Nara and koba. Let's keep it extremely simple for right now just make a camera we can move around for first prototype", with "absolutely insane visual fidelity", 1440p at 60 frames a second, and "Preserve the exact identities, proportions, markings and personalities of Prana, Koba and Nara." On how to try it on his computer: "just push it to our existin grepo?"
+- *Result:* branch `game`, folder `game/`, `game/README.md`. The dogs are the approved ones, read out of the film project. The films were not touched.
+- 26 December 2026, while the trees were being worked on: "bruh dont worry about the environment too much lol". So the dogs and the camera come first; new bark for the trees was dropped.
+
 ## What is still not perfect
 
 - Seen from behind, the comparison with the nape photo is only approximate, because her ears stood differently.

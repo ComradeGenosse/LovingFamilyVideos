@@ -1,0 +1,4 @@
+// Grows the coats in Node and prints counts, sizes and times:  node scripts/growtest.mjs [share] [dog …]
+import fs from 'fs'; import { growDog } from '../src/dog/grow.js';
+const [share = '0.5', ...D] = process.argv.slice(2), at = (f) => fs.readFileSync(new URL('../play/data/' + f, import.meta.url)), wasm = at('fur.wasm');
+for (const d of D.length ? D : ['prana', 'koba', 'nara']) { const t = performance.now(), g = await growDog(at(d + '.bin'), wasm, { share: +share }); const mb = (a) => (a.byteLength / 1e6).toFixed(1); console.log(d, ((performance.now() - t) / 1000).toFixed(2), 's', '| points', g.head.nv, 'triangles', g.head.nt, '| short', g.short.length / 12, 'of', g.full, 'long', g.long.length / 12, 'extra', g.extra.length / 12, `| MB: strands ${mb(g.short)}+${mb(g.long)} muscles ${mb(g.muscle)}`, 'reach', g.reach.toFixed(4), 'lid', g.lidMax.toFixed(3)); }

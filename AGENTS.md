@@ -17,6 +17,7 @@ All of it is code: three.js, shapes made from formulas, a fur engine written for
 | Koba, the second dog | approved on 24 December 2026 after three rounds ("that looks great go aehad nad render the scene please!"), his thicker legs and calmer movement in a fourth ("movement and legs are way better now"), tag `koba-4-approved`; `docs/koba.md`. **Keep him as he is, like Prana** |
 | The scene with both dogs | "Koba Comes Out", **finished on 24 December 2026**: `film/Koba_Comes_Out_1080p.mp4`, tag `scene-1`; `docs/koba-comes-out.md` has the story, the files and how to change it. The owner approved the full render on 24 December 2026 ("looks good proceed with render"); it was made on his own computer in 16 minutes. It plays in his real garage with both cars, built from photographs: `docs/garage.md` |
 | Nara, the third dog | **look approved by the owner on 26 December 2026 ("yeah its soft enough this works")**; her scene exists as a rough version only (`src/nara-scene/`, `scripts/narascene*`), her instrument is the cello, and there is no howling (he asked to remove it); `Render Nara.cmd` draws it: `docs/nara.md` (state, files, what still differs), `docs/nara-scene.md` (idea for her scene), `docs/team.md` (how several helpers worked at once) |
+| The game | "Golden Hour", a first prototype on branch `game`, folder `game/`: walk a camera around all three dogs, live with three.js and WebGPU. Not yet approved. `game/README.md` has everything; **the dogs in it are read out of this project, so change them here, not there** |
 | Next | **another dog.** `docs/next-film.md` says what to ask for and what to change, `docs/koba.md` how the last one was made. `docs/start-prompt.md` is the text for a new chat |
 
 ## The owner's rules
@@ -76,6 +77,7 @@ In a copy from a git repository, `dist/` is missing because it is generated: run
 | `lab/` | small tools for looking closely; `lab/README.md` lists them |
 | `docs/` | workflow, inputs, outputs, decisions, next film |
 | `photos/`, `film/` | photos of both dogs and both finished films. |
+| `game/` | the game with all three dogs (branch `game`), a project of its own |
 
 `README.md` has a longer table, "I want to change…".
 

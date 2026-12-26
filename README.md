@@ -13,6 +13,7 @@
 | how the second dog, Koba, was made | `docs/koba.md` |
 | the scene with both dogs: story, files, how to change it | `docs/koba-comes-out.md` |
 | what more dogs or a longer film need | `docs/next-film.md` |
+| the game with all three dogs, how to play and change it | `game/README.md` |
 
 ## See it live
 Open `index.html` in Chrome (double-click works). While it plays, her fur is drawn thinner so that it keeps up; pause for the full coat.
