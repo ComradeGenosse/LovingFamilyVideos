@@ -10,7 +10,7 @@ const LOOK = {
   entrance: { like: 'meet', key: 9, aim: 'nara', from: [-1.5, 1.9, 2.1], wide: 0.5, hemi: 0.44, exp: 1.08, bloom: 0.32, through: 1.5, back: { aim: 'nara', from: [0.12, 0.98, -1.1], power: 26, wide: 0.75 } },
   stare: { ...PAIR, aim: [0, 0.37, 2.55], from: [1.0, 2.0, 2.1], wide: 0.50 },
   toss: { ...PAIR, key: 14, aim: [0.80, 0.36, 2.44], from: [-0.7, 2.0, 2.2], wide: 0.50, through: 0.9 },
-  arooo: { ...PAIR, key: 15, aim: [0.05, 0.38, 1.64], from: [1.0, 2.0, 2.1], wide: 0.50, through: 0.8 },
+  snaps: { ...PAIR, key: 15, aim: [0.05, 0.38, 1.64], from: [1.0, 2.0, 2.1], wide: 0.50, through: 0.8 },
   looks: { ...PAIR, aim: [0, 0.38, 2.4], wide: 0.62 },
   trio: { ...PAIR, key: 16.5, aim: [0, 0.36, 2.5], wide: 0.62, through: 0.7 },
 };

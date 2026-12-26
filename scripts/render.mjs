@@ -1,7 +1,7 @@
 // node scripts/render.mjs                       the whole film -> out/Prana_Steps_Out_1080p.mp4
 // node scripts/render.mjs --frames 345-449 --name closeup     only these frames, with their sound -> out/closeup.mp4
 // node scripts/render.mjs --film scene          the second scene, with both dogs -> out/Koba_Comes_Out_1080p.mp4
-// node scripts/render.mjs --film nara [--quick]     the third scene, with all three dogs -> out/Nara_Comes_Out_Cello_1080p.mp4, …_Horn_…, …_Trumpet_…; quick: half the size and half the hairs
+// node scripts/render.mjs --film nara [--quick]     the third scene, with all three dogs -> out/Nara_Comes_Out_1080p.mp4; quick: half the size and half the hairs
 // Options: --jobs 4       how many renders work side by side; left out, as many as this computer has room for
 //          --minutes 9    stops after about nine minutes
 //          --gpu          uses the graphics card for everything except the fur; the picture can then differ a little
@@ -70,7 +70,7 @@ while (todo().length) {
 
 // put the pieces and the sound together
 const list = path.join(dir, 'list.txt'); fs.writeFileSync(list, pieces.map((q) => `file '${base(q)}.mp4'`).join('\n'));
-const films = nara ? [['cello', 'Cello'], ['horn', 'Horn'], ['mute', 'Trumpet']].map(([v, n]) => [`nara/scene_${v}.mp3`, `${name}_${n}_${quick ? 'quick' : '1080p'}`]) : [[sound, name]]; // Nara: the same pictures with each of the three instruments
+const films = nara ? [['nara/scene_nara.wav', `${name}_${quick ? 'quick' : '1080p'}`]] : [[sound, name]];
 for (const [sound, name] of films) {
   const out = path.join(root, 'out', name + '.mp4'), part = path.join(root, 'out', name + '.part.mp4');
   execFileSync(ffmpeg, ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', 'list.txt', '-ss', String(from / FPS), '-i', path.join(root, 'audio', sound), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-t', String((to - from + 1) / FPS), '-movflags', '+faststart', part], { cwd: dir, stdio: 'inherit', windowsHide: true }); // from inside that folder: on Windows FFmpeg does not find the pieces next to a list given with its whole path

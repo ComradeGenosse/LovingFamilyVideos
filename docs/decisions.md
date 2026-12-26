@@ -157,6 +157,7 @@ The suggestion he said yes to: 30 to 45 seconds on the same driveway. Prana trot
 ## Nara
 
 - 26 December 2026: her look is approved ("yeah its soft enough this works"), and so is the idea for her scene ("yeah go ahead and do that"). Rough version first, with three soundtracks to choose from.
+- 26 December 2026, after the rough version: "the cello is nara, i dont like the howl tho its too mechanical lets just remove that from the scene entirely". Done; the three jaw snaps stay.
 
 ## What is still not perfect
 

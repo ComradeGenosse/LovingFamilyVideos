@@ -1,3 +1,5 @@
 # only the MP3 files are kept in the repository; WAV and M4A come out of scripts/nara_music.py
 *.wav
 *.m4a
+# but the soundtrack of her scene is needed to render the film
+!scene_nara.wav

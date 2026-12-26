@@ -1,5 +1,5 @@
 @echo off
-rem Double-click this file. It renders "Nara Comes Out", the scene with all three dogs, on this computer into the folder out, once for each of her three instruments
+rem Double-click this file. It renders "Nara Comes Out", the scene with all three dogs, on this computer into the folder out
 rem The first time it fetches what is still missing, all of it into this folder. Nothing gets installed on the computer.
 setlocal EnableExtensions DisableDelayedExpansion
 title Nara Comes Out
@@ -45,7 +45,7 @@ if not exist "%NODE%" goto nonode
 call "%NODE%" "scripts\film.mjs" --film nara %HOW% %*
 if errorlevel 1 goto failed
 echo.
-echo   Finished. The films are in the folder out, one for each instrument: Cello, Horn, Trumpet
+echo   Finished. The film is in the folder out
 echo.
 pause
 exit /b 0

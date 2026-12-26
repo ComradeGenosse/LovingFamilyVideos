@@ -1,6 +1,6 @@
 # The scene with all three dogs
 
-**The idea is approved, the rough version is not yet.** On 26 December 2026 the owner said yes to Nara's look and to this scene ("yeah go ahead and do that"). He wants to see the rough version with three soundtracks (cello, horn, muted trumpet), choose her voice, and only then render the film on his own PC.
+**Where it stands (26 December 2026).** The owner approved Nara's look and this scene, watched a rough version with three soundtracks, chose **the cello** for her and said about the howl: "too mechanical lets just remove that from the scene entirely". So nobody howls any more, neither in the picture nor in the music. In its place: she sits down and snaps three times, and at the end all three smile and rock to the music. Do not bring the howl back. Next: he looks at the quick version drawn on his own PC, then starts the full film there. Where the plan further down still speaks of howling, singing or "arooo", this paragraph counts.
 
 ## The files
 
@@ -10,9 +10,9 @@
 | `src/nara-scene/main.js`, `nara-scene.html` | hands one moment after the other to the stage for three dogs (`src/trio/main.js`); the light of each shot |
 | `scripts/narascene.mjs` | `build`; `beats 4,12,24 0.4 2` single moments; `rough 0.35 2 2` the film as small pictures in `frames/rough/`, carries on where it stopped |
 | `scripts/narascene_events.mjs` | when each paw lands -> `audio/nara_scene_events.json` |
-| `scripts/narascene_score.py` | the soundtrack three times -> `audio/nara/scene_*.wav`. The band is worked out once; only her instrument differs |
+| `scripts/narascene_score.py` | the soundtrack -> `audio/nara/scene_nara.wav` |
 
-Slow motion: her directions for beats 16 to 32 are written on beats 100 to 108, and `world()` in `config.js` leads from the film's time to hers. If the steps change, run the events and the score again. The film: double-click `Render Nara.cmd` (1 quick look, 2 full film), or `node scripts/film.mjs --film nara [--quick]`; it is drawn once and joined with each of the three instruments. Tried on Linux only.
+Slow motion: her directions for beats 16 to 32 are written on beats 100 to 108, and `world()` in `config.js` leads from the film's time to hers. If the steps change, run the events and the score again. The film: double-click `Render Nara.cmd` (1 quick look, 2 full film), or `node scripts/film.mjs --film nara [--quick]`. Tried on Linux only.
 
 ## The idea in three sentences
 

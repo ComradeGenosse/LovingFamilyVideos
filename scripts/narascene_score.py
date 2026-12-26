@@ -1,5 +1,5 @@
-# The music and the noises of "Nara Comes Out", 80 beats, three times: her voice as a cello, a horn, a muted trumpet. All the rest is worked out once and is the same in all three.
-#   python3 scripts/narascene_score.py [cello horn mute]      -> audio/nara/scene_cello.wav, .m4a, .mp3 …      (first: node scripts/narascene_events.mjs)
+# The music and the noises of "Nara Comes Out", 80 beats, with her voice as a cello (the owner's choice). No howling: he did not like it.
+#   python3 scripts/narascene_score.py      -> audio/nara/scene_nara.wav, .m4a, .mp3      (first: node scripts/narascene_events.mjs)
 import copy, json, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import nara_music as N; from nara_music import *
 ev = json.load(open(here + '/../audio/nara_scene_events.json')); M = N.M = Stage(80, 0); rs.seed(300)
@@ -24,17 +24,16 @@ put(marimba(65, .2), 34 * B, .10, .3, .2); put(pizz(65, .4), 35.4 * B, .34, -.35
 # 38  toss: hair flies, and a blink
 float_([(38, 'Bb', 46), (40, 'F', 45), (42, 'C7', 36), (44, 'Dm7', 38)], 46, .9, drums=False); hair(.60, 40.05, .30, .7, -.6, 410, 3800); run(40.0, 41.2, 65, 91, .075, p0=.5, p1=-.4); put(bell(96, 1.2, 3.2), 43.0 * B, .075, .2, .6); put(bell(89, 1.0, 3.4), 43.9 * B, .05, .3, .6); hair(.50, 45.8, .20, -.5, .6, 411, 3900)
 put(pizz(48, .5), 46 * B, .28, -.1, .3); put(bass(36, .7), 46 * B, .32, 0, .05); put(shaker(True), 47 * B, .05, .3, .1)
-# 48  arooo: the band falls over its own feet, then snap, snap, snap
-P([(48.9, 71, .7), (49.25, 72, .8)], marimba, .17, .35, .4); put(pizz(54, .4), 49.6 * B, .26, -.3, .3); put(kick(), 49.85 * B, .30, 0, .03); put(shaker(True), 50.2 * B, .09, .3, .1); put(shaker(), 50.32 * B, .07, .35, .1); put(shaker(), 50.4 * B, .05, .4, .1); strum('C', 50.6, .45, True)
+# 48  she sits down on tiptoe notes, then snap, snap, snap
+P([(48, 53, .8), (49, 57, .8), (50, 60, .9)], pizz, .30, -.05, .3); put(shaker(), 48.5 * B, .05, .3, .1); put(shaker(), 49.5 * B, .05, .3, .1)
 snapped(51, .34); [noise_(jaw(130 + i), 51 + i, .50, .04, .3) for i in range(3)]; M.who = 'band'
-# 54  looks: "did you hear that?" "I did not say anything." And behind them she starts again
-put(marimba(77, .15), 54.72 * B, .10, -.35, .3); put(marimba(72, .15), 54.9 * B, .10, .35, .3); sing(whistle, [(56.0, 72, .4), (56.45, 77, .9)], .13, -.35, who='prana'); sing(reed, [(57.2, 69, .4), (57.65, 65, .9)], .12, .35, .35, 'koba'); put(filt(arooo(1.35, 72, 72), 150, 2400), 56.45 * B, .11, .05, .9, 'sfx'); put(pizz(53, .4), 59.0 * B, .26, 0, .3)
+# 54  looks: "did you hear that?" "I did not say anything." And behind them she looks at the ceiling
+put(marimba(77, .15), 54.72 * B, .10, -.35, .3); put(marimba(72, .15), 54.9 * B, .10, .35, .3); sing(whistle, [(56.0, 72, .4), (56.45, 77, .9)], .13, -.35, who='prana'); sing(reed, [(57.2, 69, .4), (57.65, 65, .9)], .12, .35, .35, 'koba'); put(pizz(53, .4), 59.0 * B, .26, 0, .3)
 # 60  trio: three tunes at once
 pickup(60, .9); [put(brush(), b * B, .05 + .07 * (b - 59), -.1, .25) for b in np.arange(59, 61, .25)]
-groove([(61, 'F', 41, 48), (63, 'C', 40, 36), (65, 'Dm', 38, 45), (67, 'Bb', 46, 41)], 69, .82, floor=.72); sing(whistle, later(HERS, 61), .135, -.38, who='prana'); sing(reed, later(WAG2[:24], 61), .115, .40, .35, 'koba')
-P([(67.1, 72)], pizz, .26, -.35, .3); P([(68.1, 74)], pizz, .26, 0, .3); P([(69.1, 77)], pizz, .28, .35, .3); put(bass(41, .8), 69 * B, .40, 0, .05); strum('F', 69, .9, d=.7)
-howling('reed', 77, 71.75, 2.35, .085, .4); howling('whistle', 81, 72.3, 2.1, .085, -.4); M.who = 'band'
-P([(74.9, 72, .7), (75.15, 69, .7), (75.4, 65, .8)], pizz, .30, -.1, .3); pickup(76, .9); curtain(77, .95); run(77.05, 78.3, 65, 89, .07); snapped_last = snap(53, seed=60); M.who = 'nara'; put(snapped_last, 78.5 * B, .36, 0, .35); noise_(jaw(140), 78.5, .55, .02, .35)
+groove([(61, 'F', 41, 48), (63, 'C', 40, 36), (65, 'Dm', 38, 45), (67, 'Bb', 46, 41), (69, 'F', 41, 45), (71, 'C7', 36, 43)], 73, .82, floor=.72); sing(whistle, later(HERS2, 61), .135, -.38, who='prana'); sing(reed, later(WAG2, 61), .115, .40, .35, 'koba')
+P([(67.1, 72)], pizz, .26, -.35, .3); P([(68.1, 74)], pizz, .26, 0, .3); P([(69.1, 77)], pizz, .28, .35, .3); put(bass(41, .9), 73 * B, .40, 0, .05); strum('F', 73, .9, d=.7); put(bell(89, 1.6, 2.8), 73 * B, .08, .3, .6); run(73.3, 74.9, 65, 89, .06); strum('F', 75, .5, d=.5, gap=.02)
+pickup(76, .9); curtain(77, .95); run(77.05, 78.3, 65, 89, .07); snapped_last = snap(53, seed=60); M.who = 'nara'; put(snapped_last, 78.5 * B, .36, 0, .35); noise_(jaw(140), 78.5, .55, .02, .35)
 # paws. Hers are small and soft with hair behind them
 M.who = 'noise'; near = lambda s: min(1.0, 1.7 / s['dist'])
 for i, s in enumerate(ev['steps']):
@@ -45,15 +44,10 @@ for i, s in enumerate(ev['steps']):
     elif s['foot'][0] == 'F' and s['amp'] > .3: [put(tag(f), s['t'] + .01 * k, .0085 * g, side, .4, 'sfx') for k, f in enumerate((5230, 7110, 8870))]
 BAND = M
 
-# ---- her voice. low: how far she steps down when all three sing (a trumpet does not go that low)
-VOICES = { 'cello': (cello, 1.0, .42, -12, 1.08), 'horn': (horn, .39, .75, -12, .42), 'mute': (mute, .47, .50, 0, .36) }
-SONG = [('glow', [(10, 60, 3, .62, ''), (13, 57, 1.6, .52, '~')], 1), ('entrance', later(CALL + FALL + REST, 16), 1), ('toss', [(40, 65, 2, .85, '/'), (42, 64, T3, .74, '~'), (42 + T3, 62, T3, .68, '~'), (42 + 2 * T3, 60, T3, .62, '~'), (44, 57, 1.7, .60, '~')], .9), ('arooo', [(48.1, 72, 2.6, .60, 'o')], 1), ('low', None, 0), ('howl', [(70.9, 72, 2.9, .60, 'o')], .95), ('end', [(77, 65, 1.35, .78, '')], .9)]
-SEEDS = { 'glow': 6, 'entrance': 103, 'toss': 17, 'arooo': 17, 'low': 55, 'howl': 17, 'end': 6 }
+# ---- her voice, a cello. No two bow strokes are the same: seed is the take
+TUNE = [(later(CALL + FALL + REST, 16), 1, 103), ([(10, 60, 3, .62, ''), (13, 57, 1.6, .52, '~')], 1, 6), ([(40, 65, 2, .85, '/'), (42, 64, T3, .74, '~'), (42 + T3, 62, T3, .68, '~'), (42 + 2 * T3, 60, T3, .62, '~'), (44, 57, 1.7, .60, '~')], .9, 17),
+        (later(CALL + FALL, 61, -12) + [(73, 53, .8, .80, '')], 1.08, 26), ([(74, 60, 1.4, .62, ''), (75.4, 57, .6, .54, '~')], .9, 6), ([(77, 65, 1.35, .78, '')], .9, 6)]                          # under the other two she takes the ground, an octave lower
 if __name__ == '__main__':
-    for name in sys.argv[1:] or VOICES:
-        voice, g, wet, low, g2 = VOICES[name]; M = N.M = copy.deepcopy(BAND); rs.seed(400)
-        for part, notes, k in SONG:
-            how = {'seed': SEEDS[part]} if voice is cello else {}
-            if part == 'low': sing(voice, later(CALL, 61, low) + [(69, 65 + low, 1.1, .78, '/')], g2, 0, wet * .85, 'nara', **how)
-            else: sing(voice, notes, g * k, 0, wet, 'nara', **how)
-        rs.seed(500); finish(M, 'scene_' + name, fade=.35)
+    rs.seed(400)
+    for notes, g, seed in TUNE: sing(cello, notes, g, 0, .36 if g > 1 else .42, 'nara', seed=seed)
+    rs.seed(500); finish(M, 'scene_nara', fade=.35)
