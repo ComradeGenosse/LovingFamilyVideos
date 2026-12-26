@@ -42,7 +42,7 @@ const EYE_FRAG = `
   vec3 eD = refract(-eV, eN, 0.745); float eT = (IRIS_Z - eP.z) / min(eD.z, -0.05); vec2 eQ = eP.xy + eD.xy * max(eT, 0.0); eRho = length(eQ) / IRIS_R; float eA = atan(eQ.y, eQ.x);
   float eF = 0.55 * eNoise(vec2(eA * 26.0, eRho * 2.2)) + 0.30 * eNoise(vec2(eA * 61.0 + 4.0, eRho * 3.1)) + 0.15 * eNoise(vec2(eA * 9.0, eRho * 7.0));
   float eCol = smoothstep(0.50, 0.58, eRho + 0.05 * eF) , eLim = smoothstep(0.74, 1.02, eRho);
-  vec3 eIris = mix(vec3(0.0070, 0.0036, 0.0025), vec3(0.0300, 0.0122, 0.0062), 0.30 + 0.60 * eF) /* NARA: brown (macro_front, in_arms_34) */; eIris = mix(eIris * 1.22, eIris, eCol); eIris *= 0.86 * (0.84 + 0.32 * eF) * (0.42 + 1.05 * smoothstep(0.45, -0.85, eQ.y / IRIS_R)); eIris = mix(eIris, vec3(0.0062, 0.0042, 0.0040), eLim * 0.90); // dark brown, fibrous, warmest low down where light pools
+  vec3 eIris = mix(vec3(0.021, 0.009, 0.005), vec3(0.082, 0.035, 0.017), 0.30 + 0.60 * eF) /* NARA: brown (macro_front, in_arms_34) */; eIris = mix(eIris * 1.22, eIris, eCol); eIris *= 0.86 * (0.84 + 0.32 * eF) * (0.42 + 1.05 * smoothstep(0.45, -0.85, eQ.y / IRIS_R)); eIris = mix(eIris, vec3(0.0062, 0.0042, 0.0040), eLim * 0.90); // dark brown, fibrous, warmest low down where light pools
   float ePup = smoothstep(uPupil + 0.150, uPupil - 0.110, eRho + 0.030 * (eF - 0.5)); eIris = mix(eIris, vec3(0.0044, 0.0036, 0.0036), ePup);
   // white of the eye: creamy grey, pinker and darker toward the corners, with a few fine vessels
   float eVein = smoothstep(0.80, 0.97, 1.0 - abs(eNoise(vec2(atan(eP.y, eP.x) * 7.0 + 2.0 * eNoise(eP.xy * 14.0), eR * 9.0)) * 2.0 - 1.0)) * smoothstep(0.80, 0.98, eR);

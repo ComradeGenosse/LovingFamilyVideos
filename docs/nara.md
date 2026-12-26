@@ -4,7 +4,9 @@ The owner's long-haired corgi ("our long haired corgi", also called a fluffy), s
 
 ## Where she stands (26 December 2026)
 
-Still pictures and sound samples were shown to the owner on a private page; **he has not said yes yet, so nothing is animated.** Prana and Koba come out as approved, to the last bit (`npm run guard`, 15 frames).
+**The rounder face is ready for review as stills.** Her cheeks fill out below the eyes, the crown rises gently between her ears and the short coat blends into finer side hair. The tan on her left muzzle fades more gradually and the irises show more brown. Compare `macro_left` and `sit_mexican_rug` first, then check the width in `smile_front`, `macro_front` and `in_arms_34`. The traced blaze, eye placement, smile and photo cameras stay as fitted. The owner has not approved Nara yet.
+
+The face pass is documented in [the handback](nara-handback.md). All 15 guard pictures were byte-identical to a fresh build of `62f9784` on the same Windows PC. **The reference guard still fails on this PC** for the same five frames in both builds. The approved files and guard are untouched.
 
 | What | Where | Draw or make it again |
 |---|---|---|
@@ -16,9 +18,7 @@ Still pictures and sound samples were shown to the owner on a private page; **he
 | Sound | `scripts/nara_music.py`, `scripts/instruments.py`, `audio/nara/`, `notes/nara-audio.md` | `python3 scripts/nara_music.py`, `python3 scripts/nara_check.py` |
 | Idea for her scene | `docs/nara-scene.md` | not built |
 
-**The 3D modeling goes on with Codex: `docs/nara-handoff.md`.**
-
-**Known to differ from the photographs, worst first:** with the ears laid back the fringes hang too far from the eyes; when she sits, a pale edge runs along the haunch; the cheek just below the eye should be paler; the feathers of the forelegs are too even; in profile the opening of the ear hardly shows. **Not tested:** movement of the long hair (only stills), and nobody but the makers compared her with the photographs. The sound was checked by an independent helper, its repairs only by the one who made them.
+The cheek still shows a little shadow where it meets the ruff, particularly on her left. The nine items in [the original handoff](nara-handoff.md) remain deferred. The previous stills and sound samples were shown privately. This pass covered only the face in stills.
 
 **Open questions to the owner:** her look, her size beside the others, her voice (cello, French horn or muted trumpet), the scene.
 

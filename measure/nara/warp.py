@@ -18,9 +18,12 @@ def warp(q,P=None):
     k=ss(.02,.50,v)*ss(.15,.40,a); D=D-((u-MID_EAR)*P['slim']*k)[...,None]*EU+(v*P['long']*k)[...,None]*EV; D[...,0]*=sg; return q+D  # and is slimmer than hers: drawn together across, the more the further up
 def soft(q,P): # q: distance from the middle, up, forward
     x,y,z=q[...,0],q[...,1],q[...,2]; m=ss(.08,.62,z); top=sp(y+.42,.30); top=top-sp(top-1.08,.14); low=sp(-.72-y,.10); low=low-sp(low-.55,.15)
-    sx=1+P['mw']*m+P['cheek']*G(y,-.34,.50)*G(z,-.14,.40)+P['jowl']*G(y,-.42,.36)*G(z,-.70,.32)+P['jaw']*G(y,-.70,.30)*G(z,-.10,.36)+P['temple']*G(y,-.10,.42)*G(z,-.66,.36)+P['skull']*ss(-.30,.35,y)*G(z,-.55,.50)
+    # Outer cheeks and crown only. Keep the reference shifts of the eyes, ear roots and lips.
+    pad=ss(.41,.60,x)*ss(-.91,-.36,y)*ss(.40,.05,y)*ss(.04,-.16,z)
+    cap=.040*ss(.42,.62,y)*G(x,0,.52)*G(z,-.64,.36)
+    sx=1+P['mw']*m+P['cheek']*(1-.68*pad)*G(y,-.34,.50)*G(z,-.14,.40)+P['jowl']*G(y,-.42,.36)*G(z,-.70,.32)+P['jaw']*G(y,-.70,.30)*G(z,-.10,.36)+P['temple']*(1-.52*pad)*G(y,-.10,.42)*G(z,-.66,.36)+P['skull']*ss(-.30,.35,y)*G(z,-.55,.50)
     dy=P['my']*m+P['mh']*(y+.66)*m*ss(.80,.50,z)+P['crown']*top*ss(.45,-.50,z)+P['fore']*ss(.10,.45,y)*G(z,-.34,.24)+P['dome']*ss(.10,.45,y)*G(z,-.66,.26)+P['bridge']*G(z,.33,.22)*ss(-.60,-.30,y)+P['chin']*ss(-.86,-.98,y)*G(z,.55,.30)
     dy=dy+P['cy']*G(y,-.74,.24)*ss(.35,-.05,z)*ss(-1.10,-.45,z)+P['under']*low*ss(.55,-.05,z)*ss(-1.45,-.85,z)
     dz=P['mz']*m+P['brow']*ss(.05,.35,y)*G(z,-.02,.28)+P['stop']*G(y,.0,.18)*G(z,.12,.14)*G(x,0,.22)
     dz=dz-P['cz']*G(y,-.76,.24)*ss(.62,.02,z)*ss(-1.30,-.45,z)+P['occ']*ss(-.45,-1.15,z)+P['glab']*G(x,0,.24)*G(y,-.02,.22)*G(z,.06,.20)
-    return np.stack([x*sx,y+dy,z+dz],-1)
+    return np.stack([x*sx,y+dy+cap,z+dz],-1)

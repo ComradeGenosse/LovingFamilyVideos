@@ -13,11 +13,15 @@ const sp = (t, w) => (t <= -w ? 0 : t >= w ? t : ((t + w) * (t + w)) / (4 * w));
 const { O, U, V } = P.EAR, SLIM = W.slim, LONG = W.long, MID = 0.035; // slimmer than Prana's
 const soft = (x, y, z) => { // x: distance from the middle; returns how far a point moves
   const m = sstep(0.08, 0.62, z); let top = sp(y + 0.42, 0.30); top -= sp(top - 1.08, 0.14); let low = sp(-0.72 - y, 0.10); low -= sp(low - 0.55, 0.15);
-  const sx = W.mw * m + W.cheek * g(y, -0.34, 0.50) * g(z, -0.14, 0.40) + W.jowl * g(y, -0.42, 0.36) * g(z, -0.70, 0.32) + W.jaw * g(y, -0.70, 0.30) * g(z, -0.10, 0.36) + W.temple * g(y, -0.10, 0.42) * g(z, -0.66, 0.36) /* temples and cheeks behind the eyes: what makes her wide there is hair (long.js), not bone */ + W.skull * sstep(-0.30, 0.35, y) * g(z, -0.55, 0.50);
+  /* Ease the measured taper on the outer cheeks only. It still applies in full at the eye centre,
+     ear root and lip line, which anchor the expression. The crown rises between the ears. */
+  const pad = sstep(0.41, 0.60, x) * sstep(-0.91, -0.36, y) * sstep(0.40, 0.05, y) * sstep(0.04, -0.16, z);
+  const cap = 0.040 * sstep(0.42, 0.62, y) * g(x, 0, 0.52) * g(z, -0.64, 0.36);
+  const sx = W.mw * m + W.cheek * (1 - 0.68 * pad) * g(y, -0.34, 0.50) * g(z, -0.14, 0.40) + W.jowl * g(y, -0.42, 0.36) * g(z, -0.70, 0.32) + W.jaw * g(y, -0.70, 0.30) * g(z, -0.10, 0.36) + W.temple * (1 - 0.52 * pad) * g(y, -0.10, 0.42) * g(z, -0.66, 0.36) + W.skull * sstep(-0.30, 0.35, y) * g(z, -0.55, 0.50);
   const dy = W.my * m + W.mh * (y + 0.66) * m * sstep(0.80, 0.50, z) + W.crown * top * sstep(0.45, -0.50, z) + W.fore * sstep(0.10, 0.45, y) * g(z, -0.34, 0.24) + W.dome * sstep(0.10, 0.45, y) * g(z, -0.66, 0.26) + W.bridge * g(z, 0.33, 0.22) * sstep(-0.60, -0.30, y) + W.chin * sstep(-0.86, -0.98, y) * g(z, 0.55, 0.30)
     + W.cy * g(y, -0.74, 0.24) * sstep(0.35, -0.05, z) * sstep(-1.10, -0.45, z) + W.under * low * sstep(0.55, -0.05, z) * sstep(-1.45, -0.85, z);
   const dz = W.mz * m + W.brow * sstep(0.05, 0.35, y) * g(z, -0.02, 0.28) + W.stop * g(y, 0, 0.18) * g(z, 0.12, 0.14) * g(x, 0, 0.22) - W.cz * g(y, -0.76, 0.24) * sstep(0.62, 0.02, z) * sstep(-1.30, -0.45, z) + W.occ * sstep(-0.45, -1.15, z) + W.glab * g(x, 0, 0.24) * g(y, -0.02, 0.22) * g(z, 0.06, 0.20);
-  return [x * sx, dy, dz];
+  return [x * sx, dy + cap, dz];
 };
 const EC = P.EYE.c, AT = soft(...EC).map((v, i) => v + [W.ex, W.ey, W.ez][i]), ROOT = soft(...O).map((v, i) => v + [W.rx, W.ry, W.rz][i]); // ex, ey, ez: where her eyes sit; rx, ry, rz: where her ears grow
 const shift = (ax, y, z) => {
