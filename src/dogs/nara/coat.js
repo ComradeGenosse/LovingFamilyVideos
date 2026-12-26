@@ -9,7 +9,7 @@ import { photoTone } from '../../photo.js';
 import { earTone } from '../../ears.js';
 import { COAT } from './config.js';
 import { longHair, UNDER, CHEEKLINE } from './long.js';
-import { neckWhite, trunkWhite, bodyTan, rearWhite } from './marks.js';
+import { neckWhite, trunkWhite, bodyTan, rearWhite, thighFront } from './marks.js';
 import { clamp, mix, sstep, noise3 } from '../../sdf.js';
 
 const lin = (h) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
@@ -105,8 +105,8 @@ export function coat(x, y, z, n) {
   const onNape = 0; /* NARA: tan and white of her neck are in marks.js */
   { const wNeck = neck > 0 ? neckWhite(x, y, z, j) : 0; put(neck, lerp3(onCheek > 0 ? lerp3(body, face(hx, hy, hz, n1, n2, null).t, onCheek) : body, lerp3(C.orange, C.redDeep, clamp(0.46 + 0.22 * n1 + 0.40 * sstep(0.55, 0.05, ax))), onNape), C.white, wNeck * (1 - Math.max(onCheek, onNape)), mix(mix(mix(0.038, 0.024, sstep(0.45, 1.0, alongNeck(y, z))), 0.026, back) * mix(0.58, 1, wNeck), mix(0.0125, 0.0165, sstep(0.2, 0.6, onNape)), Math.max(onCheek, onNape)), mix(mix(4.7, 4.9, back), 6.2, Math.max(onCheek, onNape)), mix(mix(0.78, 0.25, back), 0.27, Math.max(onCheek, onNape)), [x * 3.2, -0.85, -0.36]); }
   /* legs */
-  { const wf = Math.max(sstep(0.190, 0.160, y + j * 1.2), wBody) /* NARA: tan down to the elbow on both sides */, sl = [0, -1, -0.12]; put(front, body, C.white, wf, mix(0.0190, 0.026, sstep(0.10, 0.25, y)) /* NARA */, 2.1, 0.42, sl); put(paw, body, C.white, 1, 0.0068, 3.0, 0.32, [0, -0.35, 0.8]);
-    put(thigh, 1 ? body /* NARA */ : lerp3(lerp3(body, C.redLight, 0.14), lerp3(C.cream, C.white, 0.30 * sstep(-0.33, -0.39, z)), clamp(0.05 + 0.34 * sstep(0.24, 0.12, y + j) + 1.0 * sstep(-0.262, -0.345, z + jb + 0.06 * (y - 0.20)) * sstep(0.37, 0.29, y))), C.white, rearWhite(x, y, z, n, j) /* NARA */, mix(0.0165, mix(0.020, 0.048, sstep(0.105, 0.205, y)), sstep(-0.285, -0.360, z)), 1.5, mix(0.34, 0.62, sstep(-0.28, -0.36, z)), [0, -0.9 - 0.7 * sstep(-0.30, -0.36, z), -0.6]); put(shin, lerp3(C.redLight, C.cream, mix(0.35, 0.85, sstep(-0.285, -0.325, z))), C.white, sstep(0.096, 0.070, y + j), mix(0.0060, mix(0.0135, 0.0185, sstep(-0.27, -0.33, z)), sstep(0.085, 0.165, y)), 1.5, mix(0.34, 0.50, sstep(-0.27, -0.33, z)), [0, -1, -0.30]); put(foot, lerp3(C.redLight, C.cream, 0.3), C.white, sstep(0.096, 0.070, y + j), 0.0068, 3.0, 0.30, [0, -0.35, 0.8]); }
+  { const wf = Math.max(sstep(0.235, 0.208, y + j * 1.2 - 0.038 * sstep(0.150, 0.100, z)), wBody) /* NARA: tan down to the elbow on both sides, higher behind than in front */, sl = [0, -1, -0.12]; put(front, body, C.white, wf, mix(0.0190, 0.026, sstep(0.10, 0.25, y)) /* NARA */, 2.1, 0.42, sl); put(paw, body, C.white, 1, 0.0068, 3.0, 0.32, [0, -0.35, 0.8]);
+    put(thigh, 1 ? body /* NARA */ : lerp3(lerp3(body, C.redLight, 0.14), lerp3(C.cream, C.white, 0.30 * sstep(-0.33, -0.39, z)), clamp(0.05 + 0.34 * sstep(0.24, 0.12, y + j) + 1.0 * sstep(-0.262, -0.345, z + jb + 0.06 * (y - 0.20)) * sstep(0.37, 0.29, y))), C.white, rearWhite(x, y, z, n, j) /* NARA */, mix(0.0165, mix(0.020, 0.048, sstep(0.105, 0.205, y)), sstep(-0.285, -0.360, z)), 1.5, mix(0.34, 0.62, sstep(-0.28, -0.36, z)), [0, -0.9 - 0.7 * sstep(-0.30, -0.36, z), -0.6]); put(shin, lerp3(lerp3(C.redLight, C.cream, mix(0.35, 0.85, sstep(-0.285, -0.325, z))), body, 0.80 * thighFront(y, z, n)) /* NARA: red in front, pale behind */, C.white, sstep(0.096, 0.070, y + j), mix(0.0060, mix(0.0135, 0.0185, sstep(-0.27, -0.33, z)), sstep(0.085, 0.165, y)), 1.5, mix(0.34, 0.50, sstep(-0.27, -0.33, z)), [0, -1, -0.30]); put(foot, lerp3(C.redLight, C.cream, 0.3), C.white, sstep(0.096, 0.070, y + j), 0.0068, 3.0, 0.30, [0, -0.35, 0.8]); }
 
   /* [HEAD */
   /* NARA: the bottom of the ear cup is lined like the ear, not covered in face fur (as on Koba) */

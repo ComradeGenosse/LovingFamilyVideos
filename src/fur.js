@@ -7,7 +7,7 @@ import { lidAngle, jawWeight, toEU, hp, EU, EYE, EYE_AXES, TMJ } from './head.js
 import { bodySdf } from './body.js';
 import { FUR } from './config.js';
 import { shadeGround } from './ambient.js';
-const LONG = 28, LONGWIDE = FUR.long || 0.00024; // numbers per point with long hair (LN in dress.js), half width of a long strand (m)
+const LONG = 33, LONGWIDE = FUR.long || 0.00024; // numbers per point with long hair (LN in dress.js), half width of a long strand (m)
 
 // one engine and one memory for every dog in the picture, whichever copy of this file made her (scripts/dogs.mjs)
 const SHARED = (globalThis.furShared ??= { E: { ...new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob(WASM), (c) => c.charCodeAt(0))), {}).exports }, pool: { n: 0, nv: 0, deep: [], floors: [], floor: 0, curves: 0 } }), E = SHARED.E; if (typeof window !== 'undefined') { window.furE = E; window.furWrap = (w) => { for (const k of ['curves', 'deep_body', 'deep_more', 'deep_hair', 'floor_light', 'light_skin', 'draw', 'clear', 'finish', 'deform']) E[k] = w(k); }; } // furWrap: for timing

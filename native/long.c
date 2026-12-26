@@ -10,7 +10,7 @@
 #define PARTS 4              // it is sorted and drawn in so many parts, because one end can be far in front of the other
 #define PJ (LJ / PARTS)
 // what is known about a place where long hair grows (LN in dress.js, written by long.js)
-enum { D_COMB = 0, D_LEN = 3, D_LIFT, D_FALL, D_OVER, D_FLEX, D_REG, D_DENS, D_CLUMP, D_SIZE, D_WAVE, D_WL, D_W, D_TAN, D_WHITE = 18, D_PALE = 21, D_DARK, D_HIGH, D_PHASE, D_FLOW, D_TIP, D_SHEEN, LD };
+enum { D_COMB = 0, D_LEN = 3, D_LIFT, D_FALL, D_OVER, D_FLEX, D_REG, D_DENS, D_CLUMP, D_SIZE, D_WAVE, D_WL, D_W, D_TAN, D_WHITE = 18, D_PALE = 21, D_DARK, D_HIGH, D_PHASE, D_FLOW, D_TIP, D_SHEEN, D_STEP, D_CRIMP, D_FLY, D_FINE, D_RAG, LD };
 // a long strand uses the fields of Strand in its own way
 #define SWEEP ta             // how far its end swings to the side with the flow of the coat (m)
 #define IN1 cs               // way to the middle of its lock: sideways and along
@@ -20,6 +20,7 @@ enum { D_COMB = 0, D_LEN = 3, D_LIFT, D_FALL, D_OVER, D_FLEX, D_REG, D_DENS, D_C
 #define RISES(u) ((u) * (3.00f - 2.62f * (u))) // a strand rises in the coat and dives with its tip under the hair beside it
 #define TURNS lift           // how far the wave runs along the strand (radians)
 #define RISE grav            // how high in the coat it lies (m)
+#define CRIMP lag            // height of its wave out of the coat, in hundredths of the wave to the side: 40, on her back more, where neighbours wave together and every crest catches the light
 typedef struct {
   int n; const u32 *id; const f32 *d; const int *at;                    // places: skin point, description; for each skin point its place or -1
   int ng; const u32 *rep; const int *gu; f32 *g;                        // guides: the place each stands for; for each place its guide; result (GJ x GF)
@@ -40,7 +41,7 @@ static f32 TN[64] = {
   /* 16 */ 0.55f, 0.85f, 0.f, 0.f,        // where along the strand it starts to thin out, and how much
   /* 20 */ 0.62f, 0.46f, 0.30f, 0.62f,    // roundness of the locks in the light: across the lock, across the small lock, lengthwise; how far neighbouring locks are out of step in the wave
   /* 24 */ 0.34f, 0.26f, 0.68f, 0.24f,    // difference in brightness from small lock to small lock, from wisp to wisp; how much darker tan and white hair is that lies deep in the coat
-  /* 28 */ 3.2f, 0.f, 0.f, 0.f,           // how long a lock is, as a multiple of its width
+  /* 28 */ 3.2f, 0.42f, 0.85f, 0.60f,     // how long a lock is, as a multiple of its width; light and shade of waves in step, how far their crests wander; how much of its length hair covers on the floor
 };
 API f32 *tune(void) { return TN; }
 
@@ -66,18 +67,20 @@ static V3 carried(const Skin *s, u32 i, V3 d) { // a direction on the resting do
 API void drape(const Skin *s, const Long *L) {
   const f32 *P = s->pos, *N = s->nor; const f32 k = Fr.scale, fy = L->floor + 0.0045f * k; sort_body(L, P, N);
   for (int i = 0; i < L->ng; i++) {
-    u32 v = L->id[L->rep[i]]; const f32 *a = L->d + L->rep[i] * LD; f32 *o = L->g + i * GJ * GF; V3 p0 = ld(P, v), n = ld(N, v), c = carried(s, v, v3(a[0], a[1], a[2])); c = norm(mad(c, n, -dot(c, n))); const f32 len = a[D_LEN] * k, ds = len / GJ; V3 d = norm(mad(c, n, a[D_LIFT])), p = p0, out = n, ol = v3(0, 0, 0);
+    u32 v = L->id[L->rep[i]]; const f32 *a = L->d + L->rep[i] * LD; f32 *o = L->g + i * GJ * GF; V3 p0 = ld(P, v), n = ld(N, v), c0 = norm(v3(a[0], a[1], a[2])), c = carried(s, v, c0); const f32 len = a[D_LEN] * k;
+    f32 fold = ss(0.12f, 0.75f, c.y - c0.y) * sat(a[D_LEN] * 14.f); c = norm(mad(c, n, -dot(c, n))); if (fold > 0.f) c = norm(add(mul(c, 1.f - 0.85f * fold), mul(v3(n.y * n.x, n.y * n.y - 1.f, n.y * n.z), 1.6f * fold))); /* a limb that is folded turns its hair up; so long it does not stay there but falls */
+    f32 ds = len / GJ * (1.f - 0.60f * mx(ss(0.15f, 0.70f, -n.y) * ss(0.110f, 0.040f, (p0.y - fy) / k), 0.8f * ss(0.085f, 0.025f, (p0.y - fy) / k))), heap = 0.f; /* what grows on the side she sits on is pressed under her */ V3 d = norm(mad(c, n, a[D_LIFT] * (1.f - 0.55f * fold))), p = p0, out = n, ol = v3(0, 0, 0);
     const f32 *lg = Fr.lag + ((int)(a[D_REG] + 0.5f) & 7) * 48; const f32 sway = a[D_FLEX] * mn(3.6f, a[D_LEN] * 29.f); f32 ph = p0.x * 9.f / k + p0.z * 7.f / k + Fr.time * 1.5f; V3 pull = v3(L->gust[0] + 0.05f * a[D_FLEX] * Fr.wind[0] * sin_(ph), L->gust[1] - 1.f, L->gust[2] + 0.05f * a[D_FLEX] * Fr.wind[2] * sin_(ph * 0.83f + 2.f));
     for (int j = 1; j <= GJ; j++) {
       f32 u = (f32)j / GJ; d = norm(mad(d, pull, a[D_FALL] * (0.06f + 0.50f * u))); /* stiff where it leaves the skin, heavier toward the tip */ const f32 *l = lg + (int)(u * 14.9f) * 3; V3 oj = mul(v3(l[0], l[1], l[2]), sway * u * u), q = add(mad(p, d, ds), sub(oj, ol)); ol = oj;
       V3 m = out; f32 sd = outside(q, &m), need = 0.0050f * k + a[D_OVER] * len * (1.f - exp2_(-4.f * u)); /* the coat is soon as thick as it gets: then a strand stays in sight along its length, not only at its tip */ if (sd < need) q = mad(q, m, need - sd); if (sd < 8.f) out = norm(add(out, m));
-      if (q.y < fy) { V3 h = v3(out.x + 0.6f * d.x, 0.f, out.z + 0.6f * d.z); f32 hl = sq(h.x * h.x + h.z * h.z), left = ds * ds - (p.y - fy) * (p.y - fy); left = left > 0.f ? sq(left) : 0.f; if (hl > 1e-4f) q = v3(p.x + h.x / hl * left, fy, p.z + h.z / hl * left); else q.y = fy; } // on the floor it slides outward
+      if (q.y < fy) { V3 h = v3(out.x + 0.6f * d.x, 0.f, out.z + 0.6f * d.z); f32 hl = sq(h.x * h.x + h.z * h.z), left = ds * ds - (p.y - fy) * (p.y - fy); left = left > 0.f ? sq(left) : 0.f; if (hl > 1e-4f) q = v3(p.x + h.x / hl * left, fy, p.z + h.z / hl * left); else q.y = fy; if (heap == 0.f) ds *= TN[31]; heap += 1.f; out = norm(v3(0.35f * out.x, 1.f, 0.35f * out.z)); } // on the floor it slides outward, in soft bends, so it covers less ground than it is long, and lies loosely on itself
       V3 e = sub(q, p); f32 el = sq(dot(e, e)); if (el > 1e-6f) { d = mul(e, 1.f / el); q = mad(p, d, ds); if (q.y < fy) q.y = fy; } p = q; o[0] = p.x - p0.x; o[1] = p.y - p0.y; o[2] = p.z - p0.z; o[3] = 0; o[4] = out.x; o[5] = out.y; o[6] = out.z; o[7] = 0; o += GF;
     }
   }
   const int W = GJ * GF; for (int pass = 0; pass < 3; pass++) { // neighbours agree with one another
     for (int i = 0; i < L->ng * W; i++) L->avg[i] = L->g[i]; for (int i = 0; i < L->ng; i++) L->num[i] = 1.f;
-    for (int q = 0; q < L->links; q++) { u32 a = L->link[q * 2], b = L->link[q * 2 + 1]; f32 *A = L->avg + a * W, *B = L->avg + b * W; const f32 *x = L->g + a * W, *y = L->g + b * W; for (int e = 0; e < W; e++) { A[e] += y[e]; B[e] += x[e]; } L->num[a] += 1.f; L->num[b] += 1.f; }
+    for (int q = 0; q < L->links; q++) { u32 a = L->link[q * 2], b = L->link[q * 2 + 1]; f32 *A = L->avg + a * W, *B = L->avg + b * W; const f32 *x = L->g + a * W, *y = L->g + b * W; const V3 ex = v3(x[W - GF], x[W - GF + 1], x[W - GF + 2]), ey = v3(y[W - GF], y[W - GF + 1], y[W - GF + 2]); const f32 w = ss(-0.10f, 0.72f, dot(norm(ex), norm(ey))); if (w <= 0.f) continue; /* hair that hangs does not follow hair that lies on the floor below it */ for (int e = 0; e < W; e++) { A[e] += w * y[e]; B[e] += w * x[e]; } L->num[a] += w; L->num[b] += w; }
     for (int i = 0; i < L->ng; i++) { f32 z = 1.f / L->num[i]; f32 *g = L->g + i * W, *a = L->avg + i * W; for (int e = 0; e < W; e++) g[e] = 0.35f * g[e] + 0.65f * a[e] * z; } }
 }
 
@@ -91,23 +94,23 @@ API int grow_long(const f32 *P, const f32 *N, const u32 *T, int nt, const int *a
     f32 want = ((s + rnd()) / K) * tot; while (t < nt - 1 && cdf[t] < want) t++; int ga = at[T[t * 3]], gb = at[T[t * 3 + 1]], gc = at[T[t * 3 + 2]]; f32 r1 = rnd(), r2 = rnd(); if (ga < 0 || gb < 0 || gc < 0) continue; if (r1 + r2 > 1) { r1 = 1 - r1; r2 = 1 - r2; } f32 r0 = 1 - r1 - r2, f[LD]; for (int k = 0; k < LD; k++) f[k] = G[ga * LD + k] * r0 + G[gb * LD + k] * r1 + G[gc * LD + k] * r2;
     u32 a = T[t * 3], b = T[t * 3 + 1], c = T[t * 3 + 2]; V3 A = ld(P, a), e1 = sub(ld(P, b), A), e2 = sub(ld(P, c), A), p = mad(mad(A, e1, r1), e2, r2), n = norm(add(add(mul(ld(N, a), r0), mul(ld(N, b), r1)), mul(ld(N, c), r2)));
     int big = r0 > r1 && r0 > r2 ? ga : r1 > r2 ? gb : gc; f32 s1 = SIZE[(int)(G[big * LD + D_SIZE] + 0.5f) & 3], s2 = s1 * 0.40f, s3 = s1 * 0.15f; Lock L1 = lane(p, s1, 21), L2 = lane(p, s2, 22), L3 = lane(p, s3, 23);
-    f32 lr = u01(hs(L1.id + 7)), lq = u01(hs(L1.id + 9)), lh = u01(hs(L1.id + 3)), lt = u01(hs(L1.id + 11)), mr = u01(hs(L2.id + 5)), mq = u01(hs(L2.id + 6)), mh = u01(hs(L2.id + 8)), sr = u01(hs(L3.id + 5)), sh = u01(hs(L3.id + 6)), sq3 = u01(hs(L3.id + 7)); int fly = rnd() < 0.022f;
+    f32 lr = u01(hs(L1.id + 7)), lq = u01(hs(L1.id + 9)), lh = u01(hs(L1.id + 3)), lt = u01(hs(L1.id + 11)), mr = u01(hs(L2.id + 5)), mq = u01(hs(L2.id + 6)), mh = u01(hs(L2.id + 8)), sr = u01(hs(L3.id + 5)), sh = u01(hs(L3.id + 6)), sq3 = u01(hs(L3.id + 7)); int fly = rnd() < f[D_FLY]; const f32 st = f[D_STEP]; /* 1: every lock waves for itself, 0: all together */
     V3 d = norm(v3(f[0], f[1], f[2])); d = norm(mad(d, n, -dot(d, n))); V3 sd = cross(n, d); Strand S; S.v0 = a; S.v1 = b; S.v2 = c; S.b1 = r1; S.b2 = r2;
     // the longest hairs stand in the middle of a lock, and a third of its length is spent thinning out: no blunt ends
-    f32 edge = sat(L1.d * 1.1f), cu = f[D_CLUMP], wisp = ss(0.84f, 0.93f, cu), len = f[D_LEN] * (1.f - (0.24f * cu + 0.26f * wisp) * (1.f - lr)) * (1.f - (0.12f * cu + 0.22f * wisp) * (1.f - mr)) * (1.f - 0.20f * cu * edge * edge) * (0.66f + 0.36f * sq(rnd())); if (len < 0.012f) continue;
+    f32 edge = sat(L1.d * 1.1f), cu = f[D_CLUMP], wisp = ss(0.84f, 0.93f, cu), len = f[D_LEN] * (1.f - (0.24f * cu + 0.26f * wisp) * (1.f - lr)) * (1.f - (0.12f * cu + 0.22f * wisp) * (1.f - mr)) * (1.f - 0.20f * cu * edge * edge) * (0.66f + 0.36f * sq(rnd())) * (1.f - f[D_RAG] * (1.f - 0.65f * lr - 0.35f * mr)); if (len < 0.012f) continue;
     V3 o1 = sub(L1.c, p), o2 = sub(L2.c, p), o3 = sub(L3.c, p); const f32 cl = fly ? 0.f : f[D_CLUMP], ws = fly ? 0.f : mix(0.72f, 1.f, cl), k1 = TN[0] * cl, k2 = TN[1] * ws * (1.f - k1), k3 = TN[2] * ws * (1.f - k1) * (1.f - TN[1] * ws), al = TN[3]; /* smooth hair forms no locks, but it still lies in fine wisps */
     S.IN1 = dot(o1, sd) * k1; S.IN2 = dot(o1, d) * k1 * al; S.SUB1 = dot(o2, sd) * k2 + dot(o3, sd) * k3; S.SUB2 = (dot(o2, d) * k2 + dot(o3, d) * k3) * al;
     // hairs that lie side by side flow the same way: the direction wanders slowly over the coat, and only a little from lock to lock
     f32 flow = f[D_FLOW] * (1.35f * field(p, 8.f, 3.1f) + 0.75f * field(p, 19.f, 7.7f) + (lq - 0.5f) * 2.f * TN[12] + (mq - 0.5f) * 2.f * TN[13]) + (sq3 - 0.5f) * 0.05f + (rnd() - 0.5f) * 2.f * TN[14] + (fly ? (rnd() - 0.5f) * 0.70f : 0.f); S.SWEEP = len * flow;
     S.ns = -(dot(o1, sd) / s1 * TN[20] * cu + dot(o2, sd) / s2 * TN[21] * ws + dot(o3, sd) / s3 * 0.30f * ws); S.nt = -(dot(o1, d) / s1 * TN[22]) * cu * 0.5f;
     // and they wave together: where the wave stands is known for every place (long.js), locks differ from it only a little
-    f32 wl = mx(0.012f, f[D_WL]); S.TURNS = 6.2832f * len / wl * (0.80f + 0.32f * lr + 0.08f * mr); S.wa = f[D_WAVE] * wl * (0.35f + 1.25f * lt) * (0.88f + 0.24f * rnd()); S.wp = 6.2832f * (f[D_PHASE] + 0.70f * field(p, 16.f, 1.3f) + TN[23] * (lq - 0.5f) + 0.20f * (mq - 0.5f) + 0.05f * rnd());
-    S.len = len; const f32 ht = mix(0.46f * mh + 0.34f * sh + 0.20f * rnd(), 0.58f * lh + 0.26f * mh + 0.16f * sh, cu); S.RISE = f[D_HIGH] * ht * (fly ? 1.8f : 1.f); S.wid = width * (0.74f + 0.50f * rnd()) * (fly ? 0.60f : 1.f) * mix(1.f, 0.88f, f[D_W]);
+    f32 wl = mx(0.012f, f[D_WL]); S.TURNS = 6.2832f * len / wl * (1.f + st * (0.32f * lr + 0.08f * mr - 0.20f)); S.wa = f[D_WAVE] * wl * mix(0.80f + 0.40f * lt, 0.35f + 1.25f * lt, st) * (0.88f + 0.24f * rnd()) * (fly ? 1.5f : 1.f); S.wp = 6.2832f * (f[D_PHASE] + st * (0.70f * field(p, 16.f, 1.3f) + TN[23] * (lq - 0.5f) + 0.20f * (mq - 0.5f)) + (1.f - st) * TN[30] * field(p, 12.f, 4.1f) + 0.05f * rnd() + (fly ? rnd() : 0.f));
+    S.len = len; const f32 ht = mix(0.46f * mh + 0.34f * sh + 0.20f * rnd(), 0.58f * lh + 0.26f * mh + 0.16f * sh, cu); S.RISE = f[D_HIGH] * ht * (fly ? 1.8f : 1.f); S.wid = width * (0.74f + 0.50f * rnd()) * (fly ? 0.60f : 1.f) * mix(1.f, 0.88f, f[D_W]) * f[D_FINE];
     f32 bw = ss(0.f, 0.12f, f[D_W]) * ss(1.f, 0.88f, f[D_W]), ww = ss(0.36f, 0.64f, f[D_W] + (rnd() - 0.5f) * 0.45f * bw + (mr - 0.5f) * 0.60f * bw), sk = 0.55f * streak(p, d, 0.0034f, 0.030f) + 0.45f * streak(v3(p.x + 0.31f, p.y, p.z + 0.17f), d, 0.0016f, 0.022f), tone = (1.f + 0.24f * cu * (lt - 0.5f)) * (1.f + TN[24] * mix(0.55f, 1.f, cu) * (mq - 0.5f)) * (1.f + TN[25] * mix(0.6f, 1.f, cu) * (sr - 0.5f)) * (0.94f + 0.12f * rnd()) * (1.f + 0.18f * sk), pick = 0.80f * mr + 0.20f * rnd(), gu = 0.45f * sr + 0.55f * rnd();
-    const f32 deepk = fly ? 0.f : TN[26] * mix(0.50f, 1.f, cu) * (1.f - ss(0.22f, 0.72f, ht)); /* what lies deep between the locks is dark and red */ int pale = pick < f[D_PALE], dark = !pale && gu < f[D_DARK]; f32 cr[3], ct[3]; static const f32 gold[3] = {0.77f, 0.465f, 0.235f}, blond[3] = {0.84f, 0.64f, 0.42f}, deep[3] = {0.150f, 0.052f, 0.024f};
+    const f32 deepk = fly ? 0.f : TN[26] * mn(1.f, f[D_HIGH] * 55.f) * mix(0.50f, 1.f, cu) * (1.f - ss(0.22f, 0.72f, ht)); /* what lies deep between the locks is dark and red */ int pale = pick < f[D_PALE], dark = !pale && gu < f[D_DARK]; f32 cr[3], ct[3]; static const f32 gold[3] = {0.77f, 0.465f, 0.235f}, blond[3] = {0.84f, 0.64f, 0.42f}, deep[3] = {0.150f, 0.052f, 0.024f};
     for (int e = 0; e < 3; e++) { f32 tn = f[D_TAN + e], wh = f[D_WHITE + e], rt = tn * (e == 0 ? 0.84f : e == 1 ? 0.74f : 0.68f), tp = mix(tn, gold[e], f[D_TIP]); if (pale) { const f32 bl = mix(gold[e], blond[e], wisp); rt = mix(tn, bl, 0.42f); tp = mix(tn, bl, 0.86f); } else if (dark) { rt = tn * 0.74f; tp = mix(tn, deep[e], 0.62f); } cr[e] = mix(rt * tone, wh * (0.90f + 0.10f * sr), ww); ct[e] = mix(tp * tone, wh * (0.92f + 0.10f * mr), ww); { f32 k = deepk * (e == 0 ? 1.f : e == 1 ? 1.14f : 1.20f), kw = deepk * TN[27] / TN[26] * (e == 0 ? 0.94f : e == 1 ? 1.f : 1.10f); k = mix(k, kw, ww); cr[e] *= 1.f - k; ct[e] *= 1.f - 0.72f * k; } }
     for (int e = 0; e < 3; e++) { S.root[e] = enc(cr[e]); S.tip[e] = enc(ct[e]); } S.root[3] = (u8)(255.f * (fly ? 0.50f : 0.92f)); S.tip[3] = (u8)(255.f * sat(f[D_SHEEN] * mix(1.f, 0.62f, ww) * (0.55f + 0.45f * lt + 0.35f * mr + 0.30f * rnd()))); // the sheen lies on whole locks, not on single hairs
-    S.seg = LJ; S.occ = (u8)(255.f * (fly ? 0.f : 0.50f * (1.f - 0.45f * ww))); S.reg = (u8)(G[big * LD + D_REG] + 0.5f); S.lag = (u8)(15.99f * sat(0.62f * lr + 0.38f * rnd())); out[o++] = S;
+    S.seg = LJ; S.occ = (u8)(255.f * (fly ? 0.f : 0.50f * (1.f - 0.45f * ww))); S.reg = (u8)(G[big * LD + D_REG] + 0.5f); (void)rnd(); S.CRIMP = (u8)(100.f * mn(2.5f, f[D_CRIMP]) + 0.5f); out[o++] = S;
   }
   return o;
 }
@@ -136,7 +139,7 @@ static void hang(const Strand *s, const f32 *P, const f32 *Nn, const Long *L, in
   Way w; way(s, P, Nn, L, &w); const f32 k = Fr.scale, low = L->floor + 0.002f * k; c->N = w.n; const int a = mx(0, from - step), b = mn(LJ, to + step); V3 q[LJ + 1];
   for (int j = a; j <= b; j += step) {
     f32 u = (f32)j * (1.f / LJ); v128_t dr, m, g = along(&w, u * w.r, &dr, &m); V3 dir = norm(un4(dr)), nn = un4(m); nn = norm(mad(nn, dir, -dot(nn, dir))); V3 sj = cross(nn, dir); const f32 ph = s->wp + s->TURNS * u, wv = s->wa * k * ENV[j];
-    V3 e = add(w.p, un4(g)); e = mad(e, sj, (s->IN1 * IN_A[j] + s->SUB1 * IN_B[j] + s->SWEEP * SWP[j]) * k + wv * sin_(ph)); e = mad(e, dir, (s->IN2 * IN_A[j] + s->SUB2 * IN_B[j]) * k); e = mad(e, nn, s->RISE * k * UP[j] + 0.40f * wv * sin_(ph + 1.9f)); if (e.y < low) e.y = low; q[j] = e; c->n[j] = nn;
+    V3 e = add(w.p, un4(g)); e = mad(e, sj, (s->IN1 * IN_A[j] + s->SUB1 * IN_B[j] + s->SWEEP * SWP[j]) * k + wv * sin_(ph)); e = mad(e, dir, (s->IN2 * IN_A[j] + s->SUB2 * IN_B[j]) * k); e = mad(e, nn, s->RISE * k * UP[j] + 0.01f * s->CRIMP * wv * sin_(ph + 1.9f)); if (e.y < low) e.y = low; q[j] = e; c->n[j] = nn;
   }
   for (int j = from; j <= to; j += step) { V3 t = norm(sub(q[j + step <= b ? j + step : j], q[j - step >= a ? j - step : j])), n = c->n[j]; c->p[j] = q[j]; c->t[j] = t; c->n[j] = norm(mad(n, t, -dot(n, t))); } // the normal leans with the wave, so every bend catches the light
 }
@@ -232,7 +235,7 @@ API int draw_long(const Strand *S, int K, const f32 *P, const f32 *N, f32 *key, 
     const Glow *gq = dome ? sf + gid[id] : 0; V3 Hs = up; f32 sharp = 0; if (lg && gq) { V3 D = v3(gq->d[0], gq->d[1], gq->d[2]); f32 dl = sq(dot(D, D)); sharp = dl; Hs = norm(add(mul(D, 1.f / mx(1e-4f, dl)), V)); }
     for (int j = j0; j <= m; j++) {
       f32 u = (f32)j / all, uc = lg ? ss(0.12f, 1.f, u) : u, open = mix(1.f - oc, 1.f, sat(1.15f * u * (2.f - u))), r = 0, g = 0, b = 0, sr = 0, sg = 0, sb = 0, C0 = mix(cr[0], ct[0], uc), C1 = mix(cr[1], ct[1], uc), C2 = mix(cr[2], ct[2], uc); V3 t = tt[j]; { f32 M1 = 1.f / mx(0.02f, mx(C0, mx(C1, C2))), z = 0.28f * (1.f - open); C0 *= mix(1.f, C0 * M1, z); C1 *= mix(1.f, C1 * M1, z); C2 *= mix(1.f, C2 * M1, z); } if (lg) { Nn = hg.n[j]; V3 sj = cross(Nn, t); Nl = norm(mad(mad(Nn, sj, s->ns), t, s->nt)); hh = 0.5f + 0.5f * dot(Nl, up); }
-      f32 am = open * open; r = mix(Fr.ground[0], Fr.sky[0], hh) * am; g = mix(Fr.ground[1], Fr.sky[1], hh) * am; b = mix(Fr.ground[2], Fr.sky[2], hh) * am; f32 lum = 0.4f * C0 + 0.5f * C1 + 0.1f * C2;
+      const f32 wave = lg && s->CRIMP > 40 ? 1.f + TN[29] * 0.01f * (s->CRIMP - 40) * sin_(s->wp + s->TURNS * u + 1.9f) * ENV[j] : 1.f; /* where all wave together, light reaches the crests and not the troughs */ f32 am = open * open; r = mix(Fr.ground[0], Fr.sky[0], hh) * am; g = mix(Fr.ground[1], Fr.sky[1], hh) * am; b = mix(Fr.ground[2], Fr.sky[2], hh) * am; f32 lum = 0.4f * C0 + 0.5f * C1 + 0.1f * C2;
       if (gq) { f32 w = mix(1.f, open, Fr.tune[2]), z = lg ? sat((u - 0.20f) * 1.7f) : u * (1.6f - 0.6f * u); r += mix(gq->a[0], gq->b[0], z) * w; g += mix(gq->a[1], gq->b[1], z) * w; b += mix(gq->a[2], gq->b[2], z) * w;
         if (lg) { f32 e = gl * mn(1.f, 2.6f * u) * FADE[j], th = dot(t, Hs), n1 = mix(5.f, 34.f, sharp * sharp * sharp), a1 = lobe(th + 0.12f, n1) * mix(TN[10], TN[8], sharp * sharp * sharp) * e, a2 = lobe(th - 0.16f, n1 * 0.4f) * mix(TN[11], TN[9], sharp * sharp * sharp) * e; sr += gq->s[0] * (a1 + a2 * C0); sg += gq->s[1] * (a1 + a2 * C1); sb += gq->s[2] * (a1 + a2 * C2); }
         else { f32 e = gl * u; sr += gq->s[0] * e * (0.35f + 0.65f * sq(C0)); sg += gq->s[1] * e * (0.35f + 0.65f * sq(C1)); sb += gq->s[2] * e * (0.35f + 0.65f * sq(C2)); } }
@@ -243,7 +246,7 @@ API int draw_long(const Strand *S, int K, const f32 *P, const f32 *N, f32 *key, 
         f32 df = sat((nd + wr) / (1.f + wr)) * (0.56f + 0.44f * sn), vd = -dot(d, V), tr = vd > 0 ? vd * vd * vd * vd * sn * Fr.through : 0.f; f32 s1 = 0, s2 = 0, fr = sat(md * 2.f + 0.5f); if (fr > 0 && Lm[l] > 0.15f) { V3 H = norm(add(d, V)); f32 th = dot(t, H); s1 = lobe(th + 0.10f, 46.f) * (lg ? TN[8] : 0.32f); s2 = lobe(th - 0.12f, 9.f) * (lg ? TN[9] : 0.42f); } f32 E = Lr[l] * sh, a = df * E, w = s1 * gl * fr * E, x = (s2 * gl * fr + tr) * E;
         r += q->r * a; g += q->g * a; b += q->b * a; sr += q->r * (w + x * (lg ? C0 : sq(C0))); sg += q->g * (w + x * (lg ? C1 : sq(C1))); sb += q->b * (w + x * (lg ? C2 : sq(C2)));
       }
-      f32 mb = 1.f + 0.24f * lum * lum; col[j] = wasm_f32x4_make((r * C0 * mb + sr) * ipi, (g * C1 * mb + sg) * ipi, (b * C2 * mb + sb) * ipi, 1.f);
+      f32 mb = (1.f + 0.24f * lum * lum) * wave; col[j] = wasm_f32x4_make((r * C0 * mb + sr) * ipi, (g * C1 * mb + sg) * ipi, (b * C2 * mb + sb) * ipi, 1.f);
     }
     if (s->seg > 6 && !lg) { // whiskers: a smooth curve through the joints
       for (int j = 0; j < m; j++) { const f32 *a = sp[j ? j - 1 : 0], *b = sp[j], *d = sp[j + 1], *e = sp[j + 2 <= m ? j + 2 : m]; f32 A[5], B[5]; v128_t ca = col[j]; for (int q = 0; q < 5; q++) A[q] = b[q];

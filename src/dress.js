@@ -5,7 +5,7 @@ import { coat, weights, lerp3 } from './coat.js';
 import { lidAngle, jawWeight, toEU } from './head.js';
 import { bodySdf } from './body.js';
 export const FN = 25; // numbers per point handed to the fur engine, see native/fur.c
-export const LN = 28; // and for points where long hair grows as well (coat() returns them as `long`; only Nara has it), see native/long.c
+export const LN = 33; // and for points where long hair grows as well (coat() returns them as `long`; only Nara has it), see native/long.c
 const occlusion = (p, n) => { let o = 0, w = 1; for (const d of [0.010, 0.024, 0.050, 0.090]) { o += w * clamp((d - bodySdf(p[0] + n[0] * d, p[1] + n[1] * d, p[2] + n[2] * d)) / d); w *= 0.72; } return clamp(1 - 0.42 * o, 0.22, 1); };
 export function dressPart({ position: P, normal: N, index: I }, own, NAMES, nearCollar, underBand = () => 1) {
   const n = P.length / 3, F = new Float32Array(n * FN), color = new Float32Array(n * 3), wet = new Float32Array(n), thin = new Float32Array(n), si = new Uint8Array(n * 4), sw = new Float32Array(n * 4), jaw = new Float32Array(n), lid = new Float32Array(n), mine = new Uint8Array(I.length / 3), gi = [], G = [];
