@@ -1,7 +1,8 @@
 # Nara's photographs at the size and place the cameras in measure/nara/ expect:  python3 scripts/nararef.py   ->  ref/nara_clean/<name>.jpg
 # Uses the small public copies in photos/nara/ and puts each one back where it was cut out, so it is soft but fits. Pictures already in ref/nara_clean/ (the owner's sharp ones) are kept.
 import cv2,json,os,numpy as np
-os.makedirs('ref/nara_clean',exist_ok=True); B=json.load(open('photos/nara/crops.json')); made=kept=0
+for d in ('ref/nara_clean','out','frames'): os.makedirs(d,exist_ok=True)
+B=json.load(open('photos/nara/crops.json')); made=kept=0
 for n,b in B.items():
     f=f'ref/nara_clean/{n}.jpg'
     if n.startswith(('collage','video')): continue
