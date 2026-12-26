@@ -3,7 +3,7 @@
 For whoever continues the **3D modeling of Nara** (Codex, 26 December 2026) and hands it back to Claude afterwards. Branch: `nara`.
 
 ## The job
-Finish Nara as still pictures: shape, face, coat, poses. Nothing else. She is recognisable already; what is left is a short list, not a new start. The owner has seen the pictures of this state. He has not approved her, and he has given no list of changes yet: anything he says himself comes before the list below.
+Finish Nara as still pictures: shape, face, coat, poses. Nothing else. She is recognisable already; what is left is a short list, not a new start. The owner has seen the pictures of this state. He has not approved her. His own main point is the softness and roundness of her face, see below; anything he says himself comes before the list.
 
 **Not part of the job:** sound and music, the story and the scene, animation, any film render, `main`.
 
@@ -12,8 +12,19 @@ Finish Nara as still pictures: shape, face, coat, poses. Nothing else. She is re
 2. **Prana and Koba are approved and stay exactly as they are.** Do not touch `src/dogs/koba/`, Prana's files directly in `src/`, or `native/fur.c`. `src/fur.js`, `src/dress.js`, `src/furwasm.js` and `src/trio/` are shared: additions only, with no effect unless a dog asks. Never run the guard with `--save`.
 3. No generated images or models, no downloaded models, textures or fonts. Everything stays editable code.
 4. **The repository is public.** No original photographs or video frames in it, nothing that shows or describes people. Sheets with photographs stay in `out/`, the photographs in `ref/`; git ignores both.
-5. Do not change what already fits: the traced borders of the blaze, face colours, eyes, closed mouth and smile, the cameras in `measure/nara/solution.json`, the smooth flanks, nape and white rump.
+5. Do not change what already fits: the traced borders of the blaze, the shape and place of the eyes, the smile, the cameras in `measure/nara/solution.json`, the smooth flanks, nape and white rump.
 6. Source lines are very long: a `//` comment in the middle of a line switches off the rest of it. Use `/* */`.
+
+## First of all: her face is not soft and round enough
+**This comes from the owner, and it goes before everything in the list below:** "main issue is that her face doesnt seem as "soft" or maybe even as round as it is in real life". He was comparing `macro_left` and `sit_mexican_rug` with the model. What the lead sees in those two pairs:
+
+- **Cheeks.** Hers are full: they bulge below the fold that runs back from the eye, pale and plump, and go over into the ruff in one curve. The model is flat to hollow there, with a dark dip under the eye and a visible line from the ear to the jaw.
+- **Head too narrow.** In `measure/nara/warp.json` the head is slimmer than Prana's: `cheek` -0.11, `jaw` -0.07, and `temple` -0.17, which was only added in the last round, on the idea that the width in the photographs is hair. That probably went too far. Try `temple` and `cheek` nearer to 0 first, before anything is built anew. The cameras stay.
+- **Hair on the cheek.** Hers is short, fine and dense, close to the skin, without single strands; only at the ear does it turn into long wisps. The model has coarse long strands from just behind the corner of the mouth (`CHEEK`, `EDGE`, `CHEEKLINE` in `long.js`). Finer, softer, starting further back.
+- **Top of the head.** Hers is a soft dome with loose fluff between the ears; the model is flat and smooth there.
+- **Colour and expression.** Her colours melt into each other; the model has edges (orange patch on the left of the muzzle, dark line at the corner of the mouth). Her eyes are a visible warm brown; the model's are nearly black, which looks harder.
+
+Judge it at arm's length first, as a small picture: does she look soft and cuddly? Then go close. Check `smile_front`, `macro_front` and `in_arms_34` too, so that she does not become too wide from the front.
 
 ## What still differs from the photographs, worst first
 | # | What is wrong | Photographs | Where |
@@ -25,7 +36,7 @@ Finish Nara as still pictures: shape, face, coat, poses. Nothing else. She is re
 | 5 | Waves on the back have about 1.5 times the contrast of the photograph | `walk_behind` | `BACK` in `long.js` |
 | 6 | In profile the opening of the ear hardly shows | `couch_sleep_right`, `macro_left` | `form.js`, `head.js`, ears in `coat.js` |
 | 7 | Mouth half open without a smile: the corner sits too high and too far forward | `profile_right_backlit` | `face.js`, `mouth.js` |
-| 8 | Below the corner of the mouth the first white locks part like a comb | `macro_left` | cheeks and throat in `long.js` |
+| 8 | Below the corner of the mouth the long white hair begins in separate, evenly spaced strands, like the teeth of a comb, instead of one soft mass | `macro_left` | cheeks and throat in `long.js` |
 | 9 | Body perhaps a little too red (red/green 3.2 against 2.2 in one photograph, 2.7 against 2.5 in another). Judge several photographs before changing it | `sit_mexican_rug`, `walk_behind` | `bodyTan` in `marks.js` |
 
 Two or three rounds are enough: the owner has said that polishing reaches diminishing returns. Stop when the list is done or a change no longer shows at 1080p.
