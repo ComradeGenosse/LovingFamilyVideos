@@ -180,6 +180,8 @@ The suggestion he said yes to: 30 to 45 seconds on the same driveway. Prana trot
 - 27 December 2026, “Go ahead with Stage A. Show me the stills and short clip, then wait for my OK before starting Stage B.” Built the one-second switch for Prana and Koba. The star covers a whole coat, a separate swirl of fur falls into the dot, then the next dog pops out. 
 - 27 December 2026, after playing Stage A: "yeah that looks way better". On whether the opening drops all three dogs together or throws Nara and Koba far away so that Prana wakes alone: "flung away". Stage B has not been started.
 
+**27 December 2026, the game design after the new story.** The owner asked to replace what is out of date and to be asked about open points first. His answers: the story ideas he had not agreed to move to their own file, `game/design/proposed.md` (with them the line about the statues, which was from his own draft); enemies are both woken household things and, later, creatures of the Nadir; the past, then the Nadir, replaces the robot factory; Koba lands in the garage and Nara in a floating meadow.
+
 ## What is still not perfect
 
 - Seen from behind, the comparison with the nape photo is only approximate, because her ears stood differently.

@@ -7,7 +7,7 @@ Decided by the owner on 26 December 2026, except where it says **Proposal**.
 3. **The crater.** A smoldering hole in the lawn. All three dogs investigate at the same moment by sticking their noses in.
 4. **The shot.** The camera is close to the ground and looks toward them, so all one sees is the three of them peering in.
 5. **BLAM.** Crazy magical noises and the game's [signature effect](signature-effect.md), as big as it ever gets. The great version can already be seen in the block room, with one dog: G, or the cross up.
-6. **The dogs are flung apart.** The effect throws Nara and Koba far away. Prana wakes up alone, and finding the other two is part of the game. (Decided on 27 December 2026.) *Not decided:* where they land.
+6. **The dogs are flung apart.** The effect throws Nara and Koba far away. Prana wakes up alone, and finding the other two is part of the game. Koba lands in the garage, where the living machines are, and Nara in a floating meadow. (Decided on 27 December 2026.)
 
 ## What the star looks like
 

@@ -25,6 +25,6 @@ The totals are proposals of the owner's draft, not fixed.
 |---|---:|
 | Squirrel City | 8 |
 | Windmill Peak | 25 |
-| the Factory | 45 |
-| ROVER's Core | 60 |
+| the Past | 45 |
+| the Nadir | 60 |
 | the Cloud Kennel | 90 |

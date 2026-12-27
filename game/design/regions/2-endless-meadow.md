@@ -1,8 +1,8 @@
 # Region 2: The Endless Meadow
 
-**Theme:** golden grass, wildflowers, rolling hills, butterflies and sunshine. The existing meadow is reused here; its approved state stays as it is.
+**Theme:** a floating meadow: golden grass, wildflowers, rolling hills, butterflies and sunshine. The existing meadow is reused here; its approved state stays as it is.
 
-Nara lies peacefully asleep in the middle of the field, completely unaware that the apocalypse has started.
+The blast flung Nara here. She lies peacefully asleep in the middle of the field, completely unaware that the apocalypse has started.
 
 **Unlocks:** Nara, Glide, Zoomies
 

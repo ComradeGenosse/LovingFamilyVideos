@@ -17,9 +17,9 @@ One large connected world with distinct regions, shortcuts, locked passages and 
                    │                 │
                THE GARAGE ───── THE BASEMENT
                         \          /
-                      THE FACTORY
+                       THE PAST
                             │
-                       ROVER'S CORE
+                        THE NADIR
 ```
 
 This is a concept, not a floor plan. The driveway is the centre one keeps coming back to.
@@ -32,7 +32,7 @@ This is a concept, not a floor plan. The driveway is the centre one keeps coming
 | [4 The Flooded Sewers](regions/4-flooded-sewers.md) | Sewers, Reservoir |
 | [5 Windmill Peak](regions/5-windmill-peak.md) | Windmill Peak |
 | [6 The House After Dark](regions/6-house-after-dark.md) | House, Basement |
-| [7 The Immaculate Factory](regions/7-immaculate-factory.md) | Factory, ROVER's Core |
+| [7 The Past](regions/7-the-past.md) | the Past, then the Nadir |
 | not described yet | The Cloud Kennel |
 
 *Proposal:* Backyard, Autumn Woods, Reservoir and Basement had no region of their own; the table puts each with its neighbour.
@@ -52,6 +52,6 @@ This is a concept, not a floor plan. The driveway is the centre one keeps coming
 | Autumn Woods ↔ Reservoir | Fetch, a switch across the water |
 | Woods or Reservoir → Windmill Peak | Static Cling |
 | Driveway → attic of the House | Glide and Air Dash: the bone "Home Stretch" |
-| House → Basement → Factory | the Washing Machine beaten |
+| House → Basement → the Past | the Washing Machine beaten |
 | Garage ↔ Basement | opened from below |
 | Windmill Peak → Cloud Kennel | every advanced power |

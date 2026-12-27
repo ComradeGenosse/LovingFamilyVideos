@@ -1,6 +1,6 @@
 # Region 3: Squirrel City
 
-**Theme:** an enormous hidden civilization inside an autumn forest. The squirrels have built an entire society in the treetops, with elevators, markets, acorn banks and a deeply corrupt government. They absolutely despise dogs. Unfortunately ROVER is vacuuming up their winter food, so they reluctantly agree to help.
+**Theme:** an enormous hidden civilization inside an autumn forest. The squirrels have built an entire society in the treetops, with elevators, markets, acorn banks and a deeply corrupt government. They absolutely despise dogs. *Proposal:* woken vacuum cleaners are taking their winter food, so they reluctantly agree to help.
 
 **Unlocks:** Fetch
 

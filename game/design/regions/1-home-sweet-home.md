@@ -4,6 +4,8 @@
 
 **Areas:** driveway, front lawn, garage, porch, interior of the house (closed on the first visit, see [region 6](6-house-after-dark.md))
 
+The blast flung Koba into the garage, now a kingdom of living machines.
+
 **Starts with:** Prana. **Unlocks:** Belly Slide, Koba, Charge
 
 ## Challenges

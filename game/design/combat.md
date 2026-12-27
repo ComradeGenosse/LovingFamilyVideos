@@ -1,6 +1,7 @@
 # Fighting
 
-- Enemies are machines, mostly robot vacuums at first, and appliances under ROVER's control. Squirrels are the exception.
+- **First, household things woken by the magic:** robot vacuums, appliances, garden machines. **Later, creatures of the Nadir.** (Decided on 27 December 2026.) Squirrels are the exception.
+- *Proposal:* the Nadir's creatures join in the house, region 6, where it has got in. What they look like is [open](open-questions.md).
 - A few hits make a machine dizzy, then one jumps on its power button.
 - One attack button: Prana nips rapidly, Koba headbutts, Nara spins in a cloud of fluff.
 - Prana is best against those that shoot (Fetch), Koba against armour, Nara against swarms and anything electric.
@@ -21,4 +22,4 @@
 | 4 Sewers | The Drain King | open | Static Cling |
 | 5 Windmill Peak | The Hair Dryer | open; blows Nara's fluff about | Power Wag, access to the Air Dash |
 | 6 House at night | The Washing Machine | a turning arena, gravity and platforms change | open |
-| 7 Factory | ROVER | three phases, one per dog, then one for all three | the ending |
+| 7 The past | the Nadir | three phases, one per dog, then one for all three | the ending |

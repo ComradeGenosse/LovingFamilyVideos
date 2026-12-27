@@ -1,6 +1,6 @@
 # Region 6: The House After Dark
 
-**Theme:** the ordinary house as a massive obstacle course at night. ROVER has complete control of it. The refrigerator is hostile, the washing machine has become a dungeon, the ceiling fans are weapons. Places seen at the beginning come back, now with every way of moving.
+**Theme:** the ordinary house as a massive obstacle course at night. The Nadir has got in. The refrigerator is hostile, the washing machine has become a dungeon, the ceiling fans are weapons. Places seen at the beginning come back, now with every way of moving.
 
 ## Areas
 

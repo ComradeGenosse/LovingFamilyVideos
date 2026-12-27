@@ -58,7 +58,7 @@ For that, a press closes behind the car (3), and the last stack of boxes falls t
 2. **Flower garden, mailbox.** Two bones. At the end of the garden, Belly Slide.
 3. **Porch, under the deck.** The first use of Belly Slide is also the way into the garage.
 4. **Parked cars.** Under the car on the lift, while it moves up and down. That leads to the storage.
-5. **Storage.** Koba. Crates have trapped him, and he considers this other people's problem.
+5. **Storage.** Koba, on a throne of crates. The living machines have made him their king, and he sees no reason to leave.
 6. **Out again.** The drywall is cracked. He finds Charge right in front of it.
 7. **Workbench, rafters.** Climbing with ordinary jumps, switching dogs for the first time.
 8. **The Leaf Blower.** Spring Tail, then the way to the meadow.

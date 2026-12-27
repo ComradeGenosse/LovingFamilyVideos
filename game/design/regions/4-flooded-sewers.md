@@ -1,6 +1,6 @@
 # Region 4: The Flooded Sewers
 
-**Theme:** dark tunnels, glowing mushrooms, underground waterfalls and abandoned machinery. ROVER has diverted the neighborhood's water to power its cleaning operation.
+**Theme:** dark tunnels, glowing mushrooms, underground waterfalls and abandoned machinery. *Proposal:* woken pumps and drains have flooded it all.
 
 **Needs:** Soak & Shake, which is essential here: one absorbs water in one room, travels to another and releases it to grow climbing vines, start machinery or put out fires.
 
