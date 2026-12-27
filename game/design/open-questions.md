@@ -1,5 +1,12 @@
 # Open questions
 
+## The new story
+
+- Is the Hollow the right enemy, with the vacuum cleaner as a piece of it?
+- May the light run through the dogs' markings when they use a power? Their shapes and colours stay as they are either way.
+- The star has no name yet.
+- With the factory gone, points 2 and 7 below no longer matter if the new story is agreed.
+
 ## Where the ideas contradict each other
 
 1. **Two bones or eight on the first visit?** The table and the text disagree. Proposal in [levels/driveway-and-garage.md](levels/driveway-and-garage.md): five.

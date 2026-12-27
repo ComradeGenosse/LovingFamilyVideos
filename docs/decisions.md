@@ -170,6 +170,8 @@ The suggestion he said yes to: 30 to 45 seconds on the same driveway. Prana trot
 
 - 26 December 2026, after the first build: "I love where this is heading." The game becomes a "proper 3D collectathon Metroidvania with a ridiculous story, surprisingly challenging platforming, and an interconnected world filled with secrets", working title CORGI CHAOS: story, map, seven regions, bosses, collectibles and a first level. Of three directions he chose C, a mixture that starts in the real driveway and gets more fantastical the further one goes. New: "you should only play as one dog at a time, starting with prana and then unlocking the other dogs as you progress. then if you switch dogs the dog disappears in like a magic effect" (spelling corrected). This replaces the earlier idea that the other two follow; the first build still shows it the old way. He asked for all of it "in like a written storage like md files for different topics": `game/design/`.
 
+- 26 December 2026, a new story: "i want to redo the story", "i like the idea of combining 3 and 5", "the idea of something mystical/magical changing/transforming them and also the idea of some ancient prophecy looking for 3 wolves and it being them instead" (spelling corrected). It replaces ROVER and the Great Cleanening, which stay in `game/design/archive/`. The new one is `game/design/story.md`; what goes beyond his words is marked there as a proposal.
+
 ## What is still not perfect
 
 - Seen from behind, the comparison with the nape photo is only approximate, because her ears stood differently.

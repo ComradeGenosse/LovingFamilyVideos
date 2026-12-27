@@ -1,11 +1,11 @@
-# CORGI CHAOS: game design
+# Corgis: The Starfall: game design
 
 *Working title. A proper 3D collectathon metroidvania with a ridiculous story, surprisingly challenging platforming, and an interconnected world full of secrets.*
 
 | File | What is in it |
 |---|---|
 | [vision.md](vision.md) | what kind of game this is, how it looks, the rules every idea is held against |
-| [story.md](story.md) | The Great Cleanening, ROVER, the ending |
+| [story.md](story.md) | the star, the prophecy, the Hollow, the ending. The earlier story with ROVER is in [archive/](archive/story-rover.md) |
 | [characters.md](characters.md) | Prana, Koba, Nara: powers, attacks, switching dogs |
 | [controls-and-feel.md](controls-and-feel.md) | buttons, what makes it tight, the distances levels are built from |
 | [combat.md](combat.md) | enemies, health, bosses |
@@ -15,6 +15,8 @@
 | [regions/](regions/) | one file for each of the seven regions |
 | [levels/driveway-and-garage.md](levels/driveway-and-garage.md) | the first playable level |
 | [open-questions.md](open-questions.md) | what is not settled, and where ideas contradict each other |
+
+> **The story changed on 26 December 2026.** `regions/`, `levels/`, `combat.md`, `world.md` and `collectibles.md` still speak of ROVER and the factory in places. Where they differ, `story.md` counts. They get rewritten once the owner has agreed to the new story.
 
 ## How to read and change these files
 

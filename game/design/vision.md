@@ -4,7 +4,7 @@ Incredibly realistic corgis in an absolutely absurd adventure. That contrast is 
 
 ## Direction: from the driveway into madness
 
-Decided on 26 December 2026, out of three options (grounded, full fantasy, a mixture): **the mixture.** One starts in the real driveway, and the further one explores, the more fantastical and ridiculous the world becomes. It starts underneath one's own parked car and ends with a fight against a mechanical god, because somebody bought a robot vacuum.
+Decided on 26 December 2026, out of three options (grounded, full fantasy, a mixture): **the mixture.** One starts in the real driveway, and the further one explores, the more fantastical and ridiculous the world becomes. The story that carries this is [the Starfall](story.md).
 
 ## What it has to be
 
@@ -13,7 +13,7 @@ Decided on 26 December 2026, out of three options (grounded, full fantasy, a mix
 3. **Small at first.** Early exploration is limited by the powers one does not have yet.
 4. **Three dogs, three ways of moving.** One plays one dog at a time.
 5. **Every power is both a way to move and a key.**
-6. **Funny because everybody in it is serious.** ROVER, the squirrels and the Drain King mean every word.
+6. **Funny because everybody in it is serious.** The scholars, the squirrels and the sleeping gods mean every word. The dogs never speak.
 
 ## What does not change
 
