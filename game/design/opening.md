@@ -6,14 +6,14 @@ Decided by the owner on 26 December 2026, except where it says **Proposal**.
 2. **A star falls into the yard, all of a sudden.** Not one that gives off light, but the opposite: a black star, almost like a black hole. This is [the Nadir](story.md).
 3. **The crater.** A smoldering hole in the lawn. All three dogs investigate at the same moment by sticking their noses in.
 4. **The shot.** The camera is close to the ground and looks toward them, so all one sees is the three of them peering in.
-5. **BLAM.** Crazy magical noises and the game's [signature effect](signature-effect.md), as big as it ever gets.
+5. **BLAM.** Crazy magical noises and the game's [signature effect](signature-effect.md), as big as it ever gets. The great version can already be seen in the block room, with one dog: G, or the cross up.
 
 ## What the star looks like
 
 - A star with five short, rounded points: soft and a little plump, not pointed and not especially threatening. No eyes, no face.
 - Completely black. It has no shine and no shading, so one only sees its outline.
 - Around it, light bends as around a black hole: a thin bright ring, and behind it grass, fence and sky pulled out of shape.
-- It is a shape of our own, made from a formula like everything else here.
+- It is a shape of our own, made from a formula like everything else here. **It exists:** the star inside the signature effect is this one, small.
 
 **Proposal:** its softness is what makes it eerie. It looks almost like a toy, and it makes no sound at all.
 

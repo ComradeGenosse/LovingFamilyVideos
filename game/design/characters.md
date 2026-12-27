@@ -53,4 +53,4 @@ This is the signature of the game. A golden bone on a seemingly impossible rooft
 - Where the next dog does not fit (Koba in a low gap), switching is refused with a small sound.
 - What it looks like: [signature-effect.md](signature-effect.md).
 
-**The first build differs:** there the other dog still runs along beside the played one.
+**Built** in the block room for Prana and Koba: one dog at a time, the change in mid-air, and the refusal in low places. The air dash is not given back.

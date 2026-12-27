@@ -6,14 +6,14 @@ const touch = () => matchMedia('(hover: none) and (pointer: coarse)').matches, e
 export class UI {
   constructor(root) {
     this.root = root; const T = touch(); root.innerHTML = `
-<section class="load" aria-live="polite"><div class="sun"><i></i></div><div class="line"><b></b></div><h1>Golden Hour</h1><p class="who">Prana, Koba &amp; Nara</p><p class="step">Opening the gate</p><button class="go" hidden>Start the game</button></section>
+<section class="load" aria-live="polite"><div class="sun"><i></i></div><div class="line"><b></b></div><h1>Working title</h1><p class="who">Prana, Koba &amp; Nara</p><p class="step">Opening the gate</p><button class="go" hidden>Start the game</button></section>
 <div class="live" hidden>
   <output class="rate" hidden></output><p class="hint"></p><p class="toast" role="status"></p>
   <nav class="names" aria-label="Whom the camera follows"><button data-do="follow" data-who="0">Prana</button><button data-do="follow" data-who="1">Koba</button><button data-do="follow" data-who="2">Nara</button><button data-do="follow" data-who="-1">All three</button></nav>
   <div class="tools"><button data-do="call" aria-label="Call the dogs" data-tip="Call the dogs · C">${ICONS.call}</button><button data-do="film" aria-label="Film camera" data-tip="Film camera · O" aria-pressed="false">${ICONS.film}</button><button data-do="photo" aria-label="Photo" data-tip="Photo · P">${ICONS.photo}</button><button data-do="menu" aria-label="Menu" data-tip="Menu · M" aria-expanded="false">${ICONS.menu}</button></div>
   <div class="shot" hidden><span class="count"></span><button data-do="save">Save picture</button><button data-do="photo">Carry on</button></div>
   <aside class="menu" hidden aria-label="Menu">
-    <header><h2>Golden Hour</h2><button class="shut" data-do="menu" aria-label="Close the menu">${icon('<path d="M6 6l12 12M18 6L6 18"/>')}</button></header>
+    <header><h2>Working title</h2><button class="shut" data-do="menu" aria-label="Close the menu">${icon('<path d="M6 6l12 12M18 6L6 18"/>')}</button></header>
     <h3 id="w">Place</h3><div class="row pick" role="group" aria-labelledby="w"><button data-do="place" data-place="room">Block room, to play</button><button data-do="place" data-place="meadow">Meadow, to look at</button></div>
     <h3 id="q">Picture</h3><div class="row pick" role="group" aria-labelledby="q">${LEVELS.map((k) => `<button data-do="level" data-level="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div><p class="note about"></p>
     <label class="slide"><span>Resolution</span><input type="range" min="50" max="150" step="5" data-set="scale"><output></output></label>

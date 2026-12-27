@@ -3,13 +3,14 @@
 const { abs, min, max, hypot, sqrt, atan2, sin, cos } = Math, clamp = (x, a, b) => min(b, max(a, x)), wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 export const STEP = 1 / 240, PRANA = 0, KOBA = 1;
 export const SIZE = { wide: 0.16, foot: 0.11, tall: 0.42, low: [0.27, 0.36] }; // half the width, half the width that can stand on an edge, height, height when crouching (Prana, Koba)
+const SWAP_WAIT = 0.34; // seconds between two changes of dogs: the burst is bright, and nothing here may flash more than three times a second. Whoever presses earlier is served as soon as it is time
 const STEP_UP = 0.07, HANG = 1.0;            // small kerbs are simply walked up; how slow (m/s) counts as the top of a jump
 export const NOTHING = { x: 0, z: 0, jump: false, crouch: false, jumpHit: false, crouchHit: false, rushHit: false, swapHit: false };
 
 export class Body {
   constructor(room, tune) { this.room = room; this.tune = tune; this.who = PRANA; this.events = []; this.falls = 0; this.place(...room.start); }
   place(x, y, z, yaw = 0) {
-    Object.assign(this, { p: [x, y, z], v: [0, 0, 0], yaw, ground: true, on: null, mode: 'free', since: 0, low: false, lowFor: 0, t: this.t || 0, left: -9, jumpAt: -9, rushAt: -9, crouchAt: -9, dashAt: this.dashAt ?? [-9, -9], airUsed: false, rising: false, full: false, dir: [sin(yaw), cos(yaw)], wall: null, gone: 0, top: y });
+    Object.assign(this, { p: [x, y, z], v: [0, 0, 0], yaw, ground: true, on: null, mode: 'free', since: 0, low: false, lowFor: 0, t: this.t || 0, left: -9, jumpAt: -9, rushAt: -9, crouchAt: -9, dashAt: this.dashAt ?? [-9, -9], swapAt: -9, swapped: this.swapped ?? -9, airUsed: false, rising: false, full: false, dir: [sin(yaw), cos(yaw)], wall: null, gone: 0, top: y });
     this.safe = [x, y, z, yaw]; this.steady = 0;
   }
   get tall() { return this.low ? SIZE.low[this.who] : SIZE.tall; }
@@ -21,11 +22,11 @@ export class Body {
 
   step(I, dt = STEP) {
     const T = this.tune, P = T.powers, t = (this.t += dt); this.since += dt; this.wall = null;
-    if (I.jumpHit) this.jumpAt = t; if (I.rushHit) this.rushAt = t; if (I.crouchHit) this.crouchAt = t;
+    if (I.jumpHit) this.jumpAt = t; if (I.rushHit) this.rushAt = t; if (I.crouchHit) this.crouchAt = t; if (I.swapHit) this.swapAt = t;
     if (this.mode === 'gone') { if (this.since > 0.42) { const s = this.safe; this.place(...s); this.say('back'); } return; }
     // what one stands on takes one along
     if (this.ground && this.on?.moved) { const m = this.on.moved; this.p[0] += m[0]; this.p[1] += m[1]; this.p[2] += m[2]; }
-    if (I.swapHit) this.swap();
+    if (t - this.swapAt <= SWAP_WAIT + 0.02 && t - this.swapped >= SWAP_WAIT) { this.swapAt = -9; this.swap(); }
     const force = min(1, hypot(I.x, I.z)), want = force > 0.01 ? [I.x / hypot(I.x, I.z), I.z / hypot(I.x, I.z)] : null;
     const jumpNow = t - this.jumpAt <= T.early, canJump = this.ground || t - this.left <= T.coyote, rushNow = t - this.rushAt <= T.early;
 
@@ -79,7 +80,7 @@ export class Body {
     if (!P.charge || !this.ground || this.low || t - this.dashAt[1] < 0.35) return false; this.dashAt[1] = t; this.rushAt = -9; this.turnTo('windup'); this.say('windup'); return true;
   }
   swap() { // any time, also in the air. Only where the other one does not fit it does not work
-    const to = 1 - this.who; if (this.low && this.under(SIZE.low[to])) { this.say('nofit'); return; } this.who = to; if (this.mode === 'dash' || this.mode === 'charge' || this.mode === 'windup' || this.mode === 'slide') { const s = min(this.speed, this.tune.run * this.tune.dashJump), v = max(0.001, this.speed); this.v[0] *= s / v; this.v[2] *= s / v; this.turnTo('free'); } this.low = this.low && this.under(); this.say('swap');
+    const to = 1 - this.who; if (this.low && this.under(SIZE.low[to])) { this.say('nofit'); return; } this.who = to; this.swapped = this.t; if (this.mode === 'dash' || this.mode === 'charge' || this.mode === 'windup' || this.mode === 'slide') { const s = min(this.speed, this.tune.run * this.tune.dashJump), v = max(0.001, this.speed); this.v[0] *= s / v; this.v[2] *= s / v; this.turnTo('free'); } this.low = this.low && this.under(); this.say('swap');
   }
 
   /* what is in the way */

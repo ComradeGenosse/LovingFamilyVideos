@@ -8,6 +8,7 @@ export const GROUPS = {
   'Spring Tail': { spring: T('Height, times a jump', 2, 1.2, 3, 0.1, '×') },
   Charge: { charge: T('Charge speed', 7.6, 4, 12, 0.2, 'm/s'), windup: T('Wind-up', 0.18, 0, 0.5, 0.02, 's'), chargeFar: T('Charge distance', 4.6, 2, 9, 0.2, 'm') },
   Crouching: { crawl: T('Crawl speed', 1.7, 0.5, 4, 0.1, 'm/s'), slide: T('Belly slide distance', 2.1, 0.5, 5, 0.1, 'm') },
+  'Changing dogs': { swapTime: T('How long it takes', 0.42, 0.2, 2, 0.02, 's'), swapSlow: T('Slow motion', 0.35, 0, 0.9, 0.05, ''), swapLight: T('Brightness of the burst', 1, 0, 1.5, 0.1, '×') },
   'Hidden help': { coyote: T('Jump after leaving an edge', 0.09, 0, 0.25, 0.01, 's'), early: T('Press too early by', 0.12, 0, 0.3, 0.01, 's'), nudge: T('Nudge past corners', 0.08, 0, 0.2, 0.01, 'm'), bounce: T('Stomp bounce, times a jump', 1, 0.5, 2, 0.05, '×') },
   Camera: { camFar: T('Distance', 2.8, 1.4, 6, 0.1, 'm'), camTurn: T('Stick speed', 3, 0.8, 7, 0.1, ''), camHelp: T('Turns by itself', 0.5, 0, 1, 0.05, '') },
 };

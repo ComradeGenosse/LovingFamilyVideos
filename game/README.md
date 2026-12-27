@@ -1,8 +1,10 @@
-# Golden Hour: the game with Prana, Koba and Nara
+# Working title: the game with Prana, Koba and Nara
+
+That is what the owner calls it until it has a name. Its first prototype, the meadow, was called "Golden Hour".
 
 Two places so far:
 
-- **The block room**, the first thing one plays: a plain course of blocks above the mist. You are Prana or Koba, the other one runs along, Nara watches from her bed. It is there to find out how running, jumping and the dogs' powers have to feel, so every number can be changed while playing. What the game is going to be: `design/README.md`.
+- **The block room**, the first thing one plays: a plain course of blocks above the mist. You are Prana or Koba, one at a time; changing plays the signature effect (`design/signature-effect.md`). Nara watches from her bed. It is there to find out how running, jumping and the dogs' powers have to feel, so every number can be changed while playing. What the game is going to be: `design/README.md`.
 - **The meadow**, the first prototype, approved by the owner on 26 December 2026 ("its great!", commit `c984496`): all three dogs stand, stroll, sniff and lie down in low evening light, and you walk a camera around them. Keep it as it is.
 
 Everything is drawn live on the graphics card with three.js and WebGPU. As in the films there is no generative video and there are no downloaded models, textures, samples or sounds.
@@ -11,7 +13,7 @@ The dogs are the approved ones. Their shapes, muscles, skeletons, coats and mark
 
 ## Play
 
-- **Windows:** double-click `Play Golden Hour.cmd` in the main folder. *Never run on Windows so far.*
+- **Windows:** double-click `Play the Game.cmd` in the main folder. *Never run on Windows so far.*
 - **Anywhere, with Node.js 20 or newer:** `cd game`, then `npm start`. Nothing has to be installed for that; the finished game is in `play/`.
 - It needs an up-to-date Chrome or Edge with WebGPU and a strong graphics card. Opening `play/index.html` with a double-click does not work, because browsers do not let such a page load its data.
 - It starts in the block room. Menu (M), Place, leads to the meadow. `?place=meadow` in the address does the same.
@@ -26,6 +28,7 @@ The dogs are the approved ones. Their shapes, muscles, skeletons, coats and mark
 | crouch; slide while running (Prana) | LT, LB or B | C |
 | Spring Tail (Koba) | hold LT, then A | hold C, then Space |
 | change the dog, also in the air | Y | E |
+| the same, the great version for the opening | cross up | G |
 | camera behind her | press the right stick | Q |
 | **tuning** | Menu; the cross chooses and changes | T; arrows |
 | start the course again | View | Backspace |
@@ -72,8 +75,7 @@ On a 4K screen Ultra draws 2560 × 1440 and builds the 4K picture from many fram
 - Any real game controller, phones, tablets, and any graphics card other than the RTX 5090.
 - The game itself: there are no enemies that fight back, no attack, no Fetch, no Power Wag, and Nara cannot be played yet. The vacuums in the room are there to be jumped on.
 - Sounds in the block room are short and synthetic. There is no music. The meadow is silent.
-- When the way is narrow, the other dog runs behind the camera, so for a while one does not see him. He passes through presses without being hurt.
-- Koba squeezes under the low beams when he follows, though he does not fit when one plays him.
+- The signature effect was looked at on the RTX 5090 only; in its final form on Low and Ultra, an earlier one on every setting. Nobody has listened to its sounds in the game yet; they were calculated into a file and measured. The check for flashes is one of our own after the wording of WCAG 2.2, 2.3.1, not an official one.
 - In the meadow two heads now and then touch for half a second when the dogs greet each other, and bark on the trees is plain when you stand right in front of it. The owner said not to worry about the surroundings; the dogs and the camera come first.
 
 ## Where things are
@@ -81,8 +83,9 @@ On a 4K screen Ultra draws 2560 × 1440 and builds the 4K picture from many fram
 | | |
 |---|---|
 | `src/main.js` | the game: start, one frame, settings, photo, benchmark |
-| `src/play/` | **the block room.** `tune.js` every number; `body.js` the controls, an invisible cylinder in steps of 1/240 s; `room.js` the course, a list of boxes in metres; `moves.js` how the dog's body follows: gallop, jump, slide, dash; `play.js` puts it together, with the other dog and Nara; `view.js` the camera; `pad.js` controllers and keys; `panel.js` what is written on the screen; `blocks.js` how the room is drawn; `sound.js` |
+| `src/play/` | **the block room.** `tune.js` every number; `body.js` the controls, an invisible cylinder in steps of 1/240 s; `room.js` the course, a list of boxes in metres; `moves.js` how the dog's body follows: gallop, jump, slide, dash; `play.js` puts it together, with the change of dogs and Nara; `view.js` the camera; `pad.js` controllers and keys; `panel.js` what is written on the screen; `blocks.js` how the room is drawn; `sound.js` |
 | `test/` | what can be tested without a graphics card, see below |
+| `src/fx/` | **the signature effect.** `magic.js` what happens when, all its numbers; `magic.wgsl.js` how it looks: the star, the light around it, the flying hairs |
 | `src/game/` | `eye.js` the camera, `ui.js` everything written on the screen, `film.js` film camera and benchmark flight |
 | `src/dog/brain.js` | what each dog wants and how the paws step; `WHO` at the top holds the three temperaments |
 | `src/dog/herd.js`, `dogs.wgsl.js` | bends the dogs, moves and lights every hair. `parts.wgsl.js`: skin, eyes, nose, mouth, collar |
@@ -100,8 +103,8 @@ Run these in `game/`, after `npm install`:
 | | |
 |---|---|
 | `npm test` | the controls: measures every move (height, distance, time), the hidden help, low places, walls, and that 30 and 240 pictures a second give the same jump. Then the controllers |
-| `node test/course.mjs` | a patient robot player: can every bone be reached, and is each power really needed? Takes about five minutes. `node test/course.mjs far` tries one |
-| `node test/soak.mjs 5` | five minutes of random buttons: does anything break, do paws slide? |
+| `node test/course.mjs` | a patient robot player: can every bone be reached, and is each power really needed? Takes five to nine minutes. `node test/course.mjs far` tries one |
+| `node test/soak.mjs 5` | five minutes of random buttons: does anything break, do paws slide, is there always exactly one dog? |
 | `node test/stills.mjs run` | draws a dog without her coat, 24 moments of a gallop side by side, into `.cache/stills.ppm`. Also `jump`, `dash`, `slide`, `spring koba`, `charge koba` … |
 
 In the running game, `GH` in the browser console draws single moments: `GH.game.manual = { pos: [0.3, 0.34, 2.3], at: [0, 0.26, 0], focus: 2.1 }`, then `await GH.run(60)`. In the meadow, `await GH.run(240, { fly: 24, timed: true })` gives the times in the table above.
@@ -110,6 +113,10 @@ In the running game, `GH` in the browser console draws single moments: `GH.game.
 
 ## Traps that cost time
 
+- **`select(a < b, c > d, …)` in a shader** is read as `a<b, c>`, a type with two parameters, and does not compile. Write `select((a < b), (c > d), …)`.
+- **Two pictures at the same moment.** With no time between them, speeds are divided by nothing, and a dog with broken numbers never comes back. `Play.tick` allows no step shorter than half a millisecond.
+- **Three random numbers from 0 to 1 are a cube, not a ball.** Hairs flung out that way showed its faces, like crumpled paper in the middle of the burst.
+- **Something black in a bright flash** has to be left out of the light by name (0.58 beside the normals, see `COMPOSE`), otherwise the thin line around it is lit up as well.
 - **A shadow picture that is never emptied.** three.js draws no more corners than the list of places has, so the triangle that should have wiped the shadows drew nothing. Every shadow ever cast stayed, and the longer one played, the duller everything became. Look at the game again after some minutes of play, not only at the first frame.
 - **`//` in the middle of a long line** switches off the rest of the line, as in the film project.
 - **One random number per hair, not per pixel.** With the same number for all hairs of a pixel, long coats turn see-through from afar.

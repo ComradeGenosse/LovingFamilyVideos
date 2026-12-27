@@ -49,4 +49,4 @@ export class Pad {
 }
 void abs;
 /* the names of the buttons, for the hints */
-export const NAMES = { pad: { jump: 'A', rush: 'RT', crouch: 'LT', swap: 'Y', menu: 'Menu', home: 'View' }, steam: { jump: 'A', rush: 'R2', crouch: 'L2', swap: 'Y', menu: 'Menu', home: 'View' }, keys: { jump: 'Space', rush: 'Shift', crouch: 'C', swap: 'E', menu: 'T', home: 'Backspace' } };
+export const NAMES = { pad: { jump: 'A', rush: 'RT', crouch: 'LT', swap: 'Y', menu: 'Menu', home: 'View', great: 'D-pad up' }, steam: { jump: 'A', rush: 'R2', crouch: 'L2', swap: 'Y', menu: 'Menu', home: 'View', great: 'D-pad up' }, keys: { jump: 'Space', rush: 'Shift', crouch: 'C', swap: 'E', menu: 'T', home: 'Backspace', great: 'G' } };
