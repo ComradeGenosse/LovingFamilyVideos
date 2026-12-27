@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Golden Hour</title>
-<meta name="claude:search" content="A real-time 3D game prototype: three corgis, Prana, Koba and Nara, roam a wildflower meadow at golden hour. Move the camera freely, follow a dog, call them, take long-exposure photos, change the light and the graphics settings, run a benchmark. Drawn with three.js and WebGPU, every hair of fur simulated.">
+<meta name="claude:search" content="A real-time 3D platform game in the making: play the corgis Prana and Koba through a course of blocks above the mist. Run, jump, slide, dash through presses, bounce on robot vacuums, charge through walls, collect golden bones, and tune every number while playing. Also a wildflower meadow with all three dogs to walk a camera through. Drawn with three.js and WebGPU, every hair of fur simulated.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@400;500;600&display=swap">
@@ -13,7 +13,7 @@ html,body{margin:0;height:100%;background:#120d09;overflow:hidden;color:var(--in
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 .no-mouse{cursor:none}
 #ui{position:fixed;inset:0;pointer-events:none}
-#ui button,#ui input,#ui a,.menu,.seen{pointer-events:auto}
+#ui button,#ui input,#ui a,#ui label,#ui textarea,.menu,.seen{pointer-events:auto}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
@@ -83,12 +83,27 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 .seen{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto auto;place-items:center;gap:12px;padding:24px 24px max(24px,env(safe-area-inset-bottom));box-sizing:border-box;background:rgba(14,10,7,.92)}
 .seen img{max-width:100%;max-height:100%;min-height:0;border-radius:4px;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
 .seen p{margin:0;color:var(--soft)}.seen button{padding:10px 22px;border-radius:22px;background:var(--faint)}
+.in-room .names,.in-room .tools [data-do=call],.in-room .tools [data-do=film],.in-room .meadow-only,#ui:not(.in-room) .room-only{display:none}
+.in-photo .play{display:none}
+.in-room .tools{left:auto;right:calc(var(--pad) - 8px)}
+/* the block room: who, bones, buttons, and the numbers */
+.who-now{position:absolute;left:var(--pad);bottom:max(16px,env(safe-area-inset-bottom));font:600 24px/1.1 var(--sign);text-shadow:0 1px 10px rgba(0,0,0,.5)}
+.bones{position:absolute;right:var(--pad);top:max(16px,env(safe-area-inset-top));font:500 17px/1.2 var(--sign);text-shadow:0 1px 10px rgba(0,0,0,.5)}
+.how{transition:opacity .8s ease;position:absolute;left:var(--pad);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 34px);margin:0;display:flex;flex-direction:column;gap:5px;font-size:15px;color:var(--soft);text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.how.gone{opacity:0}
+.how kbd{display:inline-block;min-width:18px;padding:1px 7px;margin-right:5px;border-radius:6px;background:rgba(24,18,12,.55);color:var(--ink);font:600 13px/1.5 var(--sign);text-align:center}
+.tune{position:absolute;left:0;top:0;bottom:0;width:min(390px,100%);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--faint) transparent;padding:22px 24px 28px var(--pad);background:var(--dusk);-webkit-backdrop-filter:blur(26px) saturate(1.2);backdrop-filter:blur(26px) saturate(1.2);pointer-events:auto;font-size:16px}
+.tune header{display:flex;justify-content:space-between;align-items:center}.tune h2{font:500 26px/1.1 var(--sign);margin:0}.tune h3{font:600 16px/1.2 var(--sign);margin:24px 0 6px}
+.tune .row{margin-top:4px;padding:6px 10px;margin-left:-10px;margin-right:-10px;border-radius:9px}.tune .row.on{background:rgba(248,241,228,.15)}
+.tune .slide output{color:var(--ink)}.tune .new output{color:var(--poppy)}.tune .wide{width:calc(100% + 20px);text-align:center;padding:11px;background:rgba(248,241,228,.10)}.tune .wide.on{background:var(--ink);color:#1d150e}
+.tune .steam{overflow-wrap:anywhere}.copied{width:100%;box-sizing:border-box;margin-top:10px;background:rgba(0,0,0,.3);color:inherit;border:0;border-radius:8px;font:13px/1.4 ui-monospace,monospace}
+.play:has(.tune:not([hidden])) .who-now,.play:has(.tune:not([hidden])) .how{left:calc(min(390px,100%) + 18px)}
 @media (max-width:640px){.names{font-size:17px;gap:4px 15px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 48px)}.tools{right:auto;left:calc(var(--pad) - 11px)}.hint{bottom:132px}.live::after{height:170px}}
 @media (prefers-reduced-motion:reduce){.load,.load *,.live,.hint,.toast{transition:none!important}}
 </style>
 </head>
 <body>
-<canvas id="view" tabindex="0" aria-label="The meadow with the three dogs. Drag to look around."></canvas>
+<canvas id="view" tabindex="0" aria-label="The game: Prana, Koba and Nara."></canvas>
 <div id="ui"></div>
 <script type="module" src="game.js"></script>
 </body>

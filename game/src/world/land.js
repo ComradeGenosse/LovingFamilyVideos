@@ -18,8 +18,8 @@ export function shape(x, z) {
   h -= 0.085 * ss(0.75, 0.18, pathDistance(x, z)) * ss(46, 30, Math.abs(z)); return h * ss(0, 3.4, Math.hypot(x, z) + 0.9); // level where the dogs first stand
 }
 export class Land {
-  constructor() {
-    const { size, res } = LAND, H = (this.H = new Float32Array(res * res)); for (let j = 0; j < res; j++) for (let i = 0; i < res; i++) H[j * res + i] = shape((i / (res - 1) - 0.5) * size, (j / (res - 1) - 0.5) * size);
+  constructor(shape_ = shape) {
+    const { size, res } = LAND, H = (this.H = new Float32Array(res * res)); for (let j = 0; j < res; j++) for (let i = 0; i < res; i++) H[j * res + i] = shape_((i / (res - 1) - 0.5) * size, (j / (res - 1) - 0.5) * size);
     this.map = new THREE.DataTexture(H, res, res, THREE.RedFormat, THREE.FloatType); this.map.minFilter = this.map.magFilter = THREE.NearestFilter; this.map.needsUpdate = true; this.node = texture(this.map);
   }
   height(x, z) { // the same reckoning as land_height() below

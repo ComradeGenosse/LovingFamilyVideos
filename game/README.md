@@ -1,6 +1,11 @@
-# Golden Hour: walk around Prana, Koba and Nara
+# Golden Hour: the game with Prana, Koba and Nara
 
-A first prototype of a game. The three dogs from the films stand, stroll, sniff, lie down and look at you in a meadow in low evening light, and you move a camera around them. Everything is drawn live on the graphics card with three.js and WebGPU. As in the films there is no generative video and there are no downloaded models, textures or samples.
+Two places so far:
+
+- **The block room**, the first thing one plays: a plain course of blocks above the mist. You are Prana or Koba, the other one runs along, Nara watches from her bed. It is there to find out how running, jumping and the dogs' powers have to feel, so every number can be changed while playing. What the game is going to be: `DESIGN.md`.
+- **The meadow**, the first prototype, approved by the owner on 26 December 2026 ("its great!", commit `c984496`): all three dogs stand, stroll, sniff and lie down in low evening light, and you walk a camera around them. Keep it as it is.
+
+Everything is drawn live on the graphics card with three.js and WebGPU. As in the films there is no generative video and there are no downloaded models, textures, samples or sounds.
 
 The dogs are the approved ones. Their shapes, muscles, skeletons, coats and markings are read out of the film project by `bake/`, not modelled again. **Change a dog in the film project, never here.**
 
@@ -9,6 +14,29 @@ The dogs are the approved ones. Their shapes, muscles, skeletons, coats and mark
 - **Windows:** double-click `Play Golden Hour.cmd` in the main folder. *Never run on Windows so far.*
 - **Anywhere, with Node.js 20 or newer:** `cd game`, then `npm start`. Nothing has to be installed for that; the finished game is in `play/`.
 - It needs an up-to-date Chrome or Edge with WebGPU and a strong graphics card. Opening `play/index.html` with a double-click does not work, because browsers do not let such a page load its data.
+- It starts in the block room. Menu (M), Place, leads to the meadow. `?place=meadow` in the address does the same.
+
+### The block room
+
+| | Controller | Keys |
+|---|---|---|
+| run, look | left stick, right stick | W A S D or arrows, mouse |
+| jump, hold for the full height | A | Space |
+| Zoomies (Prana), Charge (Koba) | RT, RB or X | Shift |
+| crouch; slide while running (Prana) | LT, LB or B | C |
+| Spring Tail (Koba) | hold LT, then A | hold C, then Space |
+| change the dog, also in the air | Y | E |
+| camera behind her | press the right stick | Q |
+| **tuning** | Menu; the cross chooses and changes | T; arrows |
+| start the course again | View | Backspace |
+
+**Tuning** changes speed, jump, dash and the rest while you play, and switches single powers off to see what the course is like without them. Changed numbers are red and stay until `Back to the first numbers`. `Copy all numbers` puts them on the clipboard, to send to whoever builds the next version. They belong into `src/play/tune.js`.
+
+**Steam Controller.** Easiest: in Steam, Games, Add a Non-Steam Game, pick the browser, start it from there; then it is an ordinary controller. The tuning panel can also talk to the 2026 model directly (`Connect it directly`), without Steam, in Chrome or Edge and only from the folder, not on the page inside Claude. That part was written after SDL's description of its messages and tested with made-up ones. **Neither way was tried with a real controller here.**
+
+Seven golden bones: the presses (Zoomies), the vacuums, the low way (Prana), the far platform (air dash), the cracked wall (Charge), the tower (Spring Tail), the end of the side view.
+
+### The meadow
 
 | | |
 |---|---|
@@ -21,11 +49,11 @@ The dogs are the approved ones. Their shapes, muscles, skeletons, coats and mark
 | P | photo: the moment stands still and is exposed like a real photograph, then `Save picture` |
 | M, B, R, F, H | menu, benchmark, frame rate, full screen, hide everything |
 
-A game controller and fingers are built in too, but were not tried on real ones.
-
 ## How fast it is
 
-Measured on 26 December 2026 on the owner's computer (RTX 5090), with the camera flight of the built-in benchmark, 240 pictures each. Time on the graphics card per picture in milliseconds; 16.7 is enough for 60 pictures a second.
+**The block room.** Measured on 26 December 2026 on the owner's computer (RTX 5090), Ultra at 2560 × 1440, 360 pictures of running, jumping and dashing: 5.6 ms on the graphics card on average, 11.1 in the slowest 1 %; the processor needs 1.3 ms. Live in a browser window of 1911 × 1638 on a screen that shows 120 pictures a second: an even 120 while running and jumping about, no picture later than 8.6 ms in 435.
+
+**The meadow.** Measured on 26 December 2026 on the owner's computer (RTX 5090), with the camera flight of the built-in benchmark, 240 pictures each. Time on the graphics card per picture in milliseconds; 16.7 is enough for 60 pictures a second.
 
 | Setting | Drawn at | Average | Slowest 1 % |
 |---|---|---|---|
@@ -41,30 +69,44 @@ On a 4K screen Ultra draws 2560 × 1440 and builds the 4K picture from many fram
 
 ## What is not there or not tested
 
-- Phones, tablets, and any graphics card other than the RTX 5090. The phone layout was looked at on the computer only.
-- Sound. There is none.
-- The dogs trot but do not run, jump, bark, play or climb. Only Nara sits and lies down. They stay within about five metres of the middle, and the grass remembers steps only there.
-- Now and then two heads touch for half a second when the dogs greet each other.
-- Bark on the trees is plain when you stand right in front of it. The owner said not to worry about the surroundings; the dogs and the camera come first.
+- Any real game controller, phones, tablets, and any graphics card other than the RTX 5090.
+- The game itself: there are no enemies that fight back, no attack, no Fetch, no Power Wag, and Nara cannot be played yet. The vacuums in the room are there to be jumped on.
+- Sounds in the block room are short and synthetic. There is no music. The meadow is silent.
+- When the way is narrow, the other dog runs behind the camera, so for a while one does not see him. He passes through presses without being hurt.
+- Koba squeezes under the low beams when he follows, though he does not fit when one plays him.
+- In the meadow two heads now and then touch for half a second when the dogs greet each other, and bark on the trees is plain when you stand right in front of it. The owner said not to worry about the surroundings; the dogs and the camera come first.
 
 ## Where things are
 
 | | |
 |---|---|
 | `src/main.js` | the game: start, one frame, settings, photo, benchmark |
+| `src/play/` | **the block room.** `tune.js` every number; `body.js` the controls, an invisible cylinder in steps of 1/240 s; `room.js` the course, a list of boxes in metres; `moves.js` how the dog's body follows: gallop, jump, slide, dash; `play.js` puts it together, with the other dog and Nara; `view.js` the camera; `pad.js` controllers and keys; `panel.js` what is written on the screen; `blocks.js` how the room is drawn; `sound.js` |
+| `test/` | what can be tested without a graphics card, see below |
 | `src/game/` | `eye.js` the camera, `ui.js` everything written on the screen, `film.js` film camera and benchmark flight |
 | `src/dog/brain.js` | what each dog wants and how the paws step; `WHO` at the top holds the three temperaments |
 | `src/dog/herd.js`, `dogs.wgsl.js` | bends the dogs, moves and lights every hair. `parts.wgsl.js`: skin, eyes, nose, mouth, collar |
-| `src/dog/film/` | the film's own movement code. **Generated** by `bake/poselib.mjs` |
+| `src/dog/film/` | the film's own movement code. **Generated** by `bake/poselib.mjs`, which adds one thing: `arch`, a back that bends up and down, for the gallop |
 | `src/world/` | meadow, trees, flowers, sky, air |
 | `src/engine/` | renderer, shadows, light, lens and colour; `quality.js` holds the settings from Low to Cinematic |
 | `play/` | the finished game. **Generated**: `npm install` once, then `npm run build` after a change in `src/`. `play/data/` comes from `bake/` |
 
 After a dog has changed in the film project: `node bake/extract.mjs .. prana` (or `koba`, `nara`) and `node bake/poselib.mjs ..`
 
-## Try things without a graphics card
+## Test without a graphics card
 
-`node scripts/shot.mjs out.png 'w=960&h=540&q=test'` draws one picture on the processor. It takes minutes and shows only whether something is right, not how fast it is. In the running game, `GH` in the browser console draws single moments: `GH.game.manual = { pos: [0.3, 0.34, 2.3], at: [0, 0.26, 0], focus: 2.1 }`, then `await GH.run(60)`. `await GH.run(240, { fly: 24, timed: true })` gives the times in the table above.
+Run these in `game/`, after `npm install`:
+
+| | |
+|---|---|
+| `npm test` | the controls: measures every move (height, distance, time), the hidden help, low places, walls, and that 30 and 240 pictures a second give the same jump. Then the controllers |
+| `node test/course.mjs` | a patient robot player: can every bone be reached, and is each power really needed? Takes about five minutes. `node test/course.mjs far` tries one |
+| `node test/soak.mjs 5` | five minutes of random buttons: does anything break, do paws slide? |
+| `node test/stills.mjs run` | draws a dog without her coat, 24 moments of a gallop side by side, into `.cache/stills.ppm`. Also `jump`, `dash`, `slide`, `spring koba`, `charge koba` … |
+
+In the running game, `GH` in the browser console draws single moments: `GH.game.manual = { pos: [0.3, 0.34, 2.3], at: [0, 0.26, 0], focus: 2.1 }`, then `await GH.run(60)`. In the meadow, `await GH.run(240, { fly: 24, timed: true })` gives the times in the table above.
+
+`scripts/shot.mjs` draws the real picture on the processor. It worked while the meadow was built, but on a fresh copy it stopped both times with "Instance dropped in popErrorScope". Do not count on it.
 
 ## Traps that cost time
 
@@ -73,3 +115,6 @@ After a dog has changed in the film project: `node bake/extract.mjs .. prana` (o
 - **One random number per hair, not per pixel.** With the same number for all hairs of a pixel, long coats turn see-through from afar.
 - **three.js switches shadow lookups off on every Android phone.** `makeRenderer` in `engine/stage.js` switches them on again; without that the screen stays black.
 - **Short coats lie flat.** Shading them like long ones makes white muzzles grey in full sun.
+- **A number that is none** (NaN) in a see-through picture puts out the sun in a whole square of the screen for one frame. It came from the root of a tiny negative number at the end of a dust cloud's life.
+- **The coat asks for shadows 1.35 m closer to the sun than the dog is**, so that it does not find its own there. Walls that stand nearer are asked one by one (`near_sun` in `engine/light.wgsl.js`, filled in by `Blocks.walls`). Anything new that should shade a dog from close by has to be in that list.
+- **A paw at a gallop** has to swing in the dog's own frame, not in the world: at 4.4 m/s the world runs away under her faster than a leg can reach.

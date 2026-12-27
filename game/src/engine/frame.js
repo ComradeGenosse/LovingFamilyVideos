@@ -11,9 +11,9 @@ const SLOTS = [
   'c0x', 'c0y', 'c0z', 'c1x', 'c1y', 'c1z', 'c2x', 'c2y', 'c2z', 'c3x', 'c3y', 'c3z', 'cTexel', 'cFar', // sun shadow cascades: rows that take a place to a tile, size of a pixel (m), where each ends
   'd0x', 'd0y', 'd0z', 'd1x', 'd1y', 'd1z', 'd2x', 'd2y', 'd2z', 'd3x', 'd3y', 'd3z', 'd4x', 'd4y', 'd4z', 'd5x', 'd5y', 'd5z', 'dInfo', 'fill', 'fillCol',  // the same for the fur shadow map of each dog, first seen from the sun, then from the open sky | size of a pixel (m) | the way to the open sky, its light
   'dog0', 'dog1', 'dog2',                                                  // where each dog stands, radius
-  'fog', 'fogCol', 'grade', 'field', 'rnd', 'tune0', 'tune1', 'tune2', 'spare0', 'spare1', // haze | its colour | picture settings | square of ground around the dogs that remembers steps: x z size | random numbers of this frame
+  'fog', 'fogCol', 'grade', 'field', 'rnd', 'tune0', 'tune1', 'tune2', 'spare0', 'spare1', ...Array.from({ length: 16 }, (_, i) => `wall_${i}`), // haze | its colour | picture settings | square of ground around the dogs that remembers steps: x z size | random numbers of this frame | walls beside the dogs, two corners each (play/blocks.js), w of the first: 1 = there is one
 ];
-export const FRAME_N = 96, slot = Object.fromEntries(SLOTS.map((n, i) => [n, i]));
+export const FRAME_N = 112, slot = Object.fromEntries(SLOTS.map((n, i) => [n, i]));
 if (SLOTS.length > FRAME_N) throw new Error('too many frame slots');
 export const F = Array.from({ length: FRAME_N }, () => new Vector4());
 export const frameNode = uniformArray(F, 'vec4');

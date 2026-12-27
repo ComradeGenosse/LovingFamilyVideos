@@ -5,6 +5,7 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "test": "node test/moves.mjs && node test/pad.mjs",
     "build": "node scripts/build.mjs",
     "start": "node scripts/serve.mjs --open",
     "shot": "node scripts/shot.mjs"

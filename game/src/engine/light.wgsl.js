@@ -36,6 +36,8 @@ fn cas_uv(xy: vec2<f32>, c: f32) -> vec2<f32> { let t = vec2<f32>(c % 2.0, floor
 fn sun_quick(f: FP, sm: texture_depth_2d, ss: sampler_comparison, p: vec3<f32>, r: f32, bias: f32) -> f32 {
   let q = cas_pick(f, p, 0.02); if (q.w < 0.0) { return 1.0; } let tx = F.cTexel[i32(q.w)]; let px = 1.6 / 2048.0; var s = 0.0; let z = q.z - (bias + 1.6 * tx) / F.cFar[i32(q.w)]; /* the coarser the shadow picture, the further off it a thing has to be, or it shades itself */
   for (var i = 0.0; i < 4.0; i += 1.0) { s += textureSampleCompareLevel(sm, ss, cas_uv(q.xy + vogel(i, 4.0, r * 6.283) * px * 2.0, q.w), z); } return s * 0.25; }
+// A dog asks for the shadow of the world 1.35 m closer to the sun than she is, so that she does not find her own there (her coat has a finer picture of that). Blocks that stand nearer are asked one by one
+fn near_sun(f: FP, p: vec3<f32>) -> f32 { var lit = 1.0; let d = F.sun.xyz; for (var k = 0u; k < 8u; k++) { let a = (*f)[${slot.wall_0}u + k * 2u]; if (a.w < 0.5) { break; } let u = (a.xyz - p) / d; let v = ((*f)[${slot.wall_0}u + 1u + k * 2u].xyz - p) / d; let lo = min(u, v); let hi = max(u, v); let t0 = max(max(lo.x, max(lo.y, lo.z)), 0.0); let t1 = min(hi.x, min(hi.y, hi.z)); lit *= 1.0 - smoothstep(0.0, 0.012 + 0.022 * t0, t1 - t0) * step(t0, 1.35); } return lit; }
 // fine: first looks how far away the thing is that casts the shadow, then blurs accordingly, as the size of the sun demands
 fn sun_soft(f: FP, sm: texture_depth_2d, ss: sampler_comparison, p0: vec3<f32>, n: vec3<f32>, r: f32) -> f32 {
   var q = cas_pick(f, p0, 0.03); if (q.w < 0.0) { return 1.0; } let c = i32(q.w); let tx = F.cTexel[c]; let nl = sat(dot(n, F.sun.xyz)); let p = p0 + n * tx * (1.4 + 1.6 * (1.0 - nl)); q = vec4<f32>(cas(f, c, p), q.w);

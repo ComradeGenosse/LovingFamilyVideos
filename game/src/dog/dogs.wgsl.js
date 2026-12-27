@@ -10,6 +10,8 @@ const D = 'ptr<uniform, array<vec4<f32>, 384>>', V4 = 'ptr<storage, array<vec4<f
 
 // `skin` holds four vec4 per point: place, normal, place in the last frame (w: which guide of long hair grows here), swing of the coat
 export const RIG = `
+// the ground under a dog: the land, or what she stands on in the block room: rows 119 (which way she looks, height under her front, under her back) and 120 (1: use them; how much sky she sees)
+fn dog_ground(D: ${D}, b: u32, land: texture_2d<f32>, p: vec2<f32>) -> f32 { let o = (*D)[b + 120u]; if (o.x < 0.5) { return land_height(land, p); } let g = (*D)[b + 119u]; return mix(g.w, g.z, smoothstep(-0.12, 0.04, dot(p - (*D)[b + 113u].xz, g.xy))); }
 fn rig_row(D: ${D}, b: u32, q: vec4<u32>, r: u32) -> vec4<f32> { let w = unpack4x8unorm(q.z); let j = unpack4xU8(q.y); return (*D)[b + j.x * 3u + r] * w.x + (*D)[b + j.y * 3u + r] * w.y + (*D)[b + j.z * 3u + r] * w.z + (*D)[b + j.w * 3u + r] * w.w; }
 `;
 export const BEND = `fn dog_bend(i: u32, f: FP, D: ${D}, rest: ${V4}, info: ${U4}, at: ${U1}, muscle: ${U2}, skin: ${V4W}, land: texture_2d<f32>) -> void {
@@ -20,7 +22,7 @@ export const BEND = `fn dog_bend(i: u32, f: FP, D: ${D}, rest: ${V4}, info: ${U4
   let ja = par.x * R.w; if (abs(ja) > 1e-5) { let c = cos(ja); let s = sin(ja); let y = p.y - par.y; let z = p.z - par.z; p.y = par.y + y * c - z * s; p.z = par.z + y * s + z * c; }
   let h = vec4<f32>(p, 1.0); var w = vec3<f32>(dot(rig_row(D, b, q, 0u), h), dot(rig_row(D, b, q, 1u), h), dot(rig_row(D, b, q, 2u), h));
   // what touches the ground is pressed flat instead of sinking in
-  let g = land_height(land, w.xz); let m = 0.0045; let y = w.y - g; if (y < m) { w.y = g + m * exp((y - m) / m); }
+  let g = dog_ground(D, b, land, w.xz); let m = 0.0045; let y = w.y - g; if (y < m) { w.y = g + m * exp((y - m) / m); }
   let old = select((*skin)[i * 4u].xyz, w, (*D)[b + 110u].w > 0.5); (*skin)[i * 4u + 2u] = vec4<f32>(old, (*skin)[i * 4u + 2u].w); (*skin)[i * 4u] = vec4<f32>(w, 1.0); }`;
 
 export const SMOOTH = `fn dog_smooth(i: u32, f: FP, D: ${D}, rest: ${V4}, info: ${U4}, tri: ${U1}, at: ${U1}, of_: ${U1}, skin: ${V4W}) -> void {
@@ -53,7 +55,7 @@ export const GUIDES = `fn hair_guides(i: u32, f: FP, D: ${D}, info: ${U4}, root:
       var y = x + vel + gust * dt * dt; let hold = 1.0 - pow(1.0 - mix(0.45, 0.085, sqrt(s)), fr); y = mix(y, T, hold);            // drawn back to how it hangs at rest, firmly at the root, loosely at the end
       let L = max(1e-4, distance(T, prevT)); y = prev + normalize(y - prev + vec3<f32>(0.0, 1e-7, 0.0)) * L;                       // hair does not stretch
       let under = dot(y - T, out) + 0.0025 + 0.006 * s; if (under < 0.0) { y -= out * under; }                                        // nor does it sink into her
-      let g = land_height(land, y.xz) + 0.004; if (y.y < g) { y.y = g; } let far = y - T; let d = length(far); let most = 0.020 + 0.075 * s; if (d > most) { y = T + far * (most / d); } x = y; }
+      let g = dog_ground(D, b, land, y.xz) + 0.004; if (y.y < g) { y.y = g; } let far = y - T; let d = length(far); let most = 0.020 + 0.075 * s; if (d > most) { y = T + far * (most / d); } x = y; }
     (*state)[e + 1u] = vec4<f32>(select((*state)[e].xyz, x, quiet), (*state)[e + 1u].w); (*state)[e] = vec4<f32>(x, 1.0); (*state)[e + 2u] = vec4<f32>(out, (*state)[e + 2u].w); prev = x; prevT = T; } }`;
 
 /* ------------------------------------------------------------ strands -- */
@@ -104,7 +106,7 @@ export const SHORT = (A, B) => `fn hair_short(i: u32, f: FP, T: ptr<uniform, arr
   let cls = select(0u, 1u, more); let slotN = atomicAdd(&(*cnt)[cls * 5u + 1u], 1u); if (slotN >= select(${A}u, ${B}u, more)) { return; } let base = select(slotN * 4u, ${A * 4}u + slotN * 7u, more);
   // light
   let rc = unpack4x8unorm((*strand)[o + 8u]); let tc = unpack4x8unorm((*strand)[o + 9u]); let cr = rc.xyz * rc.xyz; let ct = tc.xyz * tc.xyz; let Nl = normalize(n + b * nst.x + t * nst.y); let j2 = h2(id * 3u + 77u) * 2.0 - 1.0; let long = smoothstep(0.024, 0.045, len); let thin = select(0.0, 1.0, reg == 7u); let kf = select(mix(0.34, 1.0, smoothstep(0.005, 0.024, L)), 0.32, reg == 7u); /* a short coat lies flat: its hairs hardly stand in each other's light, or white muzzles turn grey in full sun */
-  let scene = sun_quick(f, sm, ss, p + F.sun.xyz * 1.35, j2.x, 0.01); let s0 = scene * coat_sun(f, tb, tn, tl, dog, p + n * 0.0010, j2, hair_kap(hair_tone(cr)) * kf, 0.0022 + 0.0015 * L); let s2 = scene * coat_sun(f, tb, tn, tl, dog, pt[m] + n * 0.0010, j2, hair_kap(hair_tone(ct)) * kf, 0.0022 + 0.10 * L);
+  let scene = near_sun(f, p) * sun_quick(f, sm, ss, p + F.sun.xyz * 1.35, j2.x, 0.01); let s0 = scene * coat_sun(f, tb, tn, tl, dog, p + n * 0.0010, j2, hair_kap(hair_tone(cr)) * kf, 0.0022 + 0.0015 * L); let s2 = scene * coat_sun(f, tb, tn, tl, dog, pt[m] + n * 0.0010, j2, hair_kap(hair_tone(ct)) * kf, 0.0022 + 0.10 * L);
   let bare = mix(0.10, 1.0, sky_open(f, tb, dog, p + n * 0.006, j2.x)); let k0 = bare * coat_sky(f, tn, tl, dog, p + n * 0.0014, j2, hair_kap(hair_tone(cr)) * kf); let k2 = bare * coat_sky(f, tn, tl, dog, pt[m] + n * 0.0010, j2, hair_kap(hair_tone(ct)) * kf); let sky = sky_light(f, normalize(Nl + vec3<f32>(0.0, 0.12, 0.0))) * F.fillCol.w * dog_shelter(f, D, dog, p, Nl); let gl = tc.w; let root = (*skin)[v0 + 2u].xyz * r0 + (*skin)[v1 + 2u].xyz * B.x + (*skin)[v2 + 2u].xyz * B.y; let mv = p - root; let wid = LW.y * 0.001 * k * (*T)[s].w * select(1.0, (*fit)[0].y, s < 3u); let op = rc.w;
   for (var j = 0u; j <= m; j++) { let u = f32(j) / f32(m); let td = normalize(pt[min(m, j + 1u)] - pt[select(j - 1u, 0u, j == 0u)]); let open = mix(1.0 - occ, 1.0, sat(1.15 * u * (2.0 - u))); let c = hair_lit(f, mix(cr, ct, u), td, n, Nl, normalize(F.cam.xyz - pt[j]), mix(s0, s2, u * (1.6 - 0.6 * u)), open, gl, sky, mix(k0, k2, u * (1.6 - 0.6 * u)), 0.35 * long, thin);
     put_joint(out, base + j, pt[j], wid * (1.0 - 0.72 * u * u), c, op * (1.0 - 0.45 * u * u * u), mv); } }`;
@@ -124,7 +126,7 @@ export const LONG = (first, C) => `fn hair_long(i: u32, f: FP, T: ptr<uniform, a
     let at = A * (-0.5 * q + q2 - 0.5 * q3) + B1 * (1.0 - 2.5 * q2 + 1.5 * q3) + C1 * (0.5 * q + 2.0 * q2 - 1.5 * q3) + D1 * (-0.5 * q2 + 0.5 * q3); let dir = normalize(A * (-0.5 + 2.0 * q - 1.5 * q2) + B1 * (-5.0 * q + 4.5 * q2) + C1 * (0.5 + 4.0 * q - 4.5 * q2) + D1 * (-q + 1.5 * q2) + vec3<f32>(0.0, 1e-7, 0.0));
     var m = mix(gm[c], gm[c + 1u], q); m = normalize(m - dir * dot(m, dir)); let sj = cross(m, dir); let s62 = smoothstep(0.0, 0.62, u); let inA = 0.70 * s62 + 0.30 * u * u; let inB = 0.85 * smoothstep(0.0, 0.34, u) + 0.15 * u; let env = min(1.0, 2.4 * u); let ph = wv.y + turns * u; let wave = wa * k * env;
     pt[j] = p + at + sj * ((ins.x * inA + sw.y * inB + sw.x * u * (0.35 + 0.65 * u)) * k + wave * sin(ph)) + dir * ((ins.y * inA + sub2 * inB) * k) + m * (rise * k * u * (3.0 - 2.62 * u) + 0.01 * crimp * wave * sin(ph + 1.9)); no[j] = m; mv[j] = mix(gd[c], gd[c + 1u], q); }
-  let rc = unpack4x8unorm((*strand)[o + 8u]); let tc = unpack4x8unorm((*strand)[o + 9u]); let cr = rc.xyz * rc.xyz; let ct = tc.xyz * tc.xyz; let j2 = h2(id * 3u + 77u) * 2.0 - 1.0; let scene = sun_quick(f, sm, ss, p + F.sun.xyz * 1.35, j2.x, 0.01); let kp = hair_kap(hair_tone(mix(cr, ct, 0.5)));
+  let rc = unpack4x8unorm((*strand)[o + 8u]); let tc = unpack4x8unorm((*strand)[o + 9u]); let cr = rc.xyz * rc.xyz; let ct = tc.xyz * tc.xyz; let j2 = h2(id * 3u + 77u) * 2.0 - 1.0; let scene = near_sun(f, p) * sun_quick(f, sm, ss, p + F.sun.xyz * 1.35, j2.x, 0.01); let kp = hair_kap(hair_tone(mix(cr, ct, 0.5)));
   let sa = scene * coat_sun(f, tb, tn, tl, dog, pt[3] + no[3] * 0.0010, j2, kp, 0.0045); let sb = scene * coat_sun(f, tb, tn, tl, dog, pt[7] + no[7] * 0.0010, j2, kp, 0.0045); let sc = scene * coat_sun(f, tb, tn, tl, dog, pt[11] + no[11] * 0.0010, j2, kp, 0.0045); let wid = LW.y * 0.001 * k * (*T)[8].w * (*fit)[0].w; let bare = mix(0.10, 1.0, sky_open(f, tb, dog, pt[6] + no[6] * 0.006, j2.x)); let ka = bare * coat_sky(f, tn, tl, dog, pt[3] + no[3] * 0.0010, j2, kp); let kb = bare * coat_sky(f, tn, tl, dog, pt[7] + no[7] * 0.0010, j2, kp); let kc = bare * coat_sky(f, tn, tl, dog, pt[11] + no[11] * 0.0010, j2, kp);
   for (var j = 0u; j < 13u; j++) { let u = f32(j) / 12.0; let td = normalize(pt[min(12u, j + 1u)] - pt[select(j - 1u, 0u, j == 0u)]); let m = normalize(no[j] - td * dot(no[j], td)); let Nl = normalize(m + cross(m, td) * nst.x + td * nst.y); let open = mix(1.0 - occ, 1.0, sat(1.15 * u * (2.0 - u))); let end = smoothstep(0.55, 1.06, u); let sun = select(mix(sb, sc, sat((u - 0.58) * 3.0)), mix(sa, sb, sat((u - 0.25) * 3.0)), u < 0.58);
     let ripple = 1.0 + 0.42 * 0.01 * max(0.0, crimp - 40.0) * sin(wv.y + turns * u + 1.9) * min(1.0, 2.4 * u); let sky = sky_light(f, normalize(Nl + vec3<f32>(0.0, 0.12, 0.0))) * F.fillCol.w * dog_shelter(f, D, dog, pt[j], Nl); let fil = select(mix(kb, kc, sat((u - 0.58) * 3.0)), mix(ka, kb, sat((u - 0.25) * 3.0)), u < 0.58); let c = hair_lit(f, mix(cr, ct, smoothstep(0.12, 1.0, u)), td, m, Nl, normalize(F.cam.xyz - pt[j]), sun, open, tc.w * min(1.0, 2.6 * u), sky, fil, 1.0, 0.0) * ripple;
@@ -132,7 +134,7 @@ export const LONG = (first, C) => `fn hair_long(i: u32, f: FP, T: ptr<uniform, a
 
 // How open the sky is above a dog: the ground and the grass take light from below, a dog standing close takes it from the side
 export const SHELTER = `
-fn dog_shelter(f: FP, D: ${D}, dog: u32, p: vec3<f32>, n: vec3<f32>) -> f32 { let h = p.y - (*D)[dog * 128u + 113u].y; var v = mix(0.42, 1.0, smoothstep(-0.02, 0.24, h)) * mix(1.0, 0.72, sat(-n.y) * smoothstep(0.35, 0.05, h));
+fn dog_shelter(f: FP, D: ${D}, dog: u32, p: vec3<f32>, n: vec3<f32>) -> f32 { let h = p.y - (*D)[dog * 128u + 113u].y; var v = (*D)[dog * 128u + 120u].y * mix(0.42, 1.0, smoothstep(-0.02, 0.24, h)) * mix(1.0, 0.72, sat(-n.y) * smoothstep(0.35, 0.05, h));
   for (var e = 0u; e < 3u; e++) { if (e == dog) { continue; } let o = (*D)[e * 128u + 113u].xyz + vec3<f32>(0.0, 0.20, 0.0) - p; let l = length(o); v *= 1.0 - 0.55 * sat(0.045 / max(0.045, l * l)) * sat(dot(n, o / l) * 0.6 + 0.5) * smoothstep(0.75, 0.25, l); } return v; }
 `;
 
