@@ -1,46 +1,37 @@
 # The signature effect
 
-One effect that belongs to this game, for every kind of magic change: **the great transformation in the opening, switching dogs, and teleporting.** The owner asked for it to look "cool as fuck and real". **Built on 26 and 27 December 2026** as the dog change in the block room; he has seen it since: the dogs look "kinda weird" in the middle of a change, and the great version is "almost better". It is going to change, see [signature-effect-plan.md](signature-effect-plan.md). The code is in `src/fx/`.
+Press **E** or **Y** in the block room. A black star opens at the tag on Prana’s collar, swallows her whole, wobbles and squashes to a dot. A soft boop, a spray of fur, and Koba stands in her place. It works both ways, even mid-jump.
 
-## The idea: she is drawn hair by hair through a tiny black star
+**Stage A is ready for review.** The [plan](signature-effect-plan.md) also describes a longer opening with three dogs. That work is on hold. G and cross up still play the earlier single-dog version with its own camera, dimming daylight and a pop at 2.95 s.
 
-It has the same look as the Nadir, black in the middle with light bending around it, because the same force is at work. What the Nadir swallows, the dogs' magic gives back.
+## Playing through it
 
-| Part | What one sees |
+The controls change hands immediately. Position, speed and stride carry over, and a spent air dash stays spent. A second press before the pop changes who comes out without restarting the sound or the clock. A press in the first 0.15 s after the pop is held until that interval ends. The player keeps the camera. The lens moves by at most 1.5 degrees.
+
+In **Tuning → Changing dogs**, the defaults are 1 second, 65% slow motion, 1× squishiness and 1× burst brightness. Duration ranges from 0.5 to 2 seconds. Times in this table scale with it.
+
+| Seconds after pressing | What happens |
 |---|---|
-| 1. Pull | her coat leans toward the star, tail, paws and ears first. Under it she is completely black, and her eyes light up |
-| 2. Star | the hairs swirl round it as a glowing disc, the inner ones faster, as planets do. Whatever lies behind is pulled out of shape |
-| 3. Point | everything falls in, the star shrinks to a point; for a blink there is nothing |
-| 4. Burst | the coat of the next dog flies out in all directions, a shock wave runs through air and floor |
-| 5. Bloom | the hairs come home along curves, first to the chest, tail and ears last, and cool from gold to their own colour |
+| 0–0.05 | The world slows to 35% speed. The star follows the moving dog. |
+| 0.08–0.26 | The dog shrinks toward the star. By 0.24 s she fits inside. The star grows to a radius of 24 cm. |
+| 0.23–0.46 | A gulp, a wobble and a disc of golden fur. Light bends around a cool white rim. |
+| 0.46–0.62 | The disc falls in. The star flattens, then holds as a 2.4 cm dot for 0.04 s. |
+| 0.62–1.00 | The pop lights the floor and sends out a wave. The new dog springs past full size and settles. Normal speed returns at 0.87 s. |
+| Until 1.92 | Loose fur drifts and fades. |
 
-It uses what no other game has: real single hairs. The dogs' shapes and markings are never changed; every hair ends where it belongs.
+Coming back from a fall starts at the pop. P freezes the switch so one can walk the camera around it.
 
-## Three lengths
+## How the coat stays whole
 
-| | Lasts | State |
-|---|---|---|
-| Changing dogs | 0.42 s, the burst after 0.17 s | built. The dog can be steered all the time; place, speed and stride carry over. Time runs a third slower for a blink |
-| Teleporting | the second half alone, about 0.25 s | built for coming back after a fall. *Proposal:* the first half here, the second there |
-| The great version | about 5 s, the burst after 2.95 s | built, for one dog: G, or the cross up. **The star takes the daylight, and the burst brings it back.** The camera goes a third of the way round, so that whoever comes out looks at the player. In the opening it is meant for all three dogs at once, and the wave runs over the whole neighborhood; *that part is not built* |
+- `src/fx/magic.js` sets the clock and uniforms. `fx_size` in `magic.wgsl.js` and `Magic.skin()` in JavaScript use the same easing and damped spring. The nearest points go in first, the farthest come out first. A 1.5% minimum preserves triangle directions.
+- `dog_bend` scales the posed skin. Roots, normals, whiskers, shadows and motion follow it. Hair length, width and the long guides scale too. The eyes, collar, tag and tongue follow on the CPU. A second soft floor contact keeps the paws above ground during the overshoot.
+- The star covers the departing dog. A wall in front can still cover the star. The same stretched outline governs the light, the disc and the flying hairs. Strong bending waits until the face is covered.
+- `hair_fur` in `src/dog/dogs.wgsl.js` copies a sample of the mixed strands. Only a few leave early, so the disc cannot cover her face before the star does. The inward spiral and the loose hairs at the pop are separate. None has to find its way back to the skin.
+- `src/play/sound.js` makes the rising swell and gulp, the falling boop at 0.56 s with a breath and a low thump, and the pop with Koba’s clarinet or Prana’s whistle. The sound graph is prepared while the game loads.
 
-## Sound
+## Checks on 27 December 2026
 
-First every sound is drawn away in a rising swell, then a gap, then a deep boom and glitter. On top comes one short note of the dog who appears: whistle for Prana, clarinet for Koba, cello for Nara; together they are a C major chord. In the opening all three at once. No howling.
-
-## Rules
-
-- It must never hide where the dog is or where she will land.
-- **No more than three flashes a second.** That is the limit of the web's accessibility rules (WCAG 2.2, 2.3.1) for people sensitive to flashes. So nobody can change dogs more than three times a second; an earlier press is kept and comes a moment later. Only the great version dims the day, because with the short one the whole picture would flicker. Whoever sets the computer to show less motion gets a third of the light and no pull of the camera.
-- It has to run at full speed: the bending is done once on the finished picture, and the hairs are those the dog already has. Measured on the owner's computer at 2560 x 1440 on Ultra: 4.6 ms a picture without it, 4.7 with quick changes, 5.3 in the great version, 6.7 at worst. 16.7 would be enough for 60 pictures a second.
-- Everything follows from the time alone, so photo mode can freeze it at any moment and one can walk around it.
-
-## What makes it look real
-
-- **The light bends as it does around a black hole.** The formula was fitted to exactly calculated light paths and is within one percent of them. That gives the thin bright ring, and the far side of the disc shows above the star, as in the pictures physicists make. Only the outline is not physics: a circle pressed into a star with five soft points, by a formula of our own.
-- **The hairs fly in strands, not as dots:** each draws a line of its own way, and eddies keep neighbours together. That idea comes from the makers of Returnal, who told how they built their particles.
-- **Two colours only:** gold from the dogs' own coats and black, with one cold line around the star.
-
-## The numbers
-
-In the Tuning panel under "Changing dogs": how long it takes, how much time slows down, how bright the burst is. Everything else is at the top of `src/fx/magic.js`, `quick` for the short and `BIG` for the great version, with an explanation of each number.
+- `npm test` includes `test/boop.mjs`. The five-minute soak and full course also passed. For the GPU tests, see the helpers at the end of the [plan](signature-effect-plan.md).
+- Chrome on Windows, RTX 5090, Ultra at 2560 × 1440. The first switch took about 5 ms of GPU time per frame. The repeated-switch test averaged about 5 ms, below the 16.7 ms budget. These are GPU measurements, not a promise of an even frame rate.
+- Rapid switching and short durations reduce the disc light, bending and flash. Reduced motion further dims the effect and removes the lens pull. The project’s luminance check measured at most three flashes in a second in the tested views, including rapid presses at 0.5 s and maximum burst brightness. This is an in-house check, not an accessibility certification.
+- Checked Low and Ultra, close views, the side and rear, and P photo mode. Audio was rendered with Web Audio and checked for clipping. A physical controller, other GPUs, phones, tablets and listening through the player’s speakers remain untested.

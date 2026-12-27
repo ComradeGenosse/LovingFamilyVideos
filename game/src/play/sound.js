@@ -1,18 +1,69 @@
 // Short sounds for what the dogs do, worked out while playing; no recordings. All of them quiet and soft, so that a hundred jumps do not annoy.
 export class Sound {
-  constructor() { this.on = true; this.wake = () => { if (!this.ctx) { try { this.ctx = new AudioContext({ latencyHint: 'interactive' }); } catch { return; } const c = this.ctx, o = (this.out = c.createGain()), k = c.createDynamicsCompressor(); o.gain.value = 0.5; o.connect(k).connect(c.destination); const w = (this.wide = c.createGain()), h = c.createConvolver(), far = c.createGain(), n = Math.round(c.sampleRate * 1.8), room = c.createBuffer(2, n, c.sampleRate); /* a large hall, also worked out: noise that dies away, the high tones first */ for (let q = 0; q < 2; q++) { const d = room.getChannelData(q); let low = 0; for (let i = 0; i < n; i++) { const u = i / n, x = (Math.random() * 2 - 1) * Math.exp(-u * 6.2) * Math.min(1, i / 300); low += (x - low) * (1 - 0.86 * u); d[i] = low; } } h.buffer = room; w.gain.value = 0.62; far.gain.value = 0.55; w.connect(k); w.connect(h).connect(far).connect(k); const b = (this.noise = c.createBuffer(1, c.sampleRate, c.sampleRate)), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); }; for (const k of ['pointerdown', 'keydown']) addEventListener(k, this.wake, { passive: true }); }
+  constructor() {
+    this.on = true;
+    // The audio device and the hall can take several frames to initialise. Prepare them behind the loading screen.
+    this.prepare();
+    this.wake = () => {
+      if (!this.ctx) this.prepare();
+      if (this.ctx?.state === 'suspended') this.ctx.resume().catch(() => {});
+    };
+    for (const k of ['pointerdown', 'keydown']) addEventListener(k, this.wake, { passive: true });
+  }
+  prepare() {
+    try { this.ctx = new AudioContext({ latencyHint: 'interactive' }); } catch { return; }
+    const c = this.ctx, o = (this.out = c.createGain()), k = c.createDynamicsCompressor();
+    o.gain.value = 0.5; o.connect(k).connect(c.destination);
+    const w = (this.wide = c.createGain()), h = c.createConvolver(), far = c.createGain(), n = Math.round(c.sampleRate * 1.8), room = c.createBuffer(2, n, c.sampleRate);
+    // A large hall, also worked out: noise that dies away, the high tones first.
+    for (let q = 0; q < 2; q++) {
+      const d = room.getChannelData(q); let low = 0;
+      for (let i = 0; i < n; i++) {
+        const u = i / n, x = (Math.random() * 2 - 1) * Math.exp(-u * 6.2) * Math.min(1, i / 300);
+        low += (x - low) * (1 - 0.86 * u); d[i] = low;
+      }
+    }
+    h.buffer = room; w.gain.value = 0.62; far.gain.value = 0.55; w.connect(k); w.connect(h).connect(far).connect(k);
+    const b = (this.noise = c.createBuffer(1, c.sampleRate, c.sampleRate)), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
   stop() { for (const k of ['pointerdown', 'keydown']) removeEventListener(k, this.wake); this.ctx?.close?.().catch(() => {}); this.ctx = null; }
   get ok() { return this.on && this.ctx?.state === 'running'; }
   // a tone that slides from f0 to f1
   tone(f0, f1, T, k = 0.2, type = 'sine', at = 0, to = this.out) { if (!this.ok) return; const c = this.ctx, t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + T); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(k, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + T); o.connect(g).connect(to); o.start(t); o.stop(t + T + 0.02); }
   // a breath of air through a filter that slides from f0 to f1
   air(f0, f1, T, k = 0.2, q = 1, type = 'bandpass', at = 0, to = this.out) { if (!this.ok) return; const c = this.ctx, t = c.currentTime + at, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.noise; s.loop = true; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + T); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(k, t + Math.min(0.02, T * 0.2)); g.gain.exponentialRampToValueAtTime(0.0001, t + T); s.connect(f).connect(g).connect(to); s.start(t, Math.random() * 0.5); s.stop(t + T + 0.02); }
-  /* the signature effect. First every sound is drawn away into the star, T seconds long, and stops dead … */
-  leave(T, big = false) {
-    if (!this.ok) return; const c = this.ctx, t = c.currentTime, swell = (node, k, cut = 0.985) => { const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(k, t + T * cut * 0.97); g.gain.linearRampToValueAtTime(0, t + T * cut); node.connect(g).connect(this.wide); }, stop = t + T + 0.02;
+  /* Time to the pop in seconds. The disc falls in a little earlier, leaving room for the boop. */
+  leave(untilPop, big = false) {
+    if (!this.ok) return;
+    const scale = untilPop / 0.62, T = big ? untilPop : 0.52 * scale;
+    const c = this.ctx, t = c.currentTime, stop = t + T + 0.02;
+    const swell = (node, k) => {
+      const g = c.createGain(), cut = T * 0.985;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(big ? k : 0.55 * k, t + cut * 0.97);
+      g.gain.linearRampToValueAtTime(0, t + cut);
+      node.connect(g).connect(this.wide);
+    };
     { const s = c.createBufferSource(), f = c.createBiquadFilter(); s.buffer = this.noise; s.loop = true; f.type = 'bandpass'; f.Q.value = 1.5; f.frequency.setValueAtTime(240, t); f.frequency.exponentialRampToValueAtTime(4200, t + T); s.connect(f); swell(f, big ? 0.55 : 0.42); s.start(t, Math.random() * 0.5); s.stop(stop); }
     for (const [a, b, k, type] of [[52, 330, 0.30, 'sine'], [78, 497, 0.10, 'triangle'], ...(big ? [[104, 1320, 0.05, 'sine']] : [])]) { const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + T); swell(o, k); o.start(t); o.stop(stop); }
-    const q = this.out.gain; q.cancelScheduledValues(t); q.setTargetAtTime(0.10, t + T * 0.3, T * 0.18); q.setTargetAtTime(0.5, t + T + 0.05, 0.12);
+    const q = this.out.gain; q.cancelScheduledValues(t); q.setTargetAtTime(0.10, t + T * 0.3, T * 0.18); q.setTargetAtTime(0.5, t + untilPop + 0.05, 0.12);
+    if (big) return;
+    // Keep the middle of each slide audible. The fast decay of tone() would leave only its first pitch.
+    const round = (at, length, from, to, level) => {
+      const start = t + at * scale, end = start + length * scale, o = c.createOscillator(), g = c.createGain();
+      o.frequency.setValueAtTime(from, start);
+      o.frequency.exponentialRampToValueAtTime(to, end);
+      g.gain.setValueAtTime(0, start);
+      g.gain.linearRampToValueAtTime(level, start + 0.008);
+      g.gain.linearRampToValueAtTime(level * 0.55, start + length * scale * 0.62);
+      g.gain.linearRampToValueAtTime(0, end);
+      o.connect(g).connect(this.wide); o.start(start); o.stop(end);
+    };
+    round(0.23, 0.085, 180, 320, 0.075); // gulp as the last of the coat disappears
+    round(0.56, 0.10, 620, 150, 0.115);
+    round(0.56, 0.075, 118, 65, 0.085);
+    this.air(3000, 850, 0.024, 0.065, 0.8, 'bandpass', 0.56 * scale, this.wide);
   }
   /* … then the burst: a deep thump, glitter, and one note of whoever appears: whistle for Prana, clarinet for Koba, cello for Nara (together a C major chord) */
   burst(who, k = 1, big = false) {

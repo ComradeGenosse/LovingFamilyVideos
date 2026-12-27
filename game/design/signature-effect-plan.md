@@ -2,7 +2,7 @@
 
 For whoever builds it: Codex, Claude, any other AI, or a person. You need nothing from earlier conversations, only this file and the ones under "Read first".
 
-**State on 27 December 2026: nothing of this is built.** The owner agreed to the idea ("yeah lets do that"). As everywhere in this folder, plain text is what he agreed to and **Proposal** marks details he has not seen. Technical steps are the planner's advice; do it differently if you find something better, as long as "Done when" holds.
+**Stage A is built and awaiting review. Stop here until the owner approves Stage B.** [What ships now](signature-effect.md) describes the implementation. The original plan follows, with “today” referring to `5ce98dc`. The owner agreed to the idea ("yeah lets do that"). As everywhere in this folder, plain text is what he agreed to and **Proposal** marks details he has not seen. Technical steps are the planner's advice; do it differently if you find something better, as long as "Done when" holds.
 
 ## In short
 

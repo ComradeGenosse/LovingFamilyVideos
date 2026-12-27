@@ -53,4 +53,4 @@ This is the signature of the game. A golden bone on a seemingly impossible rooft
 - Where the next dog does not fit (Koba in a low gap), switching is refused with a small sound.
 - What it looks like: [signature-effect.md](signature-effect.md).
 
-**Built** in the block room for Prana and Koba: one dog at a time, the change in mid-air, and the refusal in low places. The air dash is not given back.
+**Built** in the block room for Prana and Koba: one dog at a time, the change in mid-air, and the refusal in low places. The air dash stays spent. The next dog takes the controls immediately, even though the world slows to 35% speed and the switch takes a second. Press again before the pop to change who appears. A press just after it waits until the new dog has had 0.15 s to spring out. Both timings scale with the duration slider.
