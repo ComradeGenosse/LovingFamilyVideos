@@ -1,6 +1,6 @@
 # The signature effect
 
-One effect that belongs to this game, for every kind of magic change: **the great transformation in the opening, switching dogs, and teleporting.** The owner asked for it to look "cool as fuck and real". **Built on 26 and 27 December 2026** as the dog change in the block room; he has not judged it yet. The code is in `src/fx/`.
+One effect that belongs to this game, for every kind of magic change: **the great transformation in the opening, switching dogs, and teleporting.** The owner asked for it to look "cool as fuck and real". **Built on 26 and 27 December 2026** as the dog change in the block room; he has seen it since: the dogs look "kinda weird" in the middle of a change, and the great version is "almost better". It is going to change, see [signature-effect-plan.md](signature-effect-plan.md). The code is in `src/fx/`.
 
 ## The idea: she is drawn hair by hair through a tiny black star
 

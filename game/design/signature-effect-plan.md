@@ -244,8 +244,8 @@ The silence has to be real: cut the hall as well. No howling. Then as in step 7;
 | `opening.md` | seconds 22 to 31: the effect is about 11 s long, not 5 |
 | `characters.md`, "Switching dogs" | slow motion; a second press before the pop |
 | `game/README.md` | the paragraph on `src/fx/`, the row for G, what is not tested, the trap about 0.58 |
-| `AGENTS.md`, row "The game" | it still says she is drawn hair by hair into the star |
-| `docs/decisions.md` | one line for this round. His three messages above are not in there yet, and the line of 27 December still says "Not judged by him yet" |
+| `AGENTS.md`, row "The game" | it still says she is drawn hair by hair into the star, and names this plan as the next job |
+| `docs/decisions.md` | one line for what you built and what he said to it. This round is in there already |
 
 ## Open, for him
 
