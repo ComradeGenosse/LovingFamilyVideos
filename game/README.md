@@ -2,7 +2,7 @@
 
 Two places so far:
 
-- **The block room**, the first thing one plays: a plain course of blocks above the mist. You are Prana or Koba, the other one runs along, Nara watches from her bed. It is there to find out how running, jumping and the dogs' powers have to feel, so every number can be changed while playing. What the game is going to be: `DESIGN.md`.
+- **The block room**, the first thing one plays: a plain course of blocks above the mist. You are Prana or Koba, the other one runs along, Nara watches from her bed. It is there to find out how running, jumping and the dogs' powers have to feel, so every number can be changed while playing. What the game is going to be: `design/README.md`.
 - **The meadow**, the first prototype, approved by the owner on 26 December 2026 ("its great!", commit `c984496`): all three dogs stand, stroll, sniff and lie down in low evening light, and you walk a camera around them. Keep it as it is.
 
 Everything is drawn live on the graphics card with three.js and WebGPU. As in the films there is no generative video and there are no downloaded models, textures, samples or sounds.
