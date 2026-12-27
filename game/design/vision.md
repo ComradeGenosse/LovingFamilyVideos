@@ -4,7 +4,7 @@ Incredibly realistic corgis in an absolutely absurd adventure. That contrast is 
 
 ## Direction: from the driveway into madness
 
-Decided on 26 December 2026, out of three options (grounded, full fantasy, a mixture): **the mixture.** One starts in the real driveway, and the further one explores, the more fantastical and ridiculous the world becomes. The story that carries this is [the Starfall](story.md).
+Decided on 26 December 2026, out of three options (grounded, full fantasy, a mixture): **the mixture.** One starts in the real driveway, and the further one explores, the more fantastical and ridiculous the world becomes. The story that carries this is told in [story.md](story.md).
 
 ## What it has to be
 

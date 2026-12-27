@@ -172,6 +172,8 @@ The suggestion he said yes to: 30 to 45 seconds on the same driveway. Prana trot
 
 - 26 December 2026, a new story: "i want to redo the story", "i like the idea of combining 3 and 5", "the idea of something mystical/magical changing/transforming them and also the idea of some ancient prophecy looking for 3 wolves and it being them instead" (spelling corrected). It replaces ROVER and the Great Cleanening, which stay in `game/design/archive/`. The new one is `game/design/story.md`; what goes beyond his words is marked there as a proposal.
 
+- 26 December 2026, the opening and the villain: the game is called "Working title" for now. It begins on "an ordinary DAY at my house, dogs are playing peacefully outside", then a star falls that is "the opposite, a black star, like a black hole star almost", "soft looking, no eyes of course", with "a black hole event horizon light distortion effect around it". The dogs stick their noses into the crater together, seen from close to the ground. Villain, star and ancient emptiness are one and called "The Nadir". He also wants "a really cool like teleportation/transformation/change character special effect" used there. Written down in `game/design/opening.md`, `signature-effect.md` and `story.md`; not built yet. He sent a picture of a well-known game character only for the soft shape; it is not in this repository, and the star is to be a shape of our own.
+
 ## What is still not perfect
 
 - Seen from behind, the comparison with the nape photo is only approximate, because her ears stood differently.

@@ -1,11 +1,13 @@
-# Corgis: The Starfall: game design
+# Working title: game design
 
 *Working title. A proper 3D collectathon metroidvania with a ridiculous story, surprisingly challenging platforming, and an interconnected world full of secrets.*
 
 | File | What is in it |
 |---|---|
 | [vision.md](vision.md) | what kind of game this is, how it looks, the rules every idea is held against |
-| [story.md](story.md) | the star, the prophecy, the Hollow, the ending. The earlier story with ROVER is in [archive/](archive/story-rover.md) |
+| [story.md](story.md) | the black star called the Nadir, the prophecy, the ending. The earlier story with ROVER is in [archive/](archive/story-rover.md) |
+| [opening.md](opening.md) | the first minutes, shot by shot, and what the black star looks like |
+| [signature-effect.md](signature-effect.md) | the magic effect for transforming, switching dogs and teleporting |
 | [characters.md](characters.md) | Prana, Koba, Nara: powers, attacks, switching dogs |
 | [controls-and-feel.md](controls-and-feel.md) | buttons, what makes it tight, the distances levels are built from |
 | [combat.md](combat.md) | enemies, health, bosses |

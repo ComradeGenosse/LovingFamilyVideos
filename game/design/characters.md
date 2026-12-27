@@ -51,6 +51,6 @@ This is the signature of the game. A golden bone on a seemingly impossible rooft
 - Spring Tail starts only from the ground.
 - Place, speed and direction carry over. The controls never wait for the effect.
 - Where the next dog does not fit (Koba in a low gap), switching is refused with a small sound.
-- Each dog has an effect in the colours of her or his own coat: a swirl of loose fur that lights up and is gone in a quarter of a second.
+- What it looks like: [signature-effect.md](signature-effect.md).
 
 **The first build differs:** there the other dog still runs along beside the played one.

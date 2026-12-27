@@ -1,6 +1,6 @@
 # Story: The Great Cleanening
 
-**Replaced on 26 December 2026 by [Corgis: The Starfall](../story.md).** Kept because parts of it may still be useful.
+**Replaced on 26 December 2026 by [a new story](../story.md).** Kept because parts of it may still be useful.
 
 One peaceful afternoon the three dogs are enjoying their usual activities when a mysterious new robotic vacuum arrives at the house. Its instructions are simple:
 

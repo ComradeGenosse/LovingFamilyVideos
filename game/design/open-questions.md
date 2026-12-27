@@ -2,9 +2,11 @@
 
 ## The new story
 
-- Is the Hollow the right enemy, with the vacuum cleaner as a piece of it?
+- Is the vacuum cleaner a small piece of the Nadir?
+- Does the dogs' magic come from under the house, as `story.md` now says, or out of the Nadir itself?
+- Should there be a companion at all, now that the star is the villain?
 - May the light run through the dogs' markings when they use a power? Their shapes and colours stay as they are either way.
-- The star has no name yet.
+- The companion has no name yet, and neither has the game.
 - With the factory gone, points 2 and 7 below no longer matter if the new story is agreed.
 
 ## Where the ideas contradict each other
