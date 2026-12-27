@@ -182,6 +182,8 @@ The suggestion he said yes to: 30 to 45 seconds on the same driveway. Prana trot
 
 **27 December 2026, the game design after the new story.** The owner asked to replace what is out of date and to be asked about open points first. His answers: the story ideas he had not agreed to move to their own file, `game/design/proposed.md` (with them the line about the statues, which was from his own draft); enemies are both woken household things and, later, creatures of the Nadir; the past, then the Nadir, replaces the robot factory; Koba lands in the garage and Nara in a floating meadow.
 
+**27 December 2026, the game has its own repository.** "can we move just the game to its own github?" It is at https://github.com/ComradeGenosse/WorkingTitleCorgiGame, with its history; decisions about it are written down there from now on.
+
 ## What is still not perfect
 
 - Seen from behind, the comparison with the nape photo is only approximate, because her ears stood differently.

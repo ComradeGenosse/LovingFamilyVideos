@@ -1,3 +1,5 @@
+> **The game has moved to https://github.com/ComradeGenosse/WorkingTitleCorgiGame.** This folder is the old copy. Do not work on it here.
+
 # Working title: the game with Prana, Koba and Nara
 
 That is what the owner calls it until it has a name. Its first prototype, the meadow, was called "Golden Hour".
