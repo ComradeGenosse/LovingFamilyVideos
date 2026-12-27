@@ -2,7 +2,7 @@
 
 Press **E** or **Y** in the block room. A black star opens at the tag on Prana’s collar, swallows her whole, wobbles and squashes to a dot. A soft boop, a spray of fur, and Koba stands in her place. It works both ways, even mid-jump.
 
-**Stage A is ready for review.** The [plan](signature-effect-plan.md) also describes a longer opening with three dogs. That work is on hold. G and cross up still play the earlier single-dog version with its own camera, dimming daylight and a pop at 2.95 s.
+**The owner has tried it: "yeah that looks way better".** The [plan](signature-effect-plan.md) also describes a longer opening with three dogs. That work has not started. G and cross up still play the earlier single-dog version with its own camera, dimming daylight and a pop at 2.95 s.
 
 ## Playing through it
 

@@ -8,7 +8,7 @@
 | [story.md](story.md) | the black star called the Nadir, the prophecy, the ending. The earlier story with ROVER is in [archive/](archive/story-rover.md) |
 | [opening.md](opening.md) | the first minutes, shot by shot, and what the black star looks like |
 | [signature-effect.md](signature-effect.md) | the magic effect for transforming, switching dogs and teleporting; **built** |
-| [signature-effect-plan.md](signature-effect-plan.md) | the boop is ready for review. The longer opening waits for approval |
+| [signature-effect-plan.md](signature-effect-plan.md) | the boop is built and the owner likes it. The long version for the opening is not built |
 | [characters.md](characters.md) | Prana, Koba, Nara: powers, attacks, switching dogs |
 | [controls-and-feel.md](controls-and-feel.md) | buttons, what makes it tight, the distances levels are built from |
 | [combat.md](combat.md) | enemies, health, bosses |

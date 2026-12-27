@@ -2,7 +2,7 @@
 
 For whoever builds it: Codex, Claude, any other AI, or a person. You need nothing from earlier conversations, only this file and the ones under "Read first".
 
-**Stage A is built and awaiting review. Stop here until the owner approves Stage B.** [What ships now](signature-effect.md) describes the implementation. The original plan follows, with “today” referring to `5ce98dc`. The owner agreed to the idea ("yeah lets do that"). As everywhere in this folder, plain text is what he agreed to and **Proposal** marks details he has not seen. Technical steps are the planner's advice; do it differently if you find something better, as long as "Done when" holds.
+**Stage A is built, and the owner likes it ("yeah that looks way better"). Stage B is not built; start it when he says so.** [What ships now](signature-effect.md) describes the implementation. The original plan follows, with “today” referring to `5ce98dc`. The owner agreed to the idea ("yeah lets do that"). As everywhere in this folder, plain text is what he agreed to and **Proposal** marks details he has not seen. Technical steps are the planner's advice; do it differently if you find something better, as long as "Done when" holds.
 
 ## In short
 
@@ -251,7 +251,7 @@ The silence has to be real: cut the hall as well. No howling. Then as in step 7;
 
 Nobody has to wait for these; build the first answer.
 
-1. In the opening, do the three boops drop the dogs next to each other, or Nara and Koba far away and only Prana in front of the camera? The second would lead straight to "Prana wakes in the driveway, alone". In the block room: next to each other.
+1. **Answered on 27 December 2026: "flung away".** In the opening the boops throw Nara and Koba far away, and only Prana lands in front of the camera. In the block room they still land next to each other.
 2. Is a second right, or should the change be shorter? That is what the slider is for.
 
 ## Appendix: looking at single moments

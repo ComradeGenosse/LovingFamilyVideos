@@ -13,7 +13,7 @@
 
 1. **Two bones or eight on the first visit?** The table and the text disagree. Proposal in [levels/driveway-and-garage.md](levels/driveway-and-garage.md): five.
 2. **Where is the last fight?** Region 7 puts ROVER's Core deep under the neighborhood, the vision speaks of a "mechanical god in a floating fortress". *Proposal:* both. When ROVER is losing, the factory tears itself out of the ground and rises.
-3. **The dogs are together when ROVER arrives, but Koba is in the garage and Nara asleep in the meadow.** *Proposal:* that is simply where they spend their afternoons. Nobody was scattered, nobody noticed.
+3. **Where do Koba and Nara land?** The opening flings them away (decided on 27 December 2026, see [opening.md](opening.md)). In the older region files Koba is in the garage and Nara asleep in the meadow; whether those stay the places is open.
 
 ## Not decided yet
 
